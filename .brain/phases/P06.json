@@ -6,7 +6,8 @@
   "release_tier": "CORE",
   "objectives": [
     "Ratify the nine foundational governance policies and separate owner requirements from proposed rules.",
-    "Harden .gitignore, establish AGENTS.md, define 8 Draft 2020-12 schemas, author ROADMAP.md, and emit 60 phase JSON records."
+    "Harden .gitignore, establish AGENTS.md, define 8 Draft 2020-12 schemas, author ROADMAP.md, and emit 60 phase JSON records.",
+    "Deliver reusable research record templates (TASK-006) and static governance validation with independent review (TASK-007) before closing P06; keep executable brain.py controller development strictly in P08."
   ],
   "dependencies": [
     "P00",
@@ -58,17 +59,38 @@
     {
       "task_id": "TASK-005C",
       "title": "Generate and validate all 60 machine-readable phase JSON records",
+      "status": "completed",
+      "commit_sha": "352f3c5"
+    },
+    {
+      "task_id": "TASK-005D",
+      "title": "Reconcile P06 governance roadmap, records, and pending TASK-006/TASK-007 tasks",
       "status": "active"
+    },
+    {
+      "task_id": "TASK-006",
+      "title": "Create reusable research record templates compatible with all eight Draft 2020-12 schemas",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-007",
+      "title": "Perform static governance validation, consistency checks, traceability audit, and independent review (distinct from runtime brain.py in P08)",
+      "status": "planned"
     }
   ],
   "acceptance_criteria": [
     "All 9 governance policies ratified accurately with clear attribution.",
     "Root .gitignore passes nested ignore and trackability checks.",
     "All 8 schemas pass Draft202012Validator.check_schema() and regression tests.",
-    "ROADMAP.md and all 60 .brain/phases/P*.json records agree mathematically as an acyclic DAG."
+    "ROADMAP.md and all 60 .brain/phases/P*.json records agree mathematically as an acyclic DAG.",
+    "Reusable templates exist for all eight schemas without breaking schema constraints (TASK-006).",
+    "Static governance validation and independent review pass with zero unresolved blockers, explicitly distinguished from future automated runtime enforcement in P08 (TASK-007)."
   ],
   "required_evidence": [
-    "Verified Git commit SHAs (5c88169 through 7f13c54) plus TASK-005C validation transcript."
+    "Verified Git commit SHAs (5c88169 through 352f3c5) for completed tasks.",
+    "TASK-005D reconciliation audit and DAG check.",
+    "TASK-006 template compatibility validation outputs.",
+    "TASK-007 static governance audit transcript and independent review verdict."
   ],
   "learning_objectives": [
     "Learn research engineering governance, JSON Schema Draft 2020-12 contracts, DAG validation (Kahn's algorithm in C/DSA), and context engineering."
@@ -124,7 +146,15 @@
   },
   "completion_conditions": [
     {
-      "description": "TASK-005C committed and verified",
+      "description": "TASK-005D reconciliation committed and verified",
+      "met": false
+    },
+    {
+      "description": "TASK-006 reusable research record templates created and validated against all eight schemas",
+      "met": false
+    },
+    {
+      "description": "TASK-007 static governance validation and independent review passed (distinct from P08 runtime brain.py)",
       "met": false
     },
     {
@@ -136,5 +166,5 @@
       "met": false
     }
   ],
-  "notes": "Active phase as of TASK-005C; live HEAD must always be inspected via git log."
+  "notes": "Active phase as of TASK-005D; TASK-005C committed at 352f3c5. TASK-006 (templates) and TASK-007 (static governance validation) remain planned inside P06. Executable brain.py controller development remains exclusively in P08. Live HEAD must always be inspected via git log."
 }
