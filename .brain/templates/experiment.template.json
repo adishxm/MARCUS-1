@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0.0",
+  "record_type": "experiment",
+  "id": "EXP-000",
+  "title": "REPLACE: Concise experiment title",
+  "status": "planned",
+  "hypothesis": {
+    "hypothesis_id": "HYP-000",
+    "statement": "REPLACE: Falsifiable prediction stated before running the experiment",
+    "success_criteria": "REPLACE: Pre-registered metric and threshold (e.g., BPB on identical raw text)"
+  },
+  "research_question": "REPLACE: e.g., RQ1-RQ7 or specific scoped question",
+  "baseline_ref": "REPLACE: Reproducible baseline ID or description",
+  "candidate_description": "REPLACE: Single-variable change being tested",
+  "controlled_variables": {},
+  "dataset_refs": [
+    {
+      "dataset_id": "DS-EXAMPLE-01",
+      "role": "train"
+    }
+  ],
+  "model_config": {
+    "config_path": "REPLACE: path/to/config.yaml"
+  },
+  "random_seed": 0,
+  "resource_budget": {
+    "max_gpu_minutes": 5,
+    "max_disk_write_gib": 0.1,
+    "min_free_disk_gib_reserve": 8,
+    "max_attempts": 1,
+    "attempt_number": 1,
+    "is_main_pretraining": false,
+    "bounded_plan_ref": null,
+    "owner_approval_required": false,
+    "owner_approval_ref": null,
+    "early_termination_conditions": [
+      "REPLACE: Stop condition (e.g., NaN/Inf loss, OOM, thermal limit, C: reserve risk)"
+    ]
+  },
+  "evaluation_metrics": [],
+  "results": null,
+  "limitations": [],
+  "final_decision": null,
+  "failure_report_ref": null,
+  "invalidation_reason": null,
+  "evidence_ids": [],
+  "checkpoint_ids": [],
+  "started_at": null,
+  "completed_at": null,
+  "notes": "TEMPLATE ONLY — does NOT authorize training. Copy to .brain/experiments/EXP-###.json. Policy #1 requires >=8 GiB reserve; main pretraining requires explicit owner_approval_ref (Policy #7)."
+}

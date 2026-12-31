@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "record_type": "review",
+  "id": "REV-000",
+  "scope": "REPLACE: Exact task, phase, model, or files reviewed",
+  "reviewer": {
+    "identity_or_role": "REPLACE: Reviewer name or role (e.g., human_owner or independent reviewer)",
+    "kind": "separate_agent"
+  },
+  "independent_review": {
+    "is_independent": false,
+    "declaration": "REPLACE: Explicit declaration confirming independence (self-check is NOT an independent pass)"
+  },
+  "reviewed_revision": {
+    "git_commit": "<REPLACE_GIT_COMMIT_SHA>",
+    "branch": "REPLACE: Branch name",
+    "files_reviewed": []
+  },
+  "verification_methods": [
+    "REPLACE: Exact verification method performed"
+  ],
+  "findings": [],
+  "supporting_evidence_ids": [],
+  "verdict": "pending",
+  "required_corrections": [],
+  "reviewed_at": "<REPLACE_RFC3339_TIMESTAMP>",
+  "notes": "TEMPLATE ONLY — copy to .brain/reviews/REV-###.json. Replace <REPLACE_GIT_COMMIT_SHA> and <REPLACE_RFC3339_TIMESTAMP> with real verified values before validating."
+}

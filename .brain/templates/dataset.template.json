@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "record_type": "dataset",
+  "id": "DS-EXAMPLE-01",
+  "name": "REPLACE: Dataset display name",
+  "status": "proposed",
+  "domains": [],
+  "source": {
+    "origin": "REPLACE: Upstream source identifier or repository name",
+    "revision": "REPLACE: Exact pinned version, commit hash, or snapshot date"
+  },
+  "license": {
+    "name": "REPLACE: Exact license name (verify before any download)",
+    "spdx_id": null,
+    "usage_conditions": "REPLACE: Redistribution, attribution, and ML-training conditions",
+    "weight_redistribution_allowed": null,
+    "raw_redistribution_allowed": null,
+    "verified": false
+  },
+  "provenance": {
+    "lineage_summary": "REPLACE: How this dataset was created and sourced",
+    "pii_risk": "unassessed",
+    "known_risks": [],
+    "approximate_raw_gib": null,
+    "synthetic_origin_disclosed": false
+  },
+  "splits": [],
+  "token_counts": null,
+  "content_hashes": [],
+  "contamination_checks": [],
+  "evidence_ids": [],
+  "notes": "TEMPLATE ONLY — copy to .brain/datasets/DS-*.json. Do NOT download data until license and provenance are verified."
+}
