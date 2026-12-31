@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/adishxm/MARCUS-1/schemas/checkpoint.schema.json",
+  "title": "MARCUS-1 Checkpoint Record",
+  "description": "Schema for training checkpoint metadata, retention roles (Policy #5), integrity hashes, and recovery verification. Large checkpoint binaries remain gitignored.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_type",
+    "id",
+    "model_id",
+    "experiment_id",
+    "status",
+    "retention_role",
+    "training_step",
+    "tokens_processed",
+    "created_at"
+  ],
+  "properties": {
+    "schema_version": { "$ref": "#/$defs/semver" },
+    "record_type": { "const": "checkpoint" },
+    "id": { "$ref": "#/$defs/checkpoint_id" },
+    "model_id": { "type": "string", "pattern": "^MDL-[A-Z0-9][A-Z0-9_-]*$" },
+    "experiment_id": { "type": "string", "pattern": "^EXP-[0-9]{3,}(-[A-Za-z0-9]+)?$" },
+    "status": {
+      "type": "string",
+      "enum": ["writing", "saved", "verified", "corrupt", "pruned"]
+    },
+    "retention_role": {
+      "type": "string",
+      "enum": ["best", "latest", "milestone", "intermediate", "released"],
+      "description": "Ratified Policy #5 requires retaining both 'best' and 'latest' training checkpoints."
+    },
+    "training_step": { "type": "integer", "minimum": 0 },
+    "tokens_processed": { "type": "integer", "minimum": 0 },
+    "validation_metrics": {
+      "type": "object",
+      "additionalProperties": { "type": ["number", "null"] }
+    },
+    "artifact_path": { "type": ["string", "null"], "minLength": 1 },
+    "artifact_hash": {
+      "oneOf": [
+        { "$ref": "#/$defs/sha256" },
+        { "type": "null" }
+      ]
+    },
+    "storage_size_bytes": { "type": ["integer", "null"], "minimum": 0 },
+    "optimizer_state_ref": { "$ref": "#/$defs/state_ref" },
+    "scheduler_state_ref": { "$ref": "#/$defs/state_ref" },
+    "random_state_ref": { "$ref": "#/$defs/state_ref" },
+    "recovery_verification": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["verified"],
+          "properties": {
+            "verified": { "type": "boolean" },
+            "verified_at": { "type": "string", "format": "date-time" },
+            "method": { "type": "string", "minLength": 1 },
+            "evidence_id": { "type": "string", "pattern": "^EV-[0-9]{3,}(-[A-Za-z0-9]+)?$" }
+          }
+        }
+      ]
+    },
+    "failure_report_ref": { "type": ["string", "null"], "minLength": 1 },
+    "created_at": { "type": "string", "format": "date-time" },
+    "notes": { "type": "string" }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "status": { "const": "verified" } },
+        "required": ["status"]
+      },
+      "then": {
+        "required": [
+          "artifact_path",
+          "artifact_hash",
+          "storage_size_bytes",
+          "optimizer_state_ref",
+          "scheduler_state_ref",
+          "random_state_ref",
+          "recovery_verification"
+        ],
+        "properties": {
+          "artifact_path": { "type": "string", "minLength": 1 },
+          "artifact_hash": { "$ref": "#/$defs/sha256" },
+          "storage_size_bytes": { "type": "integer", "minimum": 0 },
+          "optimizer_state_ref": { "type": "object" },
+          "scheduler_state_ref": { "type": "object" },
+          "random_state_ref": { "type": "object" },
+          "recovery_verification": {
+            "type": "object",
+            "required": ["verified", "verified_at", "method"],
+            "properties": { "verified": { "const": true } }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "status": { "const": "corrupt" } },
+        "required": ["status"]
+      },
+      "then": {
+        "required": ["failure_report_ref"],
+        "properties": { "failure_report_ref": { "type": "string", "minLength": 1 } }
+      }
+    }
+  ],
+  "$defs": {
+    "semver": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "non_empty_string": { "type": "string", "minLength": 1 },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "checkpoint_id": { "type": "string", "pattern": "^CKPT-[A-Za-z0-9][A-Za-z0-9_-]*$" },
+    "state_ref": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["location"],
+          "properties": {
+            "location": {
+              "$ref": "#/$defs/non_empty_string",
+              "description": "Path or 'embedded' if bundled inside the checkpoint file."
+            },
+            "sha256": { "$ref": "#/$defs/sha256" }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/adishxm/MARCUS-1/schemas/phase.schema.json",
+  "title": "MARCUS-1 Phase Record",
+  "description": "Schema for research and engineering phase plans, status tracking, learning objectives, and completion gates in .brain/phases/.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_type",
+    "id",
+    "title",
+    "objectives",
+    "dependencies",
+    "status",
+    "tasks",
+    "acceptance_criteria",
+    "required_evidence",
+    "learning_objectives",
+    "review_requirements",
+    "completion_conditions"
+  ],
+  "properties": {
+    "schema_version": { "$ref": "#/$defs/semver" },
+    "record_type": { "const": "phase" },
+    "id": { "$ref": "#/$defs/phase_id" },
+    "title": { "$ref": "#/$defs/non_empty_string" },
+    "objectives": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/non_empty_string" }
+    },
+    "dependencies": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/phase_id" }
+    },
+    "status": {
+      "type": "string",
+      "enum": ["planned", "active", "blocked", "in_review", "completed", "deferred"]
+    },
+    "tasks": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/task_item" }
+    },
+    "acceptance_criteria": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/non_empty_string" }
+    },
+    "required_evidence": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/non_empty_string" }
+    },
+    "evidence_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/evidence_id" }
+    },
+    "learning_objectives": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/non_empty_string" },
+      "description": "Owner learning goals aligned with the 10-part lesson specification (CONSTITUTION.md Sec. 15.2) for major phases."
+    },
+    "lesson_ref": {
+      "type": ["string", "null"],
+      "minLength": 1
+    },
+    "review_requirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["independent_review_required", "owner_approval_required"],
+      "properties": {
+        "independent_review_required": { "type": "boolean" },
+        "owner_approval_required": { "type": "boolean" },
+        "criteria": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/non_empty_string" }
+        }
+      }
+    },
+    "review_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/review_id" }
+    },
+    "completion_conditions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/condition_item" }
+    },
+    "started_at": { "$ref": "#/$defs/nullable_timestamp" },
+    "completed_at": { "$ref": "#/$defs/nullable_timestamp" },
+    "notes": { "type": "string" }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "status": { "const": "completed" } },
+        "required": ["status"]
+      },
+      "then": {
+        "required": ["completed_at", "evidence_ids", "completion_conditions"],
+        "properties": {
+          "completed_at": { "type": "string", "format": "date-time" },
+          "evidence_ids": { "minItems": 1 },
+          "tasks": {
+            "items": {
+              "properties": {
+                "status": { "enum": ["completed", "skipped"] }
+              },
+              "required": ["status"]
+            }
+          },
+          "completion_conditions": {
+            "items": {
+              "properties": { "met": { "const": true } },
+              "required": ["met"]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": { "const": "completed" },
+          "review_requirements": {
+            "properties": { "independent_review_required": { "const": true } },
+            "required": ["independent_review_required"]
+          }
+        },
+        "required": ["status", "review_requirements"]
+      },
+      "then": {
+        "required": ["review_ids"],
+        "properties": { "review_ids": { "minItems": 1 } }
+      }
+    }
+  ],
+  "$defs": {
+    "semver": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "non_empty_string": { "type": "string", "minLength": 1 },
+    "phase_id": { "type": "string", "pattern": "^P[0-9]{2,3}$" },
+    "evidence_id": { "type": "string", "pattern": "^EV-[0-9]{3,}(-[A-Za-z0-9]+)?$" },
+    "review_id": { "type": "string", "pattern": "^REV-[0-9]{3,}(-[A-Za-z0-9]+)?$" },
+    "nullable_timestamp": {
+      "oneOf": [
+        { "type": "string", "format": "date-time" },
+        { "type": "null" }
+      ]
+    },
+    "task_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["task_id", "title", "status"],
+      "properties": {
+        "task_id": { "type": "string", "pattern": "^TASK-[0-9]{3,}(-R[0-9]+)?$" },
+        "title": { "$ref": "#/$defs/non_empty_string" },
+        "status": {
+          "type": "string",
+          "enum": ["planned", "active", "blocked", "in_review", "completed", "skipped"]
+        },
+        "commit_sha": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" }
+      }
+    },
+    "condition_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["description", "met"],
+      "properties": {
+        "description": { "$ref": "#/$defs/non_empty_string" },
+        "met": { "type": "boolean" }
+      }
+    }
+  }
+}

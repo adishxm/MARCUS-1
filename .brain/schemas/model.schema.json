@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/adishxm/MARCUS-1/schemas/model.schema.json",
+  "title": "MARCUS-1 Model Record",
+  "description": "Schema for model identity, random-initialization lineage, architecture config, tokenizer link, evaluations, limitations, and release readiness (Policy #8).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_type",
+    "id",
+    "name",
+    "family_tier",
+    "status",
+    "initialization",
+    "architecture",
+    "known_limitations",
+    "release_readiness"
+  ],
+  "properties": {
+    "schema_version": { "$ref": "#/$defs/semver" },
+    "record_type": { "const": "model" },
+    "id": { "$ref": "#/$defs/model_id" },
+    "name": { "$ref": "#/$defs/non_empty_string" },
+    "family_tier": {
+      "type": "string",
+      "enum": ["pico", "nano", "micro", "mini", "base", "plus", "research", "instruct", "code", "math", "xl", "1b", "other"]
+    },
+    "status": {
+      "type": "string",
+      "enum": ["planned", "training", "evaluating", "verified", "released", "archived", "deprecated"]
+    },
+    "parent_model_id": {
+      "oneOf": [
+        { "$ref": "#/$defs/model_id" },
+        { "type": "null" }
+      ],
+      "description": "Null for models pretrained from random initialization; set for future derived Instruct/Code/Math variants."
+    },
+    "parameter_count": {
+      "type": ["integer", "null"],
+      "minimum": 1
+    },
+    "architecture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["paradigm"],
+      "properties": {
+        "paradigm": { "type": "string", "enum": ["decoder_only_causal_transformer", "other"] },
+        "n_layers": { "type": "integer", "minimum": 1 },
+        "d_model": { "type": "integer", "minimum": 1 },
+        "n_heads": { "type": "integer", "minimum": 1 },
+        "n_kv_heads": { "type": "integer", "minimum": 1 },
+        "d_ff": { "type": "integer", "minimum": 1 },
+        "vocab_size": { "type": "integer", "minimum": 1 },
+        "context_length": { "type": "integer", "minimum": 1 },
+        "normalization": { "type": "string", "minLength": 1 },
+        "positional_encoding": { "type": "string", "minLength": 1 },
+        "activation": { "type": "string", "minLength": 1 },
+        "weight_tying": { "type": "boolean" },
+        "use_bias": { "type": "boolean" },
+        "dropout": { "type": "number", "minimum": 0, "maximum": 1 },
+        "config_path": { "type": "string", "minLength": 1 }
+      }
+    },
+    "tokenizer_ref": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["path", "independent_marcus_tokenizer"],
+          "properties": {
+            "path": { "$ref": "#/$defs/non_empty_string" },
+            "sha256": { "$ref": "#/$defs/sha256" },
+            "independent_marcus_tokenizer": { "type": "boolean" }
+          }
+        }
+      ]
+    },
+    "initialization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "pretrained_weights_used", "seed"],
+      "properties": {
+        "method": {
+          "type": "string",
+          "enum": ["random_init", "continued_from_marcus_checkpoint", "fine_tuned_from_marcus_checkpoint"]
+        },
+        "pretrained_weights_used": {
+          "const": false,
+          "description": "Core MARCUS-1 independence requirement: zero external pretrained weights."
+        },
+        "seed": { "type": ["integer", "null"], "minimum": 0 },
+        "details": { "type": "string", "minLength": 1 }
+      }
+    },
+    "training_history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["experiment_id", "stage"],
+        "properties": {
+          "experiment_id": { "type": "string", "pattern": "^EXP-[0-9]{3,}(-[A-Za-z0-9]+)?$" },
+          "stage": { "type": "string", "enum": ["pretrain", "continued_pretrain", "sft", "other"] },
+          "checkpoint_id": { "type": "string", "pattern": "^CKPT-[A-Za-z0-9][A-Za-z0-9_-]*$" },
+          "tokens_seen": { "type": ["integer", "null"], "minimum": 0 }
+        }
+      }
+    },
+    "evaluation_refs": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^(EV|EXP)-[0-9]{3,}(-[A-Za-z0-9]+)?$" }
+    },
+    "known_limitations": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/non_empty_string" }
+    },
+    "release_readiness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ready_for_release", "owner_approved"],
+      "properties": {
+        "ready_for_release": { "type": "boolean" },
+        "owner_approved": {
+          "type": "boolean",
+          "description": "Ratified Policy #8: explicit owner approval required for public model releases."
+        },
+        "owner_approval_ref": { "type": ["string", "null"], "minLength": 1 },
+        "independent_review_id": { "type": ["string", "null"], "pattern": "^REV-[0-9]{3,}(-[A-Za-z0-9]+)?$" },
+        "model_card_path": { "type": ["string", "null"], "minLength": 1 },
+        "license_spdx": { "type": ["string", "null"], "minLength": 1 },
+        "weight_sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+        "target_repo": { "type": ["string", "null"], "minLength": 1 }
+      }
+    },
+    "notes": { "type": "string" }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "status": { "enum": ["training", "evaluating", "verified", "released"] } },
+        "required": ["status"]
+      },
+      "then": {
+        "required": ["parameter_count", "tokenizer_ref"],
+        "properties": {
+          "parameter_count": { "type": "integer", "minimum": 1 },
+          "tokenizer_ref": { "type": "object" }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "status": { "const": "released" } },
+        "required": ["status"]
+      },
+      "then": {
+        "required": ["training_history", "evaluation_refs", "known_limitations"],
+        "properties": {
+          "training_history": { "minItems": 1 },
+          "evaluation_refs": { "minItems": 1 },
+          "known_limitations": { "minItems": 1 },
+          "release_readiness": {
+            "required": ["ready_for_release", "owner_approved", "independent_review_id", "model_card_path", "license_spdx", "weight_sha256"],
+            "properties": {
+              "ready_for_release": { "const": true },
+              "owner_approved": { "const": true },
+              "independent_review_id": { "type": "string" },
+              "model_card_path": { "type": "string", "minLength": 1 },
+              "license_spdx": { "type": "string", "minLength": 1 },
+              "weight_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "semver": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "non_empty_string": { "type": "string", "minLength": 1 },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "model_id": { "type": "string", "pattern": "^MDL-[A-Z0-9][A-Z0-9_-]*$" }
+  }
+}
