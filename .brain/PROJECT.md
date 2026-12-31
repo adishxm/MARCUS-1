@@ -4,11 +4,11 @@
 **Version:** `1.0.0`  
 **Status:** `ACTIVE — RATIFIED BY PROJECT OWNER`  
 **Ratification Date:** `2027-01-01`  
-**Phase / Task:** `P06` (Research Governance Foundation) / `TASK-001` (rev. `001-R1`, ratified `001-R2`, editorial attribution correction `001-R3`)  
+**Phase / Task:** `P06` (Research Governance Foundation) / `TASK-001` (committed `5c88169`), `TASK-002` (committed `e9203a5`), `TASK-003` (pending commit), context sync `TASK-003-R1`  
 **Owner:** Aditya Kumar Sharma  
 **Repository:** `https://github.com/adishxm/MARCUS-1`  
 **Hugging Face Namespace:** `adishxm-ai`  
-**Current Branch:** `research/brain-foundation`  
+**Default Branch:** `research/brain-foundation` (tracks `origin/research/brain-foundation` — verify live)  
 **Date Established:** 2027-01-01  
 
 > **Ratification & Scope Notice:** Ratification on `2027-01-01` applies **strictly to the nine explicitly approved governance policies** (`Policy #1`–`Policy #9` in `CONSTITUTION.md`) and **independently established owner requirements** (`[APPROVED REQUIREMENT]`). Additional agent-authored governance procedures, unresolved research decisions (`UD-001`–`UD-014`, except the ratified policy items noted in `UD-013`), candidate architectures, dataset choices, provisional model parameter ranges, and experimental hypotheses remain **`[PROPOSED]`** or **`[UNRESOLVED]`**. Ratification does **not** authorize training, publication, expenditure, destructive cleanup, or implementation tasks.
@@ -29,7 +29,7 @@
 | **Model / Tokenizer Host** | Hugging Face — `adishxm-ai` | `[VERIFIED FACT]` (stated target; no uploads exist yet) |
 | **Governance Root** | `.brain/` (19 structured research directories + 3 founding docs) | `[VERIFIED FACT]` |
 | **License** | **UNDECIDED** (no `LICENSE` file exists in repository root yet) | `[UNRESOLVED]` |
-| **Current Phase** | `P06` — Research Governance Foundation (`TASK-001`, rev. `001-R1`, ratified `001-R2`, attrib. corr. `001-R3`) | `[VERIFIED FACT]` (per task charter) |
+| **Current Phase** | `P06` — Research Governance Foundation (inspect `.brain/START-HERE.md` Sec. 9 + live `git` for task status) | `[VERIFIED FACT]` (persistent scope) |
 
 ---
 
@@ -106,16 +106,16 @@ Beyond the initial `Pico`–`Research` pretraining lineage, the following specia
 
 ## 5. Hardware and Software Environment Specification
 
-### 5.1 Hardware
+### 5.1 Hardware *(Static Specs vs Historical Point-in-Time Measurements)*
 
-| Component | Specification | Verification Status |
+| Component | Specification / Historical Baseline Measurement | Measurement Type & Status |
 | :--- | :--- | :--- |
-| **OS** | Microsoft Windows 11 Home Single Language, Version `10.0.26300`, Build `26300` | `[VERIFIED FACT]` (CIM query, 2027-01-01) |
-| **CPU** | Intel(R) Core(TM) 5 210H — 8 cores, 12 logical processors | `[VERIFIED FACT]` (CIM query, 2027-01-01) |
-| **GPU** | NVIDIA GeForce RTX 4050 Laptop GPU — `6141 MiB` total VRAM (`5771 MiB` free at idle), driver `610.47` | `[VERIFIED FACT]` (`nvidia-smi`, 2027-01-01) |
-| **RAM** | `15.71 GiB` total physical memory (reported as 16 GB DDR5 by owner; DDR5 type not independently queried from SMBIOS) | `[VERIFIED FACT]` capacity / `[ASSUMPTION]` DDR5 spec per owner |
-| **Storage (`C:`)** | `26.47 GiB` free (`448.95 GiB` used; PowerShell `1GB = 1 GiB`) — **recheck before every heavy operation** | `[VERIFIED FACT]` (`Get-PSDrive`, 2027-01-01) |
-| **`.venv` Disk Footprint** | `3.26 GiB` (already included in `C:` used space) | `[VERIFIED FACT]` (2027-01-01) |
+| **OS** | Microsoft Windows 11 Home Single Language, Version `10.0.26300`, Build `26300` | Static spec — `[VERIFIED FACT]` (CIM, `2027-01-01`) |
+| **CPU** | Intel(R) Core(TM) 5 210H — 8 cores, 12 logical processors | Static spec — `[VERIFIED FACT]` (CIM, `2027-01-01`) |
+| **GPU** | NVIDIA GeForce RTX 4050 Laptop GPU — `6141 MiB` total VRAM, driver `610.47` *(historical idle free VRAM: `5771 MiB` on `2027-01-01` — verify live via `nvidia-smi`)* | Static total + historical free — `[VERIFIED FACT]` |
+| **RAM** | `15.71 GiB` total physical memory (reported as 16 GB DDR5 by owner; DDR5 type not independently queried from SMBIOS) | Static capacity `[VERIFIED FACT]` / DDR5 `[ASSUMPTION]` |
+| **Storage (`C:`)** | **Historical baseline (`2027-01-01`):** `26.47 GiB` free (`448.95 GiB` used; PowerShell `1GB = 1 GiB`). **Volatile — always recheck live via `Get-PSDrive C`.** | Historical evidence — **not** live telemetry |
+| **`.venv` Disk Footprint** | **Historical baseline (`2027-01-01`):** `3.26 GiB` (included in `C:` used space). | Historical evidence — recheck after any env change |
 
 ### 5.2 Software Environment
 
@@ -179,7 +179,7 @@ Every contributor and external reader must keep these hard realities front and c
 
 1. **Compute Ceiling:** A ~5–6 hour pretraining run on a single RTX 4050 Laptop GPU covers dramatically fewer FLOPs and tokens than production open-weight models trained for thousands of GPU-hours. Expect narrow world knowledge, frequent factual hallucinations, and brittle generalization outside training distribution.
 2. **VRAM Ceiling (`6141 MiB`):** Constrains maximum parameter count, context length, and micro-batch size. Gradient accumulation and memory-efficient attention/checkpointing will likely be required.
-3. **Disk Ceiling (`26.47 GiB` free):** Severely restricts raw dataset downloads, duplicated tokenized copies, and multiple full optimizer checkpoints (`fp32` optimizer state is ~2–3× parameter bytes on top of weights).
+3. **Disk Ceiling (historical `~26.5 GiB` free on `2027-01-01`; verify live):** Severely restricts raw dataset downloads, duplicated tokenized copies, and multiple full optimizer checkpoints (`fp32` optimizer state is ~2–3× parameter bytes on top of weights).
 4. **Windows 11 + Laptop Thermals:** Sustained GPU loads on a laptop can cause clock throttling, driver timeouts, or background OS memory contention. Some Linux-first tooling (e.g., Triton / `torch.compile` inductor backends) may fail or degrade on Windows and must be tested rather than assumed.
 5. **Multi-Domain Dilution:** Splitting a limited token budget across 7 domains (English, Hinglish, stories, chat, code, math, reasoning) forces a genuine tradeoff between *breadth* and *depth per domain*.
 6. **Hinglish Data Scarcity & Quality:** Clean, permissively licensed, high-quality Hinglish corpora are far scarcer than English corpora. Romanization inconsistency (e.g., `nahi`/`nahin`/`nhi`, `kya`/`ky`) increases vocabulary pressure and evaluation difficulty.
@@ -208,8 +208,8 @@ MARCUS-1 succeeds in **tiers**, none of which are currently achieved (`[FUTURE]`
 
 | Tier | Criterion | Verification Method | Current Status |
 | :--- | :--- | :--- | :--- |
-| **T0 — Governance** | Founding governance docs written; nine core policies ratified by owner; established requirements separated from agent-authored `[PROPOSED]` recommendations. | Owner explicit approval of 9 policies (`2027-01-01`) + `TASK-001-R3` attribution audit. | `ACTIVE — RATIFIED BY PROJECT OWNER` (`v1.0.0`, `P06 / TASK-001-R3`; uncommitted locally) |
-| **T1 — Environment & Data Readiness** | Disk-safe `.gitignore`, clean Python/PyTorch/CUDA benchmark report, licensed dataset manifests, contamination checks passed. | Reproducible logs + `.brain/evidence/` + owner review. | `[FUTURE]` Not started |
+| **T0 — Governance** | Founding governance docs written; nine core policies ratified by owner; established requirements separated from agent-authored `[PROPOSED]` recommendations; `AGENTS.md` entry point created. | Owner explicit approval (`2027-01-01`), `TASK-001-R3` audit, commit `5c88169`, `AGENTS.md` pending commit (`TASK-003`). | `5c88169` **committed** (`v1.0.0`); `TASK-003` pending final commit |
+| **T1 — Environment & Data Readiness** | ML `.gitignore` hygiene (`TASK-002` / `e9203a5` **completed**), clean Python/PyTorch/CUDA benchmark report, licensed dataset manifests, contamination checks passed. | Reproducible logs + `.brain/evidence/` + owner review. | **Partial** (`.gitignore` done in `e9203a5`; remaining `[FUTURE]`) |
 | **T2 — Independent Tokenizer** | Custom tokenizer trained strictly on train splits, round-trip lossless/near-lossless checks, fertility measured across all target domains. | Automated unit tests + fertility report. | `[FUTURE]` Not started |
 | **T3 — Correct Model Implementation** | Clean PyTorch Transformer passing shape, causality, gradient, determinism, random-init, and CPU/GPU parity tests + owner code walkthrough lesson. | Test suite + independent review + `.brain/lessons/`. | `[FUTURE]` Not started |
 | **T4 — Controlled Scaling Pilot** | Verified loss reduction & reproducibility on `Pico`/`Nano`; measured tokens/sec & VRAM across candidates; owner-approved training plan. | `.brain/experiments/` + `.brain/decisions/`. | `[FUTURE]` Not started |
@@ -240,12 +240,12 @@ MARCUS-1 succeeds in **tiers**, none of which are currently achieved (`[FUTURE]`
 ### 12.1 Known Constraints
 
 - Single consumer GPU: RTX 4050 Laptop GPU (`6141 MiB` VRAM).
-- Storage tight: `26.47 GiB` free on `C:` (`.venv` uses `3.26 GiB`); **must recheck disk before every download/training step**.
+- Storage tight (**historical `2027-01-01` baseline:** `26.47 GiB` free on `C:`, `.venv` `3.26 GiB`; **recheck live via `Get-PSDrive C` before heavy operations**).
 - Dual Python trap: System `PATH` resolves to Python `3.10.11`; project `.venv` is Python `3.12.16` with CUDA `13.2`.
-- `.gitignore` currently lacks ML artifact exclusions (`*.pt`, `*.pth`, `*.safetensors`, `*.bin`, `*.ckpt`, `data/`, `checkpoints/`, `runs/`, etc.).
-- Missing root `LICENSE` file and placeholder `README.md` (`# MARCUS-1`, 10 bytes).
-- Key tooling packages (`pytest`, `tokenizers`/`sentencepiece`, `safetensors`, `datasets`, `ruff`) are not yet installed in `.venv` — any additions require approval and `requirements.txt` updates.
-- No automated validation/controller CLI exists yet.
+- ML `.gitignore` hygiene rules were added and verified in commit `e9203a5` (`TASK-002` / `002-R1`); pre-existing global `*.log` rule remains active (store committed evidence transcripts as `.md`/`.txt`/`.json`).
+- Missing root `LICENSE` file and placeholder `README.md` (`# MARCUS-1`, 10 bytes) *(verify live if changed)*.
+- Key tooling packages (`pytest`, `tokenizers`/`sentencepiece`, `safetensors`, `datasets`, `ruff`) were not in the `requirements.txt` baseline — any additions require approval and `requirements.txt` updates.
+- No automated validation/controller CLI exists yet *(verify live)*.
 
 ### 12.2 Unresolved Research & Governance Decisions Register
 

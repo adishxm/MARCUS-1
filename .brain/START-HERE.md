@@ -4,82 +4,71 @@
 **Version:** `1.0.0`  
 **Status:** `ACTIVE — RATIFIED BY PROJECT OWNER`  
 **Ratification Date:** `2027-01-01`  
-**Phase / Task:** `P06` (Research Governance Foundation) / `TASK-001` (rev. `001-R1`, ratified `001-R2`, editorial attribution correction `001-R3`)  
+**Phase / Task:** `P06` (Research Governance Foundation) / `TASK-001` (ratified `5c88169`), `TASK-002` (completed `e9203a5`), `TASK-003` (pending commit), context sync `TASK-003-R1`  
 **Repository:** `https://github.com/adishxm/MARCUS-1`  
-**Branch:** `research/brain-foundation`  
+**Branch:** `research/brain-foundation` (tracks `origin/research/brain-foundation` — verify live)  
 **Date Established:** 2027-01-01  
 
-> **Ratification & Scope Notice:** Ratification on `2027-01-01` (`v1.0.0`) applies **strictly to the nine explicitly approved governance policies** (`Policy #1`–`Policy #9` in `CONSTITUTION.md`) and **independently established owner requirements** (`[APPROVED REQUIREMENT]`). Additional agent-authored governance procedures/checklists, unresolved research decisions (`UD-001`–`UD-014`), candidate architectures, dataset choices, and experimental hypotheses remain **`[PROPOSED]`** or **`[UNRESOLVED]`**. Ratification does **not** authorize training, publication, expenditure, destructive cleanup, package installation, dataset downloads, or unrelated implementation tasks.  
+> **Ratification & Scope Notice:** Ratification on `2027-01-01` (`v1.0.0`, committed in `5c88169`) applies **strictly to the nine explicitly approved governance policies** (`Policy #1`–`Policy #9` in `CONSTITUTION.md`) and **independently established owner requirements** (`[APPROVED REQUIREMENT]`). Additional agent-authored governance procedures/checklists, unresolved research decisions (`UD-001`–`UD-014`), candidate architectures, dataset choices, and experimental hypotheses remain **`[PROPOSED]`** or **`[UNRESOLVED]`**. Ratification does **not** authorize training, publication, expenditure, destructive cleanup, package installation, dataset downloads, or unrelated implementation tasks.  
 
-Welcome to **MARCUS-1**. Read this guide completely before touching any file, running commands, or proposing experiments.
+Welcome to **MARCUS-1**. `AGENTS.md` is the **initial agent entry point** and routes you here; read this guide once per session (do not loop back to `AGENTS.md`).
 
-> **Anti-Hallucination Notice:** Do **not** assume any planned script, test suite, controller CLI, validator, dataset, or model file exists unless you verify it directly on disk. As of `2027-01-01`, **none** of the neural network, tokenizer, dataset, testing, or controller automation exists yet.
+> **Anti-Hallucination Notice:** Do **not** assume any planned script, test suite, controller CLI, validator, dataset, or model file exists unless you verify it directly on disk.
 
 ---
 
-## 1. Mandatory Reading Order for Future Agents
+## 1. Non-Circular Reading Order & State Taxonomy
 
-Before executing any task, read in this exact order:
+### 1.1 Reading Order (One-Way DAG)
 
-1. **`.brain/START-HERE.md`** (this file) — current status, repo map, traps, and workflow rules.
-2. **`.brain/CONSTITUTION.md`** — binding governance, random-init mandate, safety boundaries, credential rules, human approval gates, and learning requirements.
-3. **`.brain/PROJECT.md`** — vision, objectives/non-objectives, hardware specs, model family tiers, candidate architecture, limitations, research questions, and unresolved decisions (`UD-001`–`UD-014`).
-4. **Root files:** `README.md`, `requirements.txt`, and `.gitignore`.
-5. **Relevant `.brain/` records** (once populated in future phases — **currently all 19 subdirectories are empty**):
-   - `.brain/phases/` — active phase status and exit criteria.
-   - `.brain/decisions/` — accepted ADRs that override proposed defaults.
-   - `.brain/contracts/` & `.brain/schemas/` — active interface/file format rules.
-   - `.brain/specifications/` — task/module specs before coding.
-   - `.brain/failures/` — known bugs/pitfalls so you do not repeat them.
-6. **Live state check** (run read-only commands before acting):
-   - `git status -sb` and `git log --oneline -n 10`
-   - Disk space on `C:` (was `26.47 GiB` free on `2027-01-01`; PowerShell `1GB = 1 GiB`)
-   - GPU availability if task touches CUDA (`nvidia-smi`)
+1. **`AGENTS.md`** *(initial entry point — already read if routed here; do not re-read in a loop)*.
+2. **`.brain/START-HERE.md`** (this file) — onboarding, state taxonomy, directory map, workflow, and recovery rules.
+3. **Live state check** *(always run dynamically before acting or resuming interrupted work)*:
+   ```powershell
+   git status -sb; git branch -vv; git log --oneline -n 10; Get-PSDrive C
+   ```
+   *(Run `nvidia-smi` if the task touches CUDA.)*
+4. **Task-scoped docs only** (per `AGENTS.md` Sec. 2): `.brain/CONSTITUTION.md`, `.brain/PROJECT.md`, `README.md`, `requirements.txt`, `.gitignore`, and only the relevant `.brain/` subdirectories **if populated** (inspect dynamically — do not assume empty or populated).
+
+### 1.2 Five Categories of Project Information
+
+To keep context small and prevent stale facts from masquerading as live truth, keep these five categories strictly separate:
+
+| Category | Meaning | Examples | Durability |
+| :--- | :--- | :--- | :--- |
+| **Persistent project knowledge** | Stable charter, ratified policies, core objectives, methodology, and environment traps. | `CONSTITUTION.md`, `PROJECT.md`, `AGENTS.md`, `START-HERE.md` | Changes only via explicit task/amendment. |
+| **Historical evidence** | Dated point-in-time records, verified milestone commits, and past measurements. | Commits `cc42408`, `e287ffc`, `5c88169`, `e9203a5`; `2027-01-01` hardware/disk measurements | Immutable snapshot; never presented as live telemetry. |
+| **Live repository state** | Volatile runtime/repo facts that change across sessions. | Current `HEAD`, `git status`, free disk (`C:`), free VRAM, populated vs empty `.brain/*/` dirs | **Never** treat docs as authoritative — inspect live. |
+| **Pending tasks** | Drafted or in-progress work not yet committed/closed. | `TASK-003` (`AGENTS.md`) & `TASK-003-R1` context sync awaiting final commit | Cleared once committed/verified. |
+| **Proposed future capabilities** | Unbuilt code, tools, datasets, architectures, schemas, and open decisions. | `src/`, tests, controller CLI, tokenizer, models, `UD-001`–`UD-014` | `[PROPOSED]` / `[FUTURE]` until verified on disk. |
 
 ---
 
 ## 2. Repository Navigation
 
-### 2.1 Actual Current Repository Layout `[VERIFIED FACT — 2027-01-01]`
+### 2.1 Repository Structure Overview *(Structural Map — Verify Live Contents)*
 
 ```text
 MARCUS-1/
 ├── .brain/                     # Research governance & memory root
-│   ├── CONSTITUTION.md         # [ACTIVE v1.0.0 — 9 policies ratified; rev. 001-R3]
-│   ├── PROJECT.md              # [ACTIVE v1.0.0 — 9 policies ratified; rev. 001-R3]
-│   ├── START-HERE.md           # [ACTIVE v1.0.0 — 9 policies ratified; rev. 001-R3]
-│   ├── agents/                 # (empty — 1 of 19 dirs)
-│   ├── benchmarks/             # (empty — 2 of 19 dirs)
-│   ├── contracts/              # (empty — 3 of 19 dirs)
-│   ├── datasets/               # (empty — 4 of 19 dirs)
-│   ├── decisions/              # (empty — 5 of 19 dirs)
-│   ├── evidence/               # (empty — 6 of 19 dirs)
-│   ├── experiments/            # (empty — 7 of 19 dirs)
-│   ├── failures/               # (empty — 8 of 19 dirs)
-│   ├── hypotheses/             # (empty — 9 of 19 dirs)
-│   ├── knowledge/              # (empty — 10 of 19 dirs)
-│   ├── lessons/                # (empty — 11 of 19 dirs)
-│   ├── papers/                 # (empty — 12 of 19 dirs)
-│   ├── phases/                 # (empty — 13 of 19 dirs)
-│   ├── release/                # (empty — 14 of 19 dirs)
-│   ├── research/               # (empty — 15 of 19 dirs)
-│   ├── reviews/                # (empty — 16 of 19 dirs)
-│   ├── schemas/                # (empty — 17 of 19 dirs)
-│   ├── specifications/         # (empty — 18 of 19 dirs)
-│   └── validators/             # (empty — 19 of 19 dirs)
-├── .git/                       # Git history (HEAD at e287ffc prior to TASK-001)
-├── .venv/                      # Gitignored Python 3.12.16 + PyTorch 2.16.0+cu132 (3.26 GiB)
-├── .gitignore                  # Standard Python template (MISSING ML binary/data rules!)
+│   ├── CONSTITUTION.md         # [ACTIVE v1.0.0 — 9 policies ratified; commit 5c88169]
+│   ├── PROJECT.md              # [ACTIVE v1.0.0 — charter & UD-001..014; synced 003-R1]
+│   ├── START-HERE.md           # [ACTIVE v1.0.0 — onboarding & workflow; synced 003-R1]
+│   └── <19 subdirectories>/    # Listed in Sec. 3 — inspect live for contents
+├── .git/                       # Git history (inspect live HEAD with git log)
+├── .venv/                      # Gitignored project Python env (historical: 3.26 GiB)
+├── .gitignore                  # Python + ML research hygiene rules (commit e9203a5)
+├── AGENTS.md                   # Initial agent entry point (TASK-003; pending commit)
 ├── README.md                   # Minimal placeholder ("# MARCUS-1", 10 bytes)
 └── requirements.txt            # 38 pinned packages (CUDA 13.2 / PyTorch 2.16.0+cu132)
 ```
 
-### 2.2 What Does **NOT** Exist Yet `[VERIFIED FACT]`
+### 2.2 Proposed Future Capabilities *(Not Present at `2027-01-01` Baseline — Verify Live)*
 
-Do not assume or reference any of the following as existing:
+Do **not** assume any of the following exist unless verified directly on disk:
 - `src/`, `marcus/`, `models/`, `tokenizer/`, `training/`, `eval/`, `scripts/`, `tests/`, `configs/`, `data/`, `checkpoints/`, `runs/`
 - `LICENSE`, `pyproject.toml`, `Makefile`, CI workflows (`.github/`)
-- Any planned controller CLI or automated validator script (none exist yet).
+- Any planned controller CLI or automated validator script.
 
 ### 2.3 Critical Environment Trap (Windows PowerShell 5.1)
 
@@ -95,7 +84,7 @@ Do not assume or reference any of the following as existing:
 
 ## 3. Explanation of All 19 Existing `.brain/` Directories
 
-All 19 directories exist on disk today and are **currently empty** (`0` files prior to future tasks). They are designed to separate *truth*, *specs*, *claims*, *failures*, and *education*:
+All 19 directories exist as part of the repository scaffold (`0` files at initial `2027-01-01` baseline — **inspect live** rather than assuming they remain empty). They separate *truth*, *specs*, *claims*, *failures*, and *education*:
 
 | # | Directory | Purpose & What Belongs Here | Typical Writer | Lifecycle / Mutability |
 | :--- | :--- | :--- | :--- | :--- |
@@ -207,33 +196,28 @@ If a session crashes, times out, hits a power loss, or stops mid-task, the resum
 
 ---
 
-## 9. Current Development Status Snapshot
+## 9. Governance Milestone Log & Task Status *(Check Live Git for Current `HEAD`)*
 
-**As of:** `2027-01-01` · **Phase:** `P06 — Research Governance Foundation` · **Task:** `001-R3 — Approval Attribution Correction`
+> **Volatile State Notice:** Do **not** rely on this section for live `HEAD`, uncommitted changes, free disk space, or directory emptiness. Always run `git status -sb; git branch -vv; git log --oneline -n 10; Get-PSDrive C`.
 
-### 9.1 Verified Completed / Existing
-- GitHub repository initialized (`https://github.com/adishxm/MARCUS-1`).
-- Base commits exist:
-  - `cc42408` — Initial commit (`.gitignore`, minimal `README.md`).
-  - `e287ffc` — `chore: record MARCUS-1 Python 3.12 and CUDA 13.2 dependencies` (`requirements.txt`).
-- Local branch `research/brain-foundation` created at `e287ffc` (not yet pushed; no upstream tracking branch).
-- `.venv` configured with `Python 3.12.16`, `torch 2.16.0+cu132`, CUDA `13.2` verified available on `NVIDIA GeForce RTX 4050 Laptop GPU` (`6141 MiB` VRAM), `numpy 2.6.0`, `huggingface_hub 2.9.0`.
-- 19 `.brain/` subdirectories created (all currently empty).
-- Founding governance documents **`ACTIVE — RATIFIED BY PROJECT OWNER` (`v1.0.0`, `2027-01-01`, editorial attribution corrected in `TASK-001-R3`)** — currently uncommitted locally (ratification covers the 9 approved policies + established owner requirements only):
-  - `.brain/CONSTITUTION.md` (`v1.0.0`)
-  - `.brain/PROJECT.md` (`v1.0.0`)
-  - `.brain/START-HERE.md` (`v1.0.0`)
+### 9.1 Historical Evidence — Verified Milestone Commits
+- `cc42408` (`2027-01-01`) — Initial commit (`.gitignore`, minimal `README.md`).
+- `e287ffc` (`2027-01-01`) — `chore: record MARCUS-1 Python 3.12 and CUDA 13.2 dependencies` (`requirements.txt`; `main` / `origin/main` baseline).
+- `5c88169` (`2027-01-01`) — **`P06 / TASK-001`–`001-R3` Governance Foundation (`COMPLETED`):** Established `CONSTITUTION.md`, `PROJECT.md`, `START-HERE.md` (`v1.0.0`, 9 owner-approved policies ratified, editorial attribution corrected) on `research/brain-foundation`.
+- `e9203a5` (`2027-01-01`) — **`P06 / TASK-002`–`002-R1` Repository Hygiene (`COMPLETED`):** Extended root `.gitignore` for ML weights, datasets, caches, traces, secrets, and scratch artifacts (`93/93` `git check-ignore` checks passed after `002-R1` precedence fix).
+- **Branch tracking (verified at `TASK-003-R1`):** `research/brain-foundation` tracks `origin/research/brain-foundation`.
 
-### 9.2 Not Yet Started / Does Not Exist
-- Committing/pushing the ratified governance documents on `research/brain-foundation` (requires explicit owner approval).
-- Repository hygiene updates: ML-specific `.gitignore` rules, `LICENSE` file (`UD-001`), real `README.md`.
-- `.brain/` record schemas/templates (`UD-010`) and phase roadmap file in `.brain/phases/`.
-- Hardware benchmark scripts & RTX 4050 baseline measurements (tokens/sec, VRAM, `bf16` vs `fp16` vs `fp32`, Windows `torch.compile` check).
-- Dataset search, provenance/licensing records, downloads, splitting, and contamination tooling.
-- Independent tokenizer design, implementation, training, and fertility evaluation.
-- PyTorch Transformer implementation, test suite, and training/evaluation pipelines.
-- Any model weights, checkpoints, experiments, benchmarks, releases, or Hugging Face uploads.
+### 9.2 Pending Tasks *(Uncommitted at `TASK-003-R1`)*
+- **`P06 / TASK-003` — Agent Operating Instructions (`AGENTS.md`):** Created locally at repository root — **pending final commit**.
+- **`P06 / TASK-003-R1` — Context Synchronization:** Updates to `AGENTS.md`, `.brain/START-HERE.md`, and `.brain/PROJECT.md` — **pending final commit**.
 
-### 9.3 Immediate Next Priority Recommendations
-1. Next governance task (`P06`): harden `.gitignore` for ML binaries/datasets/secrets, decide `UD-001` (license), define `.brain/` schemas (`UD-010`), and create the phase roadmap in `.brain/phases/` (plus formal ADR in `.brain/decisions/` mirroring ratification if desired).
+### 9.3 Proposed Future Capabilities & Open Work `[FUTURE]`
+- Repository baseline items not yet created: `LICENSE` (`UD-001`), expanded `README.md`, `.brain/` record schemas/templates (`UD-010`), phase roadmap in `.brain/phases/`, optional ADR mirroring ratification in `.brain/decisions/`.
+- Hardware benchmark scripts & measured RTX 4050 baselines (tokens/sec, VRAM, `bf16` vs `fp16` vs `fp32`, Windows `torch.compile`).
+- Dataset provenance/licensing (`UD-002`), downloads, splitting, and contamination tooling.
+- Independent tokenizer design/training/fertility evaluation (`UD-003`, `UD-014`).
+- PyTorch Transformer implementation, test suite, training/evaluation pipelines, weights, checkpoints, benchmarks, and Hugging Face releases.
+
+### 9.4 Immediate Next Step
+1. Owner reviews and commits `AGENTS.md` + `TASK-003-R1` sync updates (`TASK-003` closeout), then proceeds to the next scoped `P06` task (e.g., `UD-001` license, `UD-010` `.brain/` schemas, and `.brain/phases/` roadmap).
 2. **Do not** install packages, download datasets, train models, perform destructive cleanup, spend money, or publish anything without explicit task/gate authorization.
