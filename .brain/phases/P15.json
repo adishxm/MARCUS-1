@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P15",
+  "title": "Probability, Information Theory & Loss Math",
+  "release_tier": "CORE",
+  "objectives": [
+    "Master discrete probability distributions, softmax, entropy, cross-entropy, KL divergence, perplexity, and bits per byte (BPB).",
+    "Ground MARCUS-1's evaluation discipline mathematically."
+  ],
+  "dependencies": [
+    "P13",
+    "P14"
+  ],
+  "optional_dependencies": [],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Implement naive vs numerically stable log-sum-exp softmax and test on extreme logits (+1000, -1000)",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Implement cross-entropy, KL divergence, perplexity, and BPB conversion on toy distributions",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Demonstrate numerically why raw PPL misleads across different tokenizers while BPB stays fair",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "Stable softmax returns finite probabilities summing to 1.0 on extreme logits.",
+    "Toy BPB conversion matches hand-calculated nats-to-bits / byte_count formula."
+  ],
+  "required_evidence": [
+    "Unit test log and worked cross-tokenizer BPB demonstration in .brain/lessons/."
+  ],
+  "learning_objectives": [
+    "Understand softmax numerical stability, information content (-log2 p), cross-entropy loss, PPL, and BPB."
+  ],
+  "feature_ids": [],
+  "rq_ids": [],
+  "expected_resources": {
+    "compute_profile": "CPU",
+    "gpu_required": false,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": []
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": true,
+    "research_decisions": false,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Hand-compute cross-entropy and BPB for a 4-token example"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Overflow to inf/nan in exp(x) or log(0) -> -inf"
+    ],
+    "diagnostic_procedure": [
+      "Inspect max logit magnitude and minimum probability values"
+    ],
+    "recovery_actions": [
+      "Subtract max(logits) before exp; use log_softmax directly"
+    ],
+    "retry_strategy": {
+      "strategy": "fix_and_retry",
+      "max_retries": 2
+    },
+    "escalation_conditions": [
+      "Misunderstanding cross-tokenizer comparison rules"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": false,
+    "owner_approval_required": false,
+    "criteria": [
+      "Check numerical stability and zero-probability clamping."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Numerical stability & BPB tests pass",
+      "met": false
+    },
+    {
+      "description": "Owner explains PPL vs BPB clearly",
+      "met": false
+    }
+  ]
+}

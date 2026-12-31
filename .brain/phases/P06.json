@@ -1,0 +1,140 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P06",
+  "title": "Research Governance, Hygiene, Schemas & Roadmap",
+  "release_tier": "CORE",
+  "objectives": [
+    "Ratify the nine foundational governance policies and separate owner requirements from proposed rules.",
+    "Harden .gitignore, establish AGENTS.md, define 8 Draft 2020-12 schemas, author ROADMAP.md, and emit 60 phase JSON records."
+  ],
+  "dependencies": [
+    "P00",
+    "P01",
+    "P02",
+    "P03",
+    "P04",
+    "P05"
+  ],
+  "optional_dependencies": [],
+  "status": "active",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Establish CONSTITUTION.md, PROJECT.md, and START-HERE.md (v1.0.0, 9 policies ratified)",
+      "status": "completed",
+      "commit_sha": "5c88169"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Extend root .gitignore for ML research hygiene (93/93 checks after R1 fix)",
+      "status": "completed",
+      "commit_sha": "e9203a5"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Create AGENTS.md and synchronize context across governance docs",
+      "status": "completed",
+      "commit_sha": "13d88d7"
+    },
+    {
+      "task_id": "TASK-004",
+      "title": "Author 8 Draft 2020-12 research schemas and fix experiment authorization",
+      "status": "completed",
+      "commit_sha": "d1f9767"
+    },
+    {
+      "task_id": "TASK-005A",
+      "title": "Author 60-phase dependency-driven .brain/ROADMAP.md",
+      "status": "completed",
+      "commit_sha": "09d3c79"
+    },
+    {
+      "task_id": "TASK-005B",
+      "title": "Upgrade phase.schema.json to v1.1.0 with RFC 3339 timestamp validation",
+      "status": "completed",
+      "commit_sha": "7f13c54"
+    },
+    {
+      "task_id": "TASK-005C",
+      "title": "Generate and validate all 60 machine-readable phase JSON records",
+      "status": "active"
+    }
+  ],
+  "acceptance_criteria": [
+    "All 9 governance policies ratified accurately with clear attribution.",
+    "Root .gitignore passes nested ignore and trackability checks.",
+    "All 8 schemas pass Draft202012Validator.check_schema() and regression tests.",
+    "ROADMAP.md and all 60 .brain/phases/P*.json records agree mathematically as an acyclic DAG."
+  ],
+  "required_evidence": [
+    "Verified Git commit SHAs (5c88169 through 7f13c54) plus TASK-005C validation transcript."
+  ],
+  "learning_objectives": [
+    "Learn research engineering governance, JSON Schema Draft 2020-12 contracts, DAG validation (Kahn's algorithm in C/DSA), and context engineering."
+  ],
+  "feature_ids": [],
+  "rq_ids": [],
+  "expected_resources": {
+    "compute_profile": "CPU",
+    "gpu_required": false,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": []
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": false,
+    "research_decisions": true,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Ratify core policies and approve commits"
+    ],
+    "summary": "Owner ratifies policies and guides scope."
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Schema/roadmap drift, broken DAG edge, or stale governance claim"
+    ],
+    "diagnostic_procedure": [
+      "Run automated Draft 2020-12 validator and Kahn's DAG cross-check"
+    ],
+    "recovery_actions": [
+      "Apply scoped -R# correction commits without rewriting history"
+    ],
+    "retry_strategy": {
+      "strategy": "fix_and_retry",
+      "max_retries": 3
+    },
+    "escalation_conditions": [
+      "Policy conflict requiring Constitutional amendment"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": true,
+    "owner_approval_required": true,
+    "criteria": [
+      "Verify no fabricated evidence, policies accurately attributed, and DAG acyclic."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "TASK-005C committed and verified",
+      "met": false
+    },
+    {
+      "description": "Independent P06 review passed",
+      "met": false
+    },
+    {
+      "description": "Owner closes P06",
+      "met": false
+    }
+  ],
+  "notes": "Active phase as of TASK-005C; live HEAD must always be inspected via git log."
+}

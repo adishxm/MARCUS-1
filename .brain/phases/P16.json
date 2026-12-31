@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P16",
+  "title": "Calculus, Chain Rule & Manual Backpropagation",
+  "release_tier": "CORE",
+  "objectives": [
+    "Derive partial derivatives, chain rule, and vector-Jacobian products from first principles.",
+    "Build a tiny pure-Python/NumPy autograd DAG and 2-layer MLP verified by finite-difference gradients."
+  ],
+  "dependencies": [
+    "P14",
+    "P15"
+  ],
+  "optional_dependencies": [],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Build scalar/tiny-tensor autograd Value graph using reverse topological sort (C DAG analogy)",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Implement 2-layer MLP forward/backward pass and gradient-descent step in NumPy",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Verify every analytic gradient against central finite differences (f(x+h)-f(x-h))/(2h)",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "Analytic gradients match central finite differences within 1e-5 relative error.",
+    "Tiny MLP decreases loss monotonically on XOR or nonlinear toy curve."
+  ],
+  "required_evidence": [
+    "Finite-difference gradient-check log and toy loss curve output."
+  ],
+  "learning_objectives": [
+    "Connect calculus/chain rule to neural networks, backpropagation, and reverse topological traversal of a computation DAG."
+  ],
+  "feature_ids": [],
+  "rq_ids": [],
+  "expected_resources": {
+    "compute_profile": "CPU",
+    "gpu_required": false,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": []
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": true,
+    "research_decisions": false,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Derive gradients for a 2-neuron network by hand"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Overwriting grad instead of accumulating (+=) on reused node"
+    ],
+    "diagnostic_procedure": [
+      "Compare per-parameter analytic grad against finite-diff perturbation"
+    ],
+    "recovery_actions": [
+      "Fix accumulation and re-test diamond-shaped DAG node"
+    ],
+    "retry_strategy": {
+      "strategy": "fix_and_retry",
+      "max_retries": 2
+    },
+    "escalation_conditions": [
+      "Persistent NaN/sign error before PyTorch autograd in P17"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": false,
+    "owner_approval_required": false,
+    "criteria": [
+      "Ensure gradient accumulation (+=) on fan-out nodes is demonstrated and tested."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Finite-difference check passes",
+      "met": false
+    },
+    {
+      "description": "Owner traces 1 backward pass manually",
+      "met": false
+    }
+  ]
+}

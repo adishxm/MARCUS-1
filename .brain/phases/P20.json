@@ -1,0 +1,112 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P20",
+  "title": "Dataset Cleaning, Normalization & Quality Scoring (F14)",
+  "release_tier": "CORE",
+  "objectives": [
+    "Clean encoding corruption, boilerplate, and PII heuristics while preserving code indentation, math symbols, and Hinglish expression.",
+    "Implement deterministic dataset quality scoring (F14) and inspect per-domain retention ratios."
+  ],
+  "dependencies": [
+    "P19"
+  ],
+  "optional_dependencies": [],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Define domain-specific cleaning rules (preserving Python/C indentation and math symbols)",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Implement lightweight PII pattern scrubbing and encoding normalization",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Implement deterministic quality scoring heuristics (length, repetition, alpha/symbol ratio; F14)",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-004",
+      "title": "Inspect random before/after samples across all 7 domains and log disk footprint",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "Quality scorer is deterministic and produces documented per-domain score distributions.",
+    "Code indentation and math operators survive cleaning unmodified.",
+    "C: free space remains >=8 GiB (Policy #1)."
+  ],
+  "required_evidence": [
+    "Before/after sample diff report, quality score histogram JSON, cleaning script tests."
+  ],
+  "learning_objectives": [
+    "Understand NLP text normalization, regex tradeoffs, code-mixed Hinglish variance, and heuristic quality scoring."
+  ],
+  "feature_ids": [
+    "F14"
+  ],
+  "rq_ids": [
+    "RQ3",
+    "RQ4"
+  ],
+  "expected_resources": {
+    "compute_profile": "CPU",
+    "gpu_required": false,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": []
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": false,
+    "research_decisions": false,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Spot-check cleaned Hinglish, story, math, and C/Python samples"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Filter strips valid code indentation, LaTeX/math symbols, or Hinglish text"
+    ],
+    "diagnostic_procedure": [
+      "Compare dropped-document buckets per domain and per filter rule"
+    ],
+    "recovery_actions": [
+      "Relax over-aggressive rule and re-run on source split without deleting audit logs"
+    ],
+    "retry_strategy": {
+      "strategy": "fix_and_retry",
+      "max_retries": 3
+    },
+    "escalation_conditions": [
+      "Excessive data loss collapsing a target domain"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": true,
+    "owner_approval_required": false,
+    "criteria": [
+      "Manually verify Hinglish and C/Python code samples were not corrupted."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Per-domain cleaning tests pass",
+      "met": false
+    },
+    {
+      "description": "Independent sample review passed",
+      "met": false
+    }
+  ]
+}

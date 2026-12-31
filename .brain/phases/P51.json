@@ -1,0 +1,96 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P51",
+  "title": "Model Comparison Laboratory (F24)",
+  "release_tier": "OPT",
+  "objectives": [
+    "Build side-by-side comparison tool evaluating Pico, Nano, Micro, Mini, and Base checkpoints under locked prompts, seeds, and compute metadata (F24)."
+  ],
+  "dependencies": [
+    "P43",
+    "P48"
+  ],
+  "optional_dependencies": [],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Create manifest-driven batch comparator enforcing shared prompts, decoding params, and tokenizer notes",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Render side-by-side BPB, speed, VRAM, parameter count, and qualitative output comparison tables",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "Disallows silent raw-PPL comparison across different tokenizers.",
+    "Preserves compute budget alongside every model tier."
+  ],
+  "required_evidence": [
+    "Sample comparison report across two checkpoints with verified metadata."
+  ],
+  "learning_objectives": [
+    "Develop disciplined empirical model comparison habits (quality-per-param and quality-per-FLOP)."
+  ],
+  "feature_ids": [
+    "F24"
+  ],
+  "rq_ids": [],
+  "expected_resources": {
+    "compute_profile": "GPU-S",
+    "gpu_required": false,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": [
+      "NVIDIA GeForce RTX 4050 Laptop GPU (6141 MiB VRAM)"
+    ]
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": false,
+    "research_decisions": false,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Compare Pico vs Nano vs Micro vs Base behavior"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Mismatched tokenizer or decoding config skews side-by-side output"
+    ],
+    "diagnostic_procedure": [
+      "Assert identical prompt hash and decode config across runs"
+    ],
+    "recovery_actions": [
+      "Abort comparison with clear diagnostic message"
+    ],
+    "retry_strategy": {
+      "strategy": "fix_and_retry",
+      "max_retries": 2
+    },
+    "escalation_conditions": [
+      "Missing archived checkpoint for older tier"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": false,
+    "owner_approval_required": false,
+    "criteria": [
+      "Check metric compatibility guards mirror CONSTITUTION.md Sec. 4.4."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Comparator runs cleanly and blocks incompatible PPL",
+      "met": false
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P14",
+  "title": "Linear Algebra for Neural Networks",
+  "release_tier": "CORE",
+  "objectives": [
+    "Build geometric and computational mastery of vectors, projections, norms, matrix multiplication, transposes, and 2D rotations.",
+    "Directly connect linear algebra to embeddings, QK^T attention, and RoPE."
+  ],
+  "dependencies": [
+    "P13"
+  ],
+  "optional_dependencies": [],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Work through 2x2 and 3x3 matmul, transpose, dot product, and cosine similarity by hand and NumPy",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Implement 2D rotation matrix R(theta) and verify norm preservation numerically",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Annotate matrix-dimension compatibility for a toy batched linear layer (B,T,D)@(D,H)",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "Hand-calculated 2x2/3x3 examples match NumPy outputs exactly within float tolerance.",
+    "Rotation norm preservation holds (| ||R(theta)x|| - ||x|| | < 1e-6)."
+  ],
+  "required_evidence": [
+    "Runnable verification script output and owner hand-worked matrix exercises."
+  ],
+  "learning_objectives": [
+    "Internalize linear maps, inner products as similarity, vector norms, and orthogonal rotations (RoPE foundation)."
+  ],
+  "feature_ids": [],
+  "rq_ids": [],
+  "expected_resources": {
+    "compute_profile": "CPU",
+    "gpu_required": false,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": []
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": true,
+    "research_decisions": false,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Solve small matrix multiplications and 2D rotations on paper"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Inner-dimension mismatch or transpose-order confusion"
+    ],
+    "diagnostic_procedure": [
+      "Write shape annotations above every operand: (M,K)@(K,N)->(M,N)"
+    ],
+    "recovery_actions": [
+      "Verify each step on 2x3 and 3x2 toy arrays"
+    ],
+    "retry_strategy": {
+      "strategy": "fix_and_retry",
+      "max_retries": 2
+    },
+    "escalation_conditions": [
+      "Conceptual blocker before attention math in P26"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": false,
+    "owner_approval_required": false,
+    "criteria": [
+      "Confirm math examples include concrete numeric values, not abstract symbols alone."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Verification script passes",
+      "met": false
+    },
+    {
+      "description": "10-part lesson archived in .brain/lessons/",
+      "met": false
+    }
+  ]
+}

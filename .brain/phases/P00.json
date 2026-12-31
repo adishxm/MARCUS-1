@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P00",
+  "title": "Project Charter & Repository Initialization",
+  "release_tier": "CORE",
+  "objectives": [
+    "Initialize the public MARCUS-1 GitHub repository with baseline branch and initial tracked files.",
+    "Record the owner's founding project identity and research intent before engineering work."
+  ],
+  "dependencies": [],
+  "optional_dependencies": [],
+  "status": "historically_reported_completed",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Create GitHub repository adishxm/MARCUS-1 and initial README/gitignore",
+      "status": "in_review",
+      "commit_sha": "cc42408"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Verify remote origin URL and default branch configuration",
+      "status": "in_review"
+    }
+  ],
+  "acceptance_criteria": [
+    "Repository remote points to https://github.com/adishxm/MARCUS-1.git.",
+    "Initial commit cc42408 exists with README.md and .gitignore."
+  ],
+  "required_evidence": [
+    "Formal EV-* record capturing git remote -v and git show --stat cc42408."
+  ],
+  "learning_objectives": [
+    "Understand Git repositories, commits, branches, and remotes contrasted with local C project backups."
+  ],
+  "feature_ids": [],
+  "rq_ids": [],
+  "expected_resources": {
+    "compute_profile": "CPU",
+    "gpu_required": false,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": []
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": false,
+    "research_decisions": false,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Confirm project identity and GitHub namespace"
+    ],
+    "summary": "Owner initializes repository charter."
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Missing or misconfigured origin remote"
+    ],
+    "diagnostic_procedure": [
+      "Run git remote -v and inspect .git/config"
+    ],
+    "recovery_actions": [
+      "Re-add canonical GitHub remote URL without rewriting commits"
+    ],
+    "retry_strategy": {
+      "strategy": "fix_and_retry",
+      "max_retries": 2
+    },
+    "escalation_conditions": [
+      "Authentication or repository ownership mismatch"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": false,
+    "owner_approval_required": false,
+    "criteria": [
+      "Verify initial commit and remote URL once EV-* records are enabled."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Remote origin verified and logged in an evidence record",
+      "met": false
+    },
+    {
+      "description": "Baseline commit history audited",
+      "met": false
+    }
+  ],
+  "historical_completion": {
+    "reported_source": "Git commit cc42408 and project charter (TASK-001)",
+    "reported_at": null,
+    "evidence_verified": false,
+    "verification_notes": "Commit exists in Git history; formal EV-* record not yet created in .brain/evidence/."
+  }
+}

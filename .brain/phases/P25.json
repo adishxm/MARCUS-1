@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P25",
+  "title": "Positional Encodings (RoPE vs Learned Baseline)",
+  "release_tier": "CORE",
+  "objectives": [
+    "Implement Rotary Positional Embeddings (RoPE) alongside learned absolute positional embeddings for controlled RQ5 comparisons.",
+    "Verify rotation norm preservation and relative-position dot-product invariance."
+  ],
+  "dependencies": [
+    "P14",
+    "P24"
+  ],
+  "optional_dependencies": [],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Write RoPE rotation math spec and pair-layout contract",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Implement RoPE cos/sin cache generator and apply_rotary_emb() + learned positional table",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Unit-test norm preservation, relative-shift invariance <R(m)q, R(n)k> = f(m-n), and grad flow",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "Vector norm preserved after RoPE (atol=1e-5 fp32).",
+    "Inner product depends strictly on relative offset (m-n), not absolute shift (m+c, n+c)."
+  ],
+  "required_evidence": [
+    "Passing math-invariant test output and worked 4D toy vector check."
+  ],
+  "learning_objectives": [
+    "Apply 2D linear-algebra rotations to encode sequence order without adding an embedding table."
+  ],
+  "feature_ids": [],
+  "rq_ids": [
+    "RQ5"
+  ],
+  "expected_resources": {
+    "compute_profile": "CPU",
+    "gpu_required": false,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": []
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": true,
+    "research_decisions": false,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Hand-rotate one 2D pair by theta and compare with code"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Even/odd slicing mismatch breaking relative-position invariance"
+    ],
+    "diagnostic_procedure": [
+      "Run shift test with c=0 vs c=7 and inspect per-pair diffs"
+    ],
+    "recovery_actions": [
+      "Fix half-dim/interleave pairing and verify against 4D reference"
+    ],
+    "retry_strategy": {
+      "strategy": "fix_and_retry",
+      "max_retries": 2
+    },
+    "escalation_conditions": [
+      "Context-length overflow beyond precomputed cos/sin table"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": false,
+    "owner_approval_required": false,
+    "criteria": [
+      "Verify explicit hand-computed 4D rotation matches code."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "RoPE invariants verified",
+      "met": false
+    },
+    {
+      "description": "Learned baseline ready for RQ5",
+      "met": false
+    }
+  ]
+}

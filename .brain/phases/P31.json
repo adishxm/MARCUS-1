@@ -1,0 +1,103 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P31",
+  "title": "Optimizer (AdamW), LR Schedule & Grad Control",
+  "release_tier": "CORE",
+  "objectives": [
+    "Implement decoupled AdamW with separate decay/no-decay parameter groups, linear warmup + cosine LR decay, grad accumulation, and clipping.",
+    "Verify gradient accumulation numerically matches full-batch gradients."
+  ],
+  "dependencies": [
+    "P16",
+    "P30"
+  ],
+  "optional_dependencies": [],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Split parameters cleanly into weight-decay (>=2D) and no-decay (norms/biases) groups",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Implement linear warmup + cosine decay LR scheduler with configurable min_lr",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Implement gradient accumulation loop and global norm clipping",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-004",
+      "title": "Unit-test grad-accum equivalence (K microbatches vs 1 full batch) and LR curve boundaries",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "Accumulated gradients match single-batch gradients within 1e-5 (fp32).",
+    "LR schedule hits exact warmup start, peak, and cosine min_lr endpoints."
+  ],
+  "required_evidence": [
+    "Unit test output covering param groups, clipping, grad accum, and LR schedule table."
+  ],
+  "learning_objectives": [
+    "Understand AdamW first/second moments, decoupled weight decay, cosine annealing, and effective batch sizing."
+  ],
+  "feature_ids": [],
+  "rq_ids": [],
+  "expected_resources": {
+    "compute_profile": "CPU",
+    "gpu_required": false,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": []
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": false,
+    "research_decisions": false,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Inspect param-group summary and LR schedule curve"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Duplicate tied weight in AdamW groups or wrong accum loss scaling"
+    ],
+    "diagnostic_procedure": [
+      "Assert unique param IDs across groups; check total loss divisor"
+    ],
+    "recovery_actions": [
+      "Deduplicate via param object set and divide loss by grad_accum_steps"
+    ],
+    "retry_strategy": {
+      "strategy": "fix_and_retry",
+      "max_retries": 2
+    },
+    "escalation_conditions": [
+      "NaN gradients on clipping edge case"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": false,
+    "owner_approval_required": false,
+    "criteria": [
+      "Verify norm/bias params and tied weights are never duplicated in optimizer groups."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Optimizer, LR, and grad-accum tests pass",
+      "met": false
+    }
+  ]
+}

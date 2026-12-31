@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P24",
+  "title": "Embeddings, RMSNorm/LayerNorm & Linear Primitives",
+  "release_tier": "CORE",
+  "objectives": [
+    "Implement token embedding lookup, RMSNorm, LayerNorm, and configurable bias-free Linear layers in plain PyTorch.",
+    "Write explicit module specifications before code and verify math numerically."
+  ],
+  "dependencies": [
+    "P17",
+    "P22"
+  ],
+  "optional_dependencies": [],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Write tensor-shape/dtype contracts in .brain/specifications/ for embeddings and norms",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Implement Embedding, RMSNorm, and LayerNorm from scratch without opaque wrappers",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Write unit tests for shapes, dtype promotion, RMS==1/mean==0 invariants, and epsilon stability",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "RMSNorm output RMS is ~1.0 (before scale gamma); LayerNorm matches torch.nn.LayerNorm (atol=1e-5).",
+    "Zero NaN on all-zero input vector; gradient flow verified."
+  ],
+  "required_evidence": [
+    "Passing unit test log and 10-part lesson bridging lookup tables & normalization to C arrays."
+  ],
+  "learning_objectives": [
+    "Learn embeddings as integer-indexed row lookups, RMSNorm vs LayerNorm math, and affine scale/shift parameters."
+  ],
+  "feature_ids": [],
+  "rq_ids": [],
+  "expected_resources": {
+    "compute_profile": "CPU",
+    "gpu_required": false,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": []
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": true,
+    "research_decisions": false,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Predict embedding/norm shapes and check 1 toy norm vector by hand"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "NaN variance on zero vector or silent bf16 precision loss in reduction"
+    ],
+    "diagnostic_procedure": [
+      "Test all-zero tensor and compare reduction in fp32 vs bf16"
+    ],
+    "recovery_actions": [
+      "Accumulate norm variance in fp32 and keep eps > 0"
+    ],
+    "retry_strategy": {
+      "strategy": "fix_and_retry",
+      "max_retries": 2
+    },
+    "escalation_conditions": [
+      "Inconsistent shape contract blocking P25"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": false,
+    "owner_approval_required": false,
+    "criteria": [
+      "Confirm exact fp32/bf16 dtype handling inside norm variance."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Primitive tests pass",
+      "met": false
+    },
+    {
+      "description": "Spec and lesson recorded",
+      "met": false
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P13",
+  "title": "NumPy Arrays, Strides & Broadcasting",
+  "release_tier": "CORE",
+  "objectives": [
+    "Master contiguous typed memory buffers, row-major strides, views vs copies, vectorization, and broadcasting rules.",
+    "Prepare direct mental foundation for PyTorch tensors."
+  ],
+  "dependencies": [
+    "P12"
+  ],
+  "optional_dependencies": [],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Create stride/view/copy explorer comparing C 2D arrays with NumPy ndarray metadata",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Implement vectorized dot product, matrix multiply, mean, and variance without Python loops",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Build broadcasting prediction exercises covering (B, T, D) tensor shapes",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "Vectorized ops match naive nested-loop references within 1e-6 (float32).",
+    "Owner accurately predicts broadcast output shapes and stride-induced copies."
+  ],
+  "required_evidence": [
+    "Test script output comparing loop vs vectorized results plus .brain/lessons/ note."
+  ],
+  "learning_objectives": [
+    "Understand NumPy memory layout, stride arithmetic (index = i*s0 + j*s1), and SIMD/BLAS speedups over Python loops."
+  ],
+  "feature_ids": [],
+  "rq_ids": [],
+  "expected_resources": {
+    "compute_profile": "CPU",
+    "gpu_required": false,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": []
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": true,
+    "research_decisions": false,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Hand-compute broadcast shapes and stride offsets"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Silent unintended broadcasting (e.g., (N,) + (N,1) -> (N,N))"
+    ],
+    "diagnostic_procedure": [
+      "Print .shape, .ndim, .strides, and .base at every intermediate step"
+    ],
+    "recovery_actions": [
+      "Add explicit axis checks/reshapes before arithmetic"
+    ],
+    "retry_strategy": {
+      "strategy": "fix_and_retry",
+      "max_retries": 2
+    },
+    "escalation_conditions": [
+      "Persistent conceptual gap blocking P14 linear algebra"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": false,
+    "owner_approval_required": false,
+    "criteria": [
+      "Ensure view-vs-copy side effects are demonstrated explicitly."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Numerical equivalence checks pass",
+      "met": false
+    },
+    {
+      "description": "Owner completes shape-prediction drills",
+      "met": false
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P56",
+  "title": "Public Release Gate & Publication (adishxm-ai / GitHub)",
+  "release_tier": "REL",
+  "objectives": [
+    "Obtain explicit owner approval (Policy #8), publish verified MARCUS-1 Base & tokenizer to Hugging Face adishxm-ai, and tag GitHub release.",
+    "Verify public release integrity by re-downloading into an isolated temp directory and running a load/smoke test."
+  ],
+  "dependencies": [
+    "P55"
+  ],
+  "optional_dependencies": [],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Run final pre-release secret scan, checksum audit, and Policy #8 owner sign-off",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Upload verified package to Hugging Face namespace adishxm-ai using runtime env auth only",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Create GitHub release tag and synchronized release notes",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-004",
+      "title": "Re-download published weights/tokenizer cleanly and verify SHA-256 + smoke generation",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "Explicit Policy #8 owner approval artifact recorded prior to upload.",
+    "Re-downloaded public artifacts match published SHA-256 checksums identically.",
+    "Zero tokens/secrets exposed anywhere in repo or release assets."
+  ],
+  "required_evidence": [
+    "Release manifest in .brain/release/, owner sign-off, re-download verification EV-*."
+  ],
+  "learning_objectives": [
+    "Master end-to-end responsible open-source AI publication and post-release verification."
+  ],
+  "feature_ids": [],
+  "rq_ids": [],
+  "expected_resources": {
+    "compute_profile": "CPU",
+    "gpu_required": false,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": []
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": false,
+    "research_decisions": true,
+    "experiment_authorization": false,
+    "release_authorization": true,
+    "other_participation": [
+      "Explicitly authorize public release (Policy #8) and verify HF page"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Corrupted upload, wrong tag, or accidental credential exposure"
+    ],
+    "diagnostic_procedure": [
+      "Stop immediately; verify hashes and scan uploaded files"
+    ],
+    "recovery_actions": [
+      "Yank bad release, rotate any exposed token immediately, log incident in .brain/failures/"
+    ],
+    "retry_strategy": {
+      "strategy": "escalate_only",
+      "max_retries": 0
+    },
+    "escalation_conditions": [
+      "Any secret exposure or broken public weights"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": true,
+    "owner_approval_required": true,
+    "criteria": [
+      "Confirm Policy #8 sign-off and clean public re-download test."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Public artifacts match SHA-256",
+      "met": false
+    },
+    {
+      "description": "Smoke test passed",
+      "met": false
+    },
+    {
+      "description": "Release records frozen",
+      "met": false
+    }
+  ]
+}

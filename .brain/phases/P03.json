@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P03",
+  "title": "PyTorch & CUDA 13.2 Stack Verification",
+  "release_tier": "CORE",
+  "objectives": [
+    "Confirm PyTorch 2.16.0+cu132 detects CUDA 13.2 on the RTX 4050 Laptop GPU.",
+    "Pin exact baseline dependencies in requirements.txt for reproducible environment rebuilds."
+  ],
+  "dependencies": [
+    "P02"
+  ],
+  "optional_dependencies": [],
+  "status": "historically_reported_completed",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Verify torch.cuda.is_available(), CUDA version, NumPy, and huggingface_hub imports",
+      "status": "in_review"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Freeze 38 baseline packages into requirements.txt",
+      "status": "in_review",
+      "commit_sha": "e287ffc"
+    }
+  ],
+  "acceptance_criteria": [
+    "torch.cuda.is_available() returns True with CUDA 13.2 inside .venv.",
+    "requirements.txt records exact pinned versions without unapproved package drift."
+  ],
+  "required_evidence": [
+    "Formal EV-* record capturing library versions, CUDA device query, and requirements.txt SHA-256."
+  ],
+  "learning_objectives": [
+    "Distinguish NVIDIA display driver CUDA version from PyTorch-bundled CUDA runtime (like dynamic vs static C libs)."
+  ],
+  "feature_ids": [],
+  "rq_ids": [],
+  "expected_resources": {
+    "compute_profile": "GPU-S",
+    "gpu_required": true,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": [
+      "NVIDIA GeForce RTX 4050 Laptop GPU (6141 MiB VRAM)"
+    ]
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": false,
+    "research_decisions": false,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Run CUDA availability check inside .venv"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "torch.cuda.is_available() returns False or DLL load error"
+    ],
+    "diagnostic_procedure": [
+      "Inspect torch.__version__, nvidia-smi, and Windows PATH/Visual C++ runtime"
+    ],
+    "recovery_actions": [
+      "Verify correct .venv interpreter before changing any package; escalate before reinstalling CUDA wheels"
+    ],
+    "retry_strategy": {
+      "strategy": "escalate_only",
+      "max_retries": 0
+    },
+    "escalation_conditions": [
+      "Incompatible driver/PyTorch wheel combination"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": false,
+    "owner_approval_required": false,
+    "criteria": [
+      "Confirm version outputs match requirements.txt."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "CUDA import check and pinned requirements hash recorded as evidence",
+      "met": false
+    }
+  ],
+  "historical_completion": {
+    "reported_source": "Git commit e287ffc and PROJECT.md Sec. 5.2",
+    "reported_at": null,
+    "evidence_verified": false,
+    "verification_notes": "requirements.txt committed in e287ffc; formal EV-* record pending."
+  }
+}

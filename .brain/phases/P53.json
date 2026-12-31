@@ -1,0 +1,95 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P53",
+  "title": "Android / Edge Inference & MARCUS Studio UI (F21)",
+  "release_tier": "FUT",
+  "objectives": [
+    "Run experimental edge/Android inference feasibility benchmarks (F21) and optionally assemble a local MARCUS Studio UI combining chat, heatmaps, and comparisons."
+  ],
+  "dependencies": [
+    "P52"
+  ],
+  "optional_dependencies": [
+    "P50"
+  ],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Select lightweight mobile/edge target format from P52 winners and measure RAM/latency feasibility (F21)",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Prototype optional local MARCUS Studio interface strictly decoupled from core training code",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "Prototype runs reproducibly or produces an honest feasibility/negative-result report.",
+    "Zero impact on core model/training repository cleanliness."
+  ],
+  "required_evidence": [
+    "Edge benchmark log (latency/RAM) or feasibility failure report."
+  ],
+  "learning_objectives": [
+    "Understand edge deployment constraints (RAM ceiling, CPU SIMD, battery/thermals) and UI/backend separation."
+  ],
+  "feature_ids": [
+    "F21"
+  ],
+  "rq_ids": [],
+  "expected_resources": {
+    "compute_profile": "CPU",
+    "gpu_required": false,
+    "cpu_notes": "Optional Android/edge test device + local host",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": []
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": false,
+    "research_decisions": false,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Optionally test export on personal Android device"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Mobile OOM or excessive token latency"
+    ],
+    "diagnostic_procedure": [
+      "Profile peak RAM and fall back to smaller Pico/Nano/Micro tier"
+    ],
+    "recovery_actions": [
+      "Document hardware ceiling and close experiment cleanly"
+    ],
+    "retry_strategy": {
+      "strategy": "fix_and_retry",
+      "max_retries": 2
+    },
+    "escalation_conditions": [
+      "Missing target SDK or paid developer tooling (Policy #9)"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": false,
+    "owner_approval_required": false,
+    "criteria": [
+      "Ensure experimental UI never commits bulky frontend caches or binaries."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Feasibility benchmark documented",
+      "met": false
+    }
+  ]
+}

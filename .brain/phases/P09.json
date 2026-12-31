@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P09",
+  "title": "Automated Test Harness & GitHub CI (F17)",
+  "release_tier": "OPT",
+  "objectives": [
+    "Configure a lightweight CPU-only GitHub Actions CI workflow running schema, ignore-rule, and unit tests.",
+    "Keep CI fast, secret-free, and strictly non-blocking for local pretraining."
+  ],
+  "dependencies": [
+    "P07",
+    "P08"
+  ],
+  "optional_dependencies": [],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Select test runner strategy (stdlib unittest vs owner-approved pytest)",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Author .github/workflows/ci.yml running CPU checks and secret-safe hygiene tests",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Verify CI execution on a pull request to research/brain-foundation",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "GitHub Actions workflow passes cleanly on CPU with zero GPU requirement.",
+    "No tokens, weights, or datasets are accessed by CI."
+  ],
+  "required_evidence": [
+    "CI YAML file and passing GitHub Actions run summary."
+  ],
+  "learning_objectives": [
+    "Understand continuous integration, headless deterministic testing, and pinned CI environments."
+  ],
+  "feature_ids": [
+    "F17"
+  ],
+  "rq_ids": [],
+  "expected_resources": {
+    "compute_profile": "CPU",
+    "gpu_required": false,
+    "cpu_notes": "GitHub-hosted CPU runner (optional)",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": []
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": false,
+    "research_decisions": false,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Inspect Actions tab and workflow permissions"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "CI fails due to missing package or Windows/Linux path separator mismatch"
+    ],
+    "diagnostic_procedure": [
+      "Compare local Python 3.12 run against CI log lines"
+    ],
+    "recovery_actions": [
+      "Use pathlib.Path everywhere and pin CPU-only test dependencies"
+    ],
+    "retry_strategy": {
+      "strategy": "fix_and_retry",
+      "max_retries": 3
+    },
+    "escalation_conditions": [
+      "CI requires paid runner minutes (Policy #9)"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": false,
+    "owner_approval_required": false,
+    "criteria": [
+      "Self-check workflow YAML permissions (least privilege) and runtime."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "CI workflow green on branch",
+      "met": false
+    },
+    {
+      "description": "Least-privilege permissions confirmed",
+      "met": false
+    }
+  ]
+}

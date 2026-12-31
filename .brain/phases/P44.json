@@ -1,0 +1,107 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P44",
+  "title": "Qualitative Multi-Domain Probes & Failure Taxonomy",
+  "release_tier": "REL",
+  "objectives": [
+    "Evaluate Base using a fixed, pre-registered prompt suite covering all 7 target domains.",
+    "Publish representative failures alongside successes with locked decoding settings and an honest failure taxonomy."
+  ],
+  "dependencies": [
+    "P43"
+  ],
+  "optional_dependencies": [],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Run fixed seeded prompt suite across English, Hinglish, story, chat, Python/C, math, and reasoning",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Score outputs with owner-assisted rubric (fluency, code syntax, arithmetic accuracy, code-mixing)",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Categorize recurring failure modes (hallucination, looping, syntax, Hinglish drift, math error)",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "Zero cherry-picking: full fixed prompt outputs preserved.",
+    "Exact decoding params (temperature, top-k/p, max tokens, seed) recorded.",
+    "Failure taxonomy documents realistic small-model ceilings plainly."
+  ],
+  "required_evidence": [
+    "Complete prompt-output archive and rubric summary in .brain/evidence/."
+  ],
+  "learning_objectives": [
+    "Develop honest qualitative error-analysis skills and realistic capability framing."
+  ],
+  "feature_ids": [],
+  "rq_ids": [
+    "RQ4",
+    "RQ6"
+  ],
+  "expected_resources": {
+    "compute_profile": "GPU-S",
+    "gpu_required": true,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": [
+      "NVIDIA GeForce RTX 4050 Laptop GPU (6141 MiB VRAM)"
+    ]
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": false,
+    "research_decisions": false,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Human-grade Hinglish, C/Python code, and storytelling outputs"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Sampling script omits seed or truncates output silently"
+    ],
+    "diagnostic_procedure": [
+      "Check generation config JSON and EOS/max_new_tokens handling"
+    ],
+    "recovery_actions": [
+      "Re-run full fixed suite with explicit seeds and preserve raw dump"
+    ],
+    "retry_strategy": {
+      "strategy": "fix_and_retry",
+      "max_retries": 2
+    },
+    "escalation_conditions": [
+      "Severe unexpected harmful/PII output -> flag in P45/P46"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": true,
+    "owner_approval_required": false,
+    "criteria": [
+      "Check prompts were fixed in advance and failures are represented fairly."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "All 7 domains probed",
+      "met": false
+    },
+    {
+      "description": "Failure taxonomy documented",
+      "met": false
+    }
+  ]
+}

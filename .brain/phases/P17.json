@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P17",
+  "title": "PyTorch Fundamentals, CUDA Tensors & Memory (F29 intro)",
+  "release_tier": "CORE",
+  "objectives": [
+    "Translate the NumPy MLP to PyTorch nn.Module on RTX 4050 CUDA.",
+    "Measure tensor bytes across fp32/bf16/fp16 and introduce starter educational notebooks (F29)."
+  ],
+  "dependencies": [
+    "P03",
+    "P12",
+    "P16"
+  ],
+  "optional_dependencies": [],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Port P16 MLP to PyTorch nn.Module and verify exact forward/gradient parity vs NumPy",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Measure GPU transfer overhead, torch.cuda.max_memory_allocated vs reserved, and dtype bytes",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Author starter educational notebook(s) covering tensors, autograd, and VRAM anatomy (F29)",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "PyTorch MLP weights and gradients match P16 NumPy reference within 1e-5.",
+    "Theoretical tensor byte count matches measured CUDA allocation delta.",
+    "No unapproved packages installed."
+  ],
+  "required_evidence": [
+    "Parity test output, VRAM measurement table, and starter notebook/script."
+  ],
+  "learning_objectives": [
+    "Master PyTorch tensors, autograd, nn.Module, CUDA device placement, mixed precision dtypes, and GPU memory management."
+  ],
+  "feature_ids": [
+    "F29"
+  ],
+  "rq_ids": [],
+  "expected_resources": {
+    "compute_profile": "GPU-S",
+    "gpu_required": true,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": [
+      "NVIDIA GeForce RTX 4050 Laptop GPU (6141 MiB VRAM)"
+    ]
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": true,
+    "research_decisions": false,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Run GPU memory experiment and inspect allocated vs reserved"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Device-mismatch RuntimeError (cpu vs cuda) or missing zero_grad()"
+    ],
+    "diagnostic_procedure": [
+      "Print tensor.device and gradient norms before optimizer step"
+    ],
+    "recovery_actions": [
+      "Move model and batch explicitly; call zero_grad(set_to_none=True)"
+    ],
+    "retry_strategy": {
+      "strategy": "fix_and_retry",
+      "max_retries": 2
+    },
+    "escalation_conditions": [
+      "CUDA out-of-memory on toy model indicating external GPU load"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": false,
+    "owner_approval_required": false,
+    "criteria": [
+      "Confirm CPU/GPU parity and honest notebook execution notes."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Parity and VRAM checks pass",
+      "met": false
+    },
+    {
+      "description": "Starter educational artifact saved",
+      "met": false
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P55",
+  "title": "Hugging Face Packaging, Model Card & Hashes (F18, UD-009)",
+  "release_tier": "REL",
+  "objectives": [
+    "Select release serialization format (UD-009, e.g., safetensors vs .pt) and assemble self-contained release bundle.",
+    "Bundle verified Base weights, independent tokenizer, config, SHA-256 manifest, and honest Model Card (F18)."
+  ],
+  "dependencies": [
+    "P07",
+    "P54"
+  ],
+  "optional_dependencies": [],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Resolve UD-009 ADR (weight serialization format; approval required if adding safetensors)",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Assemble release directory with weights, tokenizer, config, license, and SHA-256 checksums",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Author Model Card disclosing random-init lineage, data, compute, benchmarks, and failures",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-004",
+      "title": "Run local offline clean-load + smoke-inference test verifying bundle integrity",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "Local clean-load test succeeds without network dependency.",
+    "Model Card synchronized between GitHub (.brain/release/) and HF package.",
+    "Zero secrets, private emails, or raw copyrighted data included."
+  ],
+  "required_evidence": [
+    "UD-009 ADR, bundle SHA-256 manifest, clean-load EV-*, independent REV-*."
+  ],
+  "learning_objectives": [
+    "Learn safe model serialization, Model Card transparency standards, and integrity-checked ML packaging."
+  ],
+  "feature_ids": [
+    "F18"
+  ],
+  "rq_ids": [],
+  "expected_resources": {
+    "compute_profile": "CPU",
+    "gpu_required": false,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": []
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": false,
+    "research_decisions": true,
+    "experiment_authorization": false,
+    "release_authorization": true,
+    "other_participation": [
+      "Decide UD-009 and review Model Card claims prior to release"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Tokenizer/weight hash mismatch or failed clean load"
+    ],
+    "diagnostic_procedure": [
+      "Recompute SHA-256 digests and test load in isolated temp dir"
+    ],
+    "recovery_actions": [
+      "Rebuild package cleanly before requesting P56 approval"
+    ],
+    "retry_strategy": {
+      "strategy": "fix_and_retry",
+      "max_retries": 2
+    },
+    "escalation_conditions": [
+      "License or secret issue discovered in bundle"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": true,
+    "owner_approval_required": true,
+    "criteria": [
+      "Verify license compatibility, checksums, and absence of credentials."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Package verified locally",
+      "met": false
+    },
+    {
+      "description": "Model Card approved",
+      "met": false
+    },
+    {
+      "description": "Zero secrets confirmed",
+      "met": false
+    }
+  ]
+}

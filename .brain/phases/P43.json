@@ -1,0 +1,107 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P43",
+  "title": "Quantitative Evaluation & OOD Probes",
+  "release_tier": "REL",
+  "objectives": [
+    "Evaluate frozen MARCUS-1 Base once on the sealed held-out test split (zero hyperparameter tuning leak).",
+    "Compare against naive baselines and earlier Pico/Nano/Micro tiers using BPB, compatible PPL, and OOD arithmetic/logic probes (RQ6)."
+  ],
+  "dependencies": [
+    "P22",
+    "P42"
+  ],
+  "optional_dependencies": [],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Verify frozen Base checkpoint SHA-256 and confirm sealed test-split manifest integrity",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Compute overall and per-domain BPB and compatible-tokenizer PPL against baselines",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Run novel out-of-distribution arithmetic and constrained-logic exact-match probes (RQ6)",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "Evaluation uses sealed test split with zero post-hoc tuning.",
+    "All metrics record tokenizer_ref, split, decoding config, and compute budget.",
+    "Model size alone is never equated with quality."
+  ],
+  "required_evidence": [
+    "Quantitative benchmark JSON/MD in .brain/benchmarks/ and EV-* output logs."
+  ],
+  "learning_objectives": [
+    "Execute rigorous held-out scientific evaluation, uncertainty honesty, and OOD generalization measurement."
+  ],
+  "feature_ids": [],
+  "rq_ids": [
+    "RQ6"
+  ],
+  "expected_resources": {
+    "compute_profile": "GPU-S",
+    "gpu_required": true,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": [
+      "NVIDIA GeForce RTX 4050 Laptop GPU (6141 MiB VRAM)"
+    ]
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": false,
+    "research_decisions": false,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Review quantitative results vs Micro and baselines"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Metric bug discovered (wrong byte count, padding included in loss)"
+    ],
+    "diagnostic_procedure": [
+      "Audit evaluator against P30 unit tests on toy inputs"
+    ],
+    "recovery_actions": [
+      "Mark prior eval 'invalid' (never delete), fix bug, re-run transparently"
+    ],
+    "retry_strategy": {
+      "strategy": "fix_and_retry",
+      "max_retries": 2
+    },
+    "escalation_conditions": [
+      "Data contamination suspected -> escalate to P45 immediately"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": true,
+    "owner_approval_required": false,
+    "criteria": [
+      "Audit sealed-test integrity and baseline comparison fairness."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Test eval completed cleanly",
+      "met": false
+    },
+    {
+      "description": "Comparisons verified fair",
+      "met": false
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P39",
+  "title": "MARCUS-1 Nano (1M-5M) Controlled Ablation Studies (F12)",
+  "release_tier": "CORE",
+  "objectives": [
+    "Execute pre-registered one-variable ablations on Nano inside an owner-approved Bounded Experiment Plan (Policy #4).",
+    "Address RQ2 (vocab), RQ3 (data mix), RQ4 (Hinglish), RQ5 (architecture vs GPT-2 baseline), and RQ7 (precision)."
+  ],
+  "dependencies": [
+    "P11",
+    "P38"
+  ],
+  "optional_dependencies": [
+    "P29"
+  ],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Author Bounded Experiment Plan specifying cumulative GPU time, disk, attempts, metrics, and early-stop rules",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Obtain owner approval for the Nano ablation batch (if >15 min or >1 GiB cumulative)",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Run controlled ablations changing one variable at a time against reproducible Nano baseline",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-004",
+      "title": "Compile BPB-normalized cross-tokenizer & compatible-PPL same-tokenizer comparison tables (preserving negatives)",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "Every experiment stays inside approved budget bounds without needless re-asking (Policy #4).",
+    "Cross-tokenizer ablations report BPB on identical raw text.",
+    "All negative/failed runs permanently preserved (Policy #6)."
+  ],
+  "required_evidence": [
+    "Approved Bounded Plan, complete EXP-* table, EV-* logs, independent review (REV-*)."
+  ],
+  "learning_objectives": [
+    "Apply rigorous hypothesis-driven research methodology, controlled ablations, statistical humility, and negative-result reporting."
+  ],
+  "feature_ids": [
+    "F12"
+  ],
+  "rq_ids": [
+    "RQ2",
+    "RQ3",
+    "RQ4",
+    "RQ5",
+    "RQ7"
+  ],
+  "expected_resources": {
+    "compute_profile": "GPU-B",
+    "gpu_required": true,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": [
+      "NVIDIA GeForce RTX 4050 Laptop GPU (6141 MiB VRAM)"
+    ]
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": false,
+    "research_decisions": true,
+    "experiment_authorization": true,
+    "release_authorization": false,
+    "other_participation": [
+      "Approve Bounded Experiment Plan and discuss ablation takeaways"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "NaN/OOM/divergence triggers early termination condition"
+    ],
+    "diagnostic_procedure": [
+      "Log cumulative GPU/disk spent and preserve failure report (Policy #6)"
+    ],
+    "recovery_actions": [
+      "Skip failing arm or mark failed; stop batch immediately if any hard bound hits"
+    ],
+    "retry_strategy": {
+      "strategy": "bounded_retry",
+      "max_retries": 2
+    },
+    "escalation_conditions": [
+      "Cumulative budget exhausted or unexpected thermal limit"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": true,
+    "owner_approval_required": true,
+    "criteria": [
+      "Audit controls, confounding variables, and fair compute matching."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Bounded Plan completed cleanly",
+      "met": false
+    },
+    {
+      "description": "Ablation findings reviewed",
+      "met": false
+    }
+  ]
+}

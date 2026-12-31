@@ -1,0 +1,117 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P40",
+  "title": "MARCUS-1 Micro (5M-10M) Prototype & Mixture Calibration",
+  "release_tier": "CORE",
+  "objectives": [
+    "Train Micro prototype using winning Nano recipe to validate scaling behavior and multi-domain balance.",
+    "Finalize architecture (UD-004), mixture ratios (UD-007), SFT scope (UD-008), and run early RQ1/RQ6 probes."
+  ],
+  "dependencies": [
+    "P39"
+  ],
+  "optional_dependencies": [],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Approve Bounded Experiment Plan for Micro prototype and mixture adjustment runs",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Train Micro prototype from random init and log per-domain held-out BPB",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Run fixed qualitative probes across English, Hinglish, story, chat, code, math, and constrained reasoning",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-004",
+      "title": "Draft ADR decisions finalizing UD-004, UD-007, and UD-008 based on measured evidence",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "Micro beats Nano on balanced held-out BPB under documented compute budget (or discloses why not).",
+    "Representative failures reported honestly alongside successes.",
+    "ADRs accepted for UD-004, UD-007, and UD-008."
+  ],
+  "required_evidence": [
+    "Micro EXP-* record, per-domain BPB table, qualitative failure log, UD-004/007/008 ADRs."
+  ],
+  "learning_objectives": [
+    "Diagnose multi-domain capacity dilution and small-model arithmetic/reasoning ceilings honestly."
+  ],
+  "feature_ids": [],
+  "rq_ids": [
+    "RQ1",
+    "RQ3",
+    "RQ6"
+  ],
+  "expected_resources": {
+    "compute_profile": "GPU-B",
+    "gpu_required": true,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": [
+      "NVIDIA GeForce RTX 4050 Laptop GPU (6141 MiB VRAM)"
+    ]
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": false,
+    "research_decisions": true,
+    "experiment_authorization": true,
+    "release_authorization": false,
+    "other_participation": [
+      "Approve Micro budget, read Hinglish/code samples, decide UD-004/007/008"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Domain collapse (e.g., code or Hinglish loss diverges/stalls)"
+    ],
+    "diagnostic_procedure": [
+      "Compare per-domain gradient share and loss curves"
+    ],
+    "recovery_actions": [
+      "Rebalance mixture on Nano/Micro before committing to Base"
+    ],
+    "retry_strategy": {
+      "strategy": "bounded_retry",
+      "max_retries": 2
+    },
+    "escalation_conditions": [
+      "Insufficient throughput to justify provisional Base size"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": true,
+    "owner_approval_required": true,
+    "criteria": [
+      "Confirm no sealed test split leaked into calibration decisions."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Micro benchmarked",
+      "met": false
+    },
+    {
+      "description": "UD-004/007/008 decided",
+      "met": false
+    },
+    {
+      "description": "Independent review passed",
+      "met": false
+    }
+  ]
+}

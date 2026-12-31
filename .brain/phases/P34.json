@@ -1,0 +1,113 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P34",
+  "title": "Pause, Resume & Thermal/Storage Safety Guards (F05, F07)",
+  "release_tier": "CORE",
+  "objectives": [
+    "Add graceful pause/resume via Ctrl+C / sentinel file (F07) without losing progress.",
+    "Integrate live GPU temperature/throttling guards (F05) and 8 GiB C: free-disk abort check (Policy #1)."
+  ],
+  "dependencies": [
+    "P10",
+    "P32",
+    "P33"
+  ],
+  "optional_dependencies": [],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Implement signal/sentinel graceful-stop handler triggering atomic checkpoint save",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Integrate live thermal/power polling hook (from P10) with configurable throttle/pause threshold",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Integrate live C: free-space check halting writes before crossing 8 GiB reserve (Policy #1)",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-004",
+      "title": "Test graceful pause->resume and simulated low-disk clean abort",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "Simulated Ctrl+C/sentinel exits cleanly after writing valid resumable checkpoint.",
+    "Simulated <8 GiB free-disk reading halts cleanly without corrupting checkpoints."
+  ],
+  "required_evidence": [
+    "Pause/resume test transcript and low-disk/thermal mock test logs."
+  ],
+  "learning_objectives": [
+    "Learn safe signal handling, defensive runtime guards, and laptop thermal-awareness for multi-hour jobs."
+  ],
+  "feature_ids": [
+    "F05",
+    "F07"
+  ],
+  "rq_ids": [],
+  "expected_resources": {
+    "compute_profile": "GPU-S",
+    "gpu_required": true,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": [
+      "NVIDIA GeForce RTX 4050 Laptop GPU (6141 MiB VRAM)"
+    ]
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": false,
+    "research_decisions": false,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Manually trigger Ctrl+C pause on a tiny run and verify resume"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Hard kill before save or thermal spike above safe limit"
+    ],
+    "diagnostic_procedure": [
+      "Inspect last verified latest checkpoint SHA-256 and nvidia-smi log"
+    ],
+    "recovery_actions": [
+      "Resume from latest verified checkpoint; add cooldown interval if overheating"
+    ],
+    "retry_strategy": {
+      "strategy": "resume_from_checkpoint",
+      "max_retries": 2
+    },
+    "escalation_conditions": [
+      "Repeated thermal shutdowns or disk below 8 GiB"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": false,
+    "owner_approval_required": false,
+    "criteria": [
+      "Ensure signal handler finishes current step atomically before saving."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Graceful pause/resume verified",
+      "met": false
+    },
+    {
+      "description": "Disk & thermal guards tested",
+      "met": false
+    }
+  ]
+}

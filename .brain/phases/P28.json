@@ -1,0 +1,113 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P28",
+  "title": "Full Decoder-Only Transformer & Random Init",
+  "release_tier": "CORE",
+  "objectives": [
+    "Assemble complete configurable decoder-only Transformer supporting Pico through Research configs and optional weight tying.",
+    "Implement explicit seeded random initialization (zero pretrained weights) and export model.schema.json metadata."
+  ],
+  "dependencies": [
+    "P27"
+  ],
+  "optional_dependencies": [],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Assemble MarcusTransformer(config) stacking embeddings, N blocks, final norm, and LM head",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Implement explicit seeded weight initialization with residual projection scaling",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Add weight-tying toggle, parameter counter, and YAML config presets (unbenchmarked drafts)",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-004",
+      "title": "Test deterministic init (same seed=identical, diff seed=distinct), CPU/CUDA forward+backward on Pico",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "Zero pretrained weights loaded anywhere in model construction.",
+    "Same seed yields bit-identical initial weights; parameter formula matches actual.",
+    "Forward and backward pass complete cleanly on Pico on CPU and RTX 4050 CUDA."
+  ],
+  "required_evidence": [
+    "Unit test log, independent review record (REV-*), and 10-part Transformer lesson."
+  ],
+  "learning_objectives": [
+    "Understand end-to-end Transformer tensor flow, weight tying (shared pointer analogy in C), and variance-preserving init."
+  ],
+  "feature_ids": [],
+  "rq_ids": [],
+  "expected_resources": {
+    "compute_profile": "GPU-S",
+    "gpu_required": true,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": [
+      "NVIDIA GeForce RTX 4050 Laptop GPU (6141 MiB VRAM)"
+    ]
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": true,
+    "research_decisions": false,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Read full code walkthrough and trace (B,T)->(B,T,V) shapes"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Weight-tying copy bug (detached clone instead of shared Parameter) or unseeded init"
+    ],
+    "diagnostic_procedure": [
+      "Assert model.tok_emb.weight.data_ptr() == model.lm_head.weight.data_ptr()"
+    ],
+    "recovery_actions": [
+      "Fix Parameter assignment and centralize RNG seeding"
+    ],
+    "retry_strategy": {
+      "strategy": "fix_and_retry",
+      "max_retries": 2
+    },
+    "escalation_conditions": [
+      "CUDA OOM on Pico indicating unexpected tensor allocation"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": true,
+    "owner_approval_required": false,
+    "criteria": [
+      "Verify zero external pretrained imports and clean weight-tying sharing."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Model passes CPU/CUDA tests",
+      "met": false
+    },
+    {
+      "description": "10-part lesson complete",
+      "met": false
+    },
+    {
+      "description": "Independent review passed",
+      "met": false
+    }
+  ]
+}

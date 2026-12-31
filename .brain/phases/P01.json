@@ -1,0 +1,100 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P01",
+  "title": "Host Hardware & Windows 11 Audit",
+  "release_tier": "CORE",
+  "objectives": [
+    "Capture CPU, physical RAM, GPU model/VRAM, driver version, and Windows 11 build details.",
+    "Establish baseline physical constraints for all later model-sizing and runtime decisions."
+  ],
+  "dependencies": [
+    "P00"
+  ],
+  "optional_dependencies": [],
+  "status": "historically_reported_completed",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Query CPU, RAM, and Windows OS build via PowerShell CIM commands",
+      "status": "in_review"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Query RTX 4050 VRAM and driver version via nvidia-smi",
+      "status": "in_review"
+    }
+  ],
+  "acceptance_criteria": [
+    "CPU, RAM, OS build, GPU model, total VRAM, and NVIDIA driver version are recorded accurately.",
+    "Unverified hardware specs (e.g., DDR5 SMBIOS type) remain labeled as assumptions."
+  ],
+  "required_evidence": [
+    "Formal EV-* record capturing verbatim CIM and nvidia-smi outputs with timestamp."
+  ],
+  "learning_objectives": [
+    "Map system RAM, GPU VRAM, and CPU cores to C memory hierarchy (stack/heap/device memory)."
+  ],
+  "feature_ids": [],
+  "rq_ids": [],
+  "expected_resources": {
+    "compute_profile": "CPU",
+    "gpu_required": false,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": [
+      "NVIDIA GeForce RTX 4050 Laptop GPU (6141 MiB VRAM)"
+    ]
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": false,
+    "research_decisions": false,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Confirm laptop power mode and thermal environment"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "nvidia-smi fails or returns driver mismatch"
+    ],
+    "diagnostic_procedure": [
+      "Check Windows Device Manager and PATH for NVIDIA driver binaries"
+    ],
+    "recovery_actions": [
+      "Reinstall or update driver only with owner approval and re-query"
+    ],
+    "retry_strategy": {
+      "strategy": "escalate_only",
+      "max_retries": 0
+    },
+    "escalation_conditions": [
+      "Hardware failure or absent CUDA-capable GPU"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": false,
+    "owner_approval_required": false,
+    "criteria": [
+      "Check distinction between static specs and volatile idle free VRAM."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Hardware audit outputs preserved in .brain/evidence/",
+      "met": false
+    }
+  ],
+  "historical_completion": {
+    "reported_source": "Live system inspection reported in PROJECT.md Sec. 5.1",
+    "reported_at": null,
+    "evidence_verified": false,
+    "verification_notes": "Measured during P06 TASK-001; formal EV-* record pending brain.py / evidence workflow."
+  }
+}

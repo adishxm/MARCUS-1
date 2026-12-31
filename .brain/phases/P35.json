@@ -1,0 +1,117 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P35",
+  "title": "Hardware Benchmark Suite & Auto-Size Selector (F03)",
+  "release_tier": "CORE",
+  "objectives": [
+    "Run measured short benchmarks across candidate Pico/Nano/Micro/Mini/Base/Plus/Research configs on RTX 4050.",
+    "Implement auto-model-size selector ranking feasible (params, context, tokens) options for the flexible ~5-6h target (F03, UD-005, UD-006)."
+  ],
+  "dependencies": [
+    "P10",
+    "P28",
+    "P32",
+    "P34"
+  ],
+  "optional_dependencies": [],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Write benchmark matrix covering feasible tiers, context lengths, and precisions (<=15 min total or bounded batch)",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Measure steady-state tokens/sec (after warmup), peak VRAM, step time, temp, and est. Wh",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Implement ranking script estimating reachable tokens in 5-6h without guessing unmeasured tiers",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-004",
+      "title": "Draft ADR recommendations for UD-005 (size/token budget) and UD-006 (precision/Windows compile)",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "Every reported throughput/VRAM number comes from real logged runs (zero guesses).",
+    "OOM boundaries on larger tiers are recorded faithfully in .brain/failures/.",
+    "Selector refuses to assume larger params imply higher quality."
+  ],
+  "required_evidence": [
+    "Benchmark JSON/MD report in .brain/benchmarks/, ADR drafts for UD-005/UD-006."
+  ],
+  "learning_objectives": [
+    "Understand compute-optimal vs overtraining tradeoffs (Chinchilla intuition) anchored in measured laptop throughput."
+  ],
+  "feature_ids": [
+    "F03"
+  ],
+  "rq_ids": [
+    "RQ1",
+    "RQ7"
+  ],
+  "expected_resources": {
+    "compute_profile": "GPU-S",
+    "gpu_required": true,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": [
+      "NVIDIA GeForce RTX 4050 Laptop GPU (6141 MiB VRAM)"
+    ]
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": false,
+    "research_decisions": true,
+    "experiment_authorization": true,
+    "release_authorization": false,
+    "other_participation": [
+      "Ensure AC power and review measured sizing tradeoffs"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Benchmark exceeds 15-min autonomous limit or hits thermal throttling"
+    ],
+    "diagnostic_procedure": [
+      "Check elapsed GPU time and clock speeds logged by P10"
+    ],
+    "recovery_actions": [
+      "Stop at 15 min unless owner approves a Bounded Experiment Plan (Policy #4)"
+    ],
+    "retry_strategy": {
+      "strategy": "bounded_retry",
+      "max_retries": 2
+    },
+    "escalation_conditions": [
+      "Laptop throttles severely invalidating timing fairness"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": true,
+    "owner_approval_required": false,
+    "criteria": [
+      "Check warmup exclusion, power-plugged state, and honest OOM logging."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Measured benchmark table complete",
+      "met": false
+    },
+    {
+      "description": "UD-005/UD-006 ADRs drafted & reviewed",
+      "met": false
+    }
+  ]
+}

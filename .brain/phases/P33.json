@@ -1,0 +1,110 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P33",
+  "title": "Checkpoint Engine, Atomic Saves & Best/Latest Retention (F06)",
+  "release_tier": "CORE",
+  "objectives": [
+    "Implement atomic checkpoint writes (temp file -> fsync -> replace) bundling model, optimizer, scheduler, RNG states, step, tokens, and SHA-256.",
+    "Enforce Policy #5 retaining both best validation and latest resumable checkpoints."
+  ],
+  "dependencies": [
+    "P08",
+    "P31"
+  ],
+  "optional_dependencies": [],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Write checkpoint format contract matching checkpoint.schema.json",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Implement atomic save bundling weights, optimizer, scheduler, Python/NumPy/Torch/CUDA RNG, loader cursor",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Implement best + latest retention manager respecting Policy #5 and Policy #1 disk check",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-004",
+      "title": "Test simulated write interruption leaves previous valid checkpoint untouched",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "Saved checkpoint metadata validates against checkpoint.schema.json.",
+    "Simulated mid-write failure never corrupts prior latest or best checkpoint.",
+    "SHA-256 digest recomputes identically on reload."
+  ],
+  "required_evidence": [
+    "Unit test logs covering save/reload, schema check, SHA-256, and simulated crash."
+  ],
+  "learning_objectives": [
+    "Learn atomic file replacement (POSIX/Windows rename), deterministic RNG snapshotting, and storage-safe retention."
+  ],
+  "feature_ids": [
+    "F06"
+  ],
+  "rq_ids": [],
+  "expected_resources": {
+    "compute_profile": "CPU",
+    "gpu_required": false,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": []
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": false,
+    "research_decisions": false,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Inspect checkpoint directory contents and byte sizes"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Truncated temp file or disk full mid-save"
+    ],
+    "diagnostic_procedure": [
+      "Check live C: free space before write; verify SHA-256 after replace"
+    ],
+    "recovery_actions": [
+      "Never overwrite live latest/best directly; clean failed .tmp only when authorized"
+    ],
+    "retry_strategy": {
+      "strategy": "fix_and_retry",
+      "max_retries": 2
+    },
+    "escalation_conditions": [
+      "Both best and latest corrupted or disk < 8 GiB"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": true,
+    "owner_approval_required": false,
+    "criteria": [
+      "Verify optimizer/scheduler/RNG/cursor are all restored cleanly."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Atomic save/load tests pass",
+      "met": false
+    },
+    {
+      "description": "Independent review passed",
+      "met": false
+    }
+  ]
+}
