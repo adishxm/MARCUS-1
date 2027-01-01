@@ -12,12 +12,12 @@
     "P06"
   ],
   "optional_dependencies": [],
-  "status": "planned",
+  "status": "active",
   "tasks": [
     {
       "task_id": "TASK-001",
       "title": "Draft and decide ADR for code and weight licensing (UD-001)",
-      "status": "planned"
+      "status": "in_review"
     },
     {
       "task_id": "TASK-002",
@@ -103,5 +103,6 @@
       "description": "LICENSE and README.md verified and reviewed",
       "met": false
     }
-  ]
+  ],
+  "notes": "P07 active on branch research/repository-foundation. TASK-001 (ADR-001: Apache-2.0 for original source code, training engine, and .brain/ framework; model weights deferred pending UD-002) is in_review pending independent verification and commit. UD-001 is partially resolved; root LICENSE belongs to TASK-003."
 }

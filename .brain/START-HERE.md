@@ -4,7 +4,7 @@
 **Version:** `1.0.0`  
 **Status:** `ACTIVE — RATIFIED BY PROJECT OWNER`  
 **Ratification Date:** `2027-01-01`  
-**Phase / Task:** `P06` (Research Governance Foundation — **`COMPLETED`**, owner-approved `2027-01-01`) / `TASK-001`–`TASK-007-R6` completed (`REV-001`, `PASS` at `bdf381c`; `EV-004` verified)  
+**Phase / Task:** `P07` (Repository Layout, Licensing & Packaging — **`active`**) / `TASK-001` (`ADR-001`, `in_review` pending independent verification & commit); `P06` `COMPLETED` (`2027-01-01`, `REV-001` / `EV-004`)  
 **Repository:** `https://github.com/adishxm/MARCUS-1`  
 **Branch:** `research/brain-foundation` (tracks `origin/research/brain-foundation` — verify live)  
 **Date Established:** 2027-01-01  
@@ -216,11 +216,14 @@ If a session crashes, times out, hits a power loss, or stops mid-task, the resum
 - `1accf07` (`2027-01-01`) — **`P06 / TASK-007`–`007-R1` Static Governance Validator (`IMPLEMENTED`):** Added read-only validator (`.brain/validators/validate_governance.py`), 83 regression tests, evidence association, and verified-evidence enforcement.
 - `cbb0ad7` (`2027-01-01`) — **`P06 / TASK-007-R2` Review Revision Integrity (`IMPLEMENTED`):** Enforced real Git commit verification for `reviewed_revision.git_commit` (`MISSING_REVIEW_GIT_COMMIT`) and expanded regression suite to 93 tests.
 - `bdf381c` (`2027-01-01`) — **`P06 / TASK-007-R3`–`R5` Evidence, Canonical Hashes & Git Fixture Isolation (`REVIEWED PASS`):** Reconciled `EV-001`–`EV-003` (`recorded`), `P06-ARTIFACT-MANIFEST.md`, `P06-AUDIT.md`, canonical Git blob hashes, and deterministic Git fixture isolation (`107` tests). Independently verified by **ChatGPT Codex** (`REV-001`, `EV-004`).
-- **Branch tracking (verified at `TASK-007-R6`):** `research/brain-foundation` tracks `origin/research/brain-foundation`.
+- `40652e5` (`2027-01-01`) — **`P06` Formal Closure (`COMPLETED`):** Closed `P06` with owner approval (`Aditya Kumar Sharma`), `REV-001` (`pass`), and verified `EV-004`.
+- `05ed548` (`2027-01-01`) — **Merge PR #1 (`main` & `research/repository-foundation` baseline):** Merged `P06` Governance Foundation.
+- **Branch tracking (verified at `P07 / TASK-001`):** Active branch `research/repository-foundation` branched from `05ed548` (verify live via `git status -sb; git branch -vv`).
 
-### 9.2 Phase `P06` Closure Status (`completed`, `2027-01-01`)
-- **`P06` — Research Governance, Hygiene, Schemas & Roadmap:** **Formally closed (`completed`)** on `2027-01-01` with explicit owner approval (**Aditya Kumar Sharma**, decision: `Approve P06 closure`), independent technical review **`REV-001` (`pass`, ChatGPT Codex at `bdf381c`)**, and verified primary completion evidence **`EV-004`**. Historical implementation-agent snapshots `EV-001`–`EV-003` remain preserved unmodified (`recorded`, `cbb0ad7`).
-- `P00`–`P05` remain **`historically_reported_completed`** (`evidence_verified: false`); `P07`–`P59` remain **`planned`**. `P06` closure does **not** authorize `P07`, training, expenditure, or publication.
+### 9.2 Active Phase `P07` & Closed Phase `P06`
+- **`P06` — Research Governance, Hygiene, Schemas & Roadmap:** **Formally closed (`completed`)** on `2027-01-01` with explicit owner approval (**Aditya Kumar Sharma**), `REV-001` (`pass`, ChatGPT Codex at `bdf381c`), and verified `EV-004`. Historical snapshots `EV-001`–`EV-003` remain preserved unmodified (`recorded`, `cbb0ad7`).
+- **`P07` — Repository Layout, Licensing & Packaging (`active`):** **`TASK-001` (`ADR-001`, `UD-001` partially resolved)** — `Apache-2.0` approved for original code, training engine, and `.brain/` framework; model weights **deferred** pending `UD-002` — **`in_review` (pending independent verification & commit)**. Root `LICENSE` belongs to `TASK-003`; `TASK-002` (`UD-011`) and `TASK-004` remain `planned`.
+- `P00`–`P05` remain **`historically_reported_completed`** (`evidence_verified: false`); `P08`–`P59` remain **`planned`**.
 
 ### 9.3 Proposed Future Capabilities & Open Work `[FUTURE]`
 - Executable controller & runtime enforcement (`brain.py`) — strictly **`P08`**, not yet implemented.
@@ -231,5 +234,5 @@ If a session crashes, times out, hits a power loss, or stops mid-task, the resum
 - PyTorch Transformer implementation, test suite, training/evaluation pipelines, weights, checkpoints, benchmarks, and Hugging Face releases.
 
 ### 9.4 Immediate Next Step
-1. Commit the formal **`P06`** closure records when authorized by the owner. **`P07`** (repository layout, license `UD-001`, packaging spec) is the next dependency-ready phase (`planned`, requires separate owner authorization to start). Keep `brain.py` runtime enforcement in **`P08`**.
+1. Independently verify and commit **`P07 / TASK-001`** (`ADR-001.json`, `P07.json`, `PROJECT.md`, `START-HERE.md`), then proceed to `P07 / TASK-002` (`UD-011` layout ADR) when authorized. Root `LICENSE` belongs to `TASK-003`; `brain.py` runtime enforcement remains in **`P08`**.
 2. **Do not** install packages, download datasets, train models, perform destructive cleanup, spend money, or publish anything without explicit task/gate authorization.

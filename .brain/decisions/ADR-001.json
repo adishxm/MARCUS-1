@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0.0",
+  "record_type": "decision",
+  "id": "ADR-001",
+  "title": "MARCUS-1 Licensing Architecture (UD-001 — Source Code Apache-2.0; Weights Deferred)",
+  "status": "accepted",
+  "context": "MARCUS-1 is an independent, from-scratch language model research project that plans to publish original source code, training engine code, governance framework files (.brain/), and research artifacts on GitHub, and later publish verified tokenizers and model weights on Hugging Face (adishxm-ai). Under governance Policy #8 (public model releases) and dataset provenance discipline (CONSTITUTION.md Sec. 6), licensing must be explicitly decided before adding a root LICENSE file (P07 / TASK-003), ingesting training datasets (P18 / UD-002), or publishing any artifact. This ADR resolves the source-code portion of UD-001 while intentionally deferring model-weight licensing until training dataset rights and redistribution terms are verified. Authoritative reference texts consulted: https://www.apache.org/licenses/LICENSE-2.0 , https://spdx.org/licenses/Apache-2.0.html , https://opensource.org/license/mit , https://www.gnu.org/licenses/gpl-3.0.html .",
+  "alternatives": [
+    {
+      "option": "Apache-2.0 (SPDX: Apache-2.0)",
+      "tradeoffs": "Permissive open-source license widely used for ML/AI engineering frameworks. Permits commercial and non-commercial use, modification, and redistribution provided recipients receive a copy of the license, retain applicable copyright/patent/trademark/attribution notices (including any NOTICE file), and state prominent notices for modified files. Includes an express patent license grant from contributors with a defensive patent-litigation termination clause, and explicitly does NOT grant trademark rights (Section 6). Slightly more text and notice obligations than MIT, and does not itself resolve dataset-derived weight licensing."
+    },
+    {
+      "option": "MIT (SPDX: MIT)",
+      "tradeoffs": "Very short, simple permissive license requiring only preservation of copyright and permission notices. Maximizes ease of reading and reuse, but lacks an express patent grant, explicit patent-litigation termination protection, structured modification-notice requirements, and explicit Section 6 trademark exclusion language found in Apache-2.0."
+    },
+    {
+      "option": "GPL-3.0 (SPDX: GPL-3.0-only)",
+      "tradeoffs": "Strong copyleft license requiring derivative works distributed to others to also be released under GPL-3.0 with corresponding source code. Protects source openness against proprietary closed-source forks, but creates adoption friction for researchers, educational collaborators, and commercial users, and complicates interoperability with permissively licensed ML ecosystems."
+    },
+    {
+      "option": "Proprietary / All Rights Reserved",
+      "tradeoffs": "Retains exclusive copyright control and prevents unauthorized redistribution or commercial reuse. Conflicts directly with MARCUS-1's core open-science objectives to publish reproducible source code, governance records, and educational research artifacts publicly on GitHub for community inspection and learning."
+    },
+    {
+      "option": "Deferred Licensing (no license selected yet)",
+      "tradeoffs": "Avoids premature commitment before dataset selection (UD-002), which is prudent for trained model weights whose redistribution rights may depend on training corpora. However, deferring source-code licensing as well leaves GitHub code legally 'all rights reserved' by default, blocking external collaboration, clear reuse terms, and P07 completion."
+    }
+  ],
+  "chosen_approach": "Adopt Apache-2.0 (SPDX: Apache-2.0) exclusively for MARCUS-1 original source code, training engine code, and the original .brain/ governance framework. Defer model-weight licensing pending dataset rights review (UD-002). Training datasets remain governed strictly by their respective source licenses. Research publications and papers are reserved for separate future decisions. MARCUS branding, names, logos, and trademarks remain strictly separate from code licensing (Apache-2.0 Section 6 grants no trademark rights). Root LICENSE file creation is deferred to P07 / TASK-003.",
+  "rationale": "Apache-2.0 balances open, permissive scientific reproducibility with stronger legal clarity than MIT for a public AI engineering repository. Key reasons: (1) Express patent license grant and defensive termination clause protect contributors and downstream users more clearly than MIT; (2) Explicit redistribution rules preserve attribution, NOTICE, and prominent file-modification notices; (3) Explicit trademark exclusion protects MARCUS branding separately from code; (4) Permissive terms align better with open research and educational reuse than GPL-3.0 or proprietary licensing; and (5) Separating source-code licensing from model-weight licensing prevents making premature or unsupported legal promises before training dataset terms (UD-002) are audited. This ADR records engineering licensing policy and does not constitute formal legal advice.",
+  "consequences": [
+    "UD-001 is PARTIALLY RESOLVED: source-code, training-engine, and original .brain/ framework licensing is RESOLVED (Apache-2.0); model-weight licensing remains DEFERRED pending dataset rights review (UD-002).",
+    "Apache-2.0 redistribution obligations apply to covered original code: redistributors must supply a copy of the Apache-2.0 license, preserve existing copyright/patent/trademark/attribution notices and any applicable NOTICE file contents, and include prominent notices stating changes made to modified files. Software is provided 'AS IS' without warranty or liability (Sections 7-8).",
+    "Apache-2.0 Section 3 includes an express patent license grant from contributors for patent claims necessarily infringed by their contributions, subject to termination if a recipient initiates patent litigation alleging direct or contributory infringement by the Work.",
+    "Apache-2.0 Section 6 explicitly grants NO permission to use trade names, trademarks, service marks, or product names (including MARCUS / MARCUS-1 branding), except as required for reasonable and customary descriptive use.",
+    "Third-party dependencies (e.g., PyTorch, NumPy, Hugging Face Hub, future libraries) and third-party training datasets retain their own respective copyright notices and licenses; MARCUS-1's Apache-2.0 selection does NOT relicense third-party code or data.",
+    "Model weights, checkpoints, and tokenizers trained on external datasets are NOT automatically licensed under Apache-2.0; each release requires separate dataset-compatibility review and explicit owner approval (Policy #8).",
+    "Research papers, technical reports, figures, and external publications require a separate future licensing decision (e.g., CC-BY or venue terms).",
+    "P07 / TASK-003 must add the verbatim official Apache-2.0 license text as root LICENSE (plus clear scope note distinguishing code from deferred weights and third-party assets); no LICENSE file is created by TASK-001.",
+    "Before public release or any commercial/redistribution edge case involving derived weights, consult authoritative license texts and obtain qualified legal review if ambiguity arises (this ADR is not legal advice)."
+  ],
+  "approval_status": "owner_approved",
+  "approved_by": "Aditya Kumar Sharma",
+  "approved_at": "2027-01-01T13:42:41+05:30",
+  "superseded_decisions": [],
+  "superseded_by": null,
+  "related_policies": [
+    "Policy #8"
+  ],
+  "evidence_ids": [],
+  "notes": "Owner explicitly approved this licensing strategy on 2027-01-01 (Aditya Kumar Sharma; approved_at records task authorization receipt timestamp 2027-01-01T13:42:41+05:30). Scope covers UD-001 split resolution only: source code / training engine / original .brain/ framework -> Apache-2.0 (RESOLVED); model weights -> DEFERRED pending dataset rights review (UD-002); training datasets -> respective source licenses; research publications -> separate future decision; MARCUS branding -> separate from code licensing. Authoritative sources: https://www.apache.org/licenses/LICENSE-2.0 ; https://spdx.org/licenses/Apache-2.0.html ; https://opensource.org/license/mit ; https://www.gnu.org/licenses/gpl-3.0.html . Does NOT create root LICENSE (TASK-003), does NOT constitute legal advice, and does NOT authorize dataset downloads, training (Policy #7), public releases (Policy #8), or expenditure (Policy #9). Pending independent review of TASK-001 and commit."
+}

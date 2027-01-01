@@ -4,7 +4,7 @@
 **Version:** `1.0.0`  
 **Status:** `ACTIVE — RATIFIED BY PROJECT OWNER`  
 **Ratification Date:** `2027-01-01`  
-**Phase / Task:** `P06` (Research Governance Foundation — **`COMPLETED`**, owner-approved `2027-01-01`) / `TASK-001`–`TASK-007-R6` completed (`REV-001`, `PASS` at `bdf381c`; `EV-004` verified)  
+**Phase / Task:** `P07` (Repository Layout, Licensing & Packaging — **`active`**) / `TASK-001` (`ADR-001`, `in_review` pending independent verification & commit); `P06` `COMPLETED` (`2027-01-01`, `REV-001` / `EV-004`)  
 **Owner:** Aditya Kumar Sharma  
 **Repository:** `https://github.com/adishxm/MARCUS-1`  
 **Hugging Face Namespace:** `adishxm-ai`  
@@ -28,7 +28,7 @@
 | **Source Code Host** | `https://github.com/adishxm/MARCUS-1` | `[VERIFIED FACT]` |
 | **Model / Tokenizer Host** | Hugging Face — `adishxm-ai` | `[VERIFIED FACT]` (stated target; no uploads exist yet) |
 | **Governance Root** | `.brain/` (19 structured research directories + 3 founding docs) | `[VERIFIED FACT]` |
-| **License** | **UNDECIDED** (no `LICENSE` file exists in repository root yet) | `[UNRESOLVED]` |
+| **License** | **PARTIALLY RESOLVED (`ADR-001`):** Original code, training engine & `.brain/` framework = `Apache-2.0` (root `LICENSE` pending `P07 / TASK-003`); model weights = **DEFERRED** pending dataset rights review (`UD-002`). | `[APPROVED REQUIREMENT]` (`ADR-001`, `2027-01-01`) |
 | **Current Phase** | `P06` — Research Governance Foundation (inspect `.brain/START-HERE.md` Sec. 9 + live `git` for task status) | `[VERIFIED FACT]` (persistent scope) |
 
 ---
@@ -253,7 +253,7 @@ The following decisions are **explicitly open** and must be resolved in future t
 
 | ID | Decision Needed | Options / Tradeoffs | Why Blocked / Needed Before |
 | :--- | :--- | :--- | :--- |
-| **UD-001** | Code & Model Weight License(s) | MIT / Apache-2.0 for code; Apache-2.0 / MIT / custom open research license for weights (verify compatibility with training dataset licenses). | Before public publication & dataset selection. |
+| **UD-001** | Code & Model Weight License(s) *(Partially Resolved via `ADR-001`)* | **Source-code licensing: `RESOLVED` (`Apache-2.0`)** for original source code, training engine, and original `.brain/` framework (`ADR-001`, owner-approved `2027-01-01`; root `LICENSE` pending `P07 / TASK-003`). **Model-weight licensing: `DEFERRED`** pending dataset rights review (`UD-002`); datasets follow source licenses; publications and MARCUS branding remain separate. | Weights decided before public model release (`Policy #8`). |
 | **UD-002** | Dataset Sources & Exact Licenses | Candidate open English, Hinglish, story, chat, code (Python/C), math, and reasoning corpora — exact revisions and redistribution rights. | Before downloading any data or fitting tokenizer. |
 | **UD-003** | Exact Tokenizer Algorithm & Vocabulary Size | Byte-level BPE vs Unigram; custom implementation vs `tokenizers` library; vocab size (e.g., 4k–32k) vs embedding VRAM & Hinglish/code fertility. | Before data packing & model sizing. |
 | **UD-004** | Final Architecture Variant for `Base` (initial primary public release candidate, provisional `20M–40M`) / other tiers | `RoPE + RMSNorm + SwiGLU + GQA` vs reproducible GPT-2 baseline; tied vs untied embeddings; context length (e.g., 256 / 512 / 1024). | After hardware benchmark & `Nano` ablation. |
