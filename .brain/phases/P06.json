@@ -65,17 +65,19 @@
     {
       "task_id": "TASK-005D",
       "title": "Reconcile P06 governance roadmap, records, and pending TASK-006/TASK-007 tasks",
-      "status": "active"
+      "status": "completed",
+      "commit_sha": "86ba715"
     },
     {
       "task_id": "TASK-006",
       "title": "Create reusable research record templates compatible with all eight Draft 2020-12 schemas",
-      "status": "planned"
+      "status": "completed",
+      "commit_sha": "8bc1fae"
     },
     {
       "task_id": "TASK-007",
       "title": "Perform static governance validation, consistency checks, traceability audit, and independent review (distinct from runtime brain.py in P08)",
-      "status": "planned"
+      "status": "active"
     }
   ],
   "acceptance_criteria": [
@@ -87,9 +89,9 @@
     "Static governance validation and independent review pass with zero unresolved blockers, explicitly distinguished from future automated runtime enforcement in P08 (TASK-007)."
   ],
   "required_evidence": [
-    "Verified Git commit SHAs (5c88169 through 352f3c5) for completed tasks.",
-    "TASK-005D reconciliation audit and DAG check.",
-    "TASK-006 template compatibility validation outputs.",
+    "Verified Git commit SHAs (5c88169 through 8bc1fae) for completed tasks.",
+    "TASK-005D reconciliation audit and DAG check (86ba715).",
+    "TASK-006 template compatibility validation outputs (8bc1fae).",
     "TASK-007 static governance audit transcript and independent review verdict."
   ],
   "learning_objectives": [
@@ -147,11 +149,11 @@
   "completion_conditions": [
     {
       "description": "TASK-005D reconciliation committed and verified",
-      "met": false
+      "met": true
     },
     {
       "description": "TASK-006 reusable research record templates created and validated against all eight schemas",
-      "met": false
+      "met": true
     },
     {
       "description": "TASK-007 static governance validation and independent review passed (distinct from P08 runtime brain.py)",
@@ -166,5 +168,5 @@
       "met": false
     }
   ],
-  "notes": "Active phase as of TASK-005D; TASK-005C committed at 352f3c5. TASK-006 (templates) and TASK-007 (static governance validation) remain planned inside P06. Executable brain.py controller development remains exclusively in P08. Live HEAD must always be inspected via git log."
+  "notes": "Active phase as of TASK-007; TASK-005D committed at 86ba715 and TASK-006 committed at 8bc1fae. TASK-007 (static governance validation) is active pending independent verification. Executable brain.py controller development remains exclusively in P08. Live HEAD must always be inspected via git log."
 }

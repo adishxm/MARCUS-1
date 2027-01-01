@@ -4,7 +4,7 @@
 **Version:** `1.0.0`  
 **Status:** `ACTIVE — RATIFIED BY PROJECT OWNER`  
 **Ratification Date:** `2027-01-01`  
-**Phase / Task:** `P06` (Research Governance Foundation — **ACTIVE**) / `TASK-001`–`TASK-005C` committed (`5c88169`–`352f3c5`); `TASK-005D` active; `TASK-006` & `TASK-007` planned  
+**Phase / Task:** `P06` (Research Governance Foundation — **ACTIVE**) / `TASK-001`–`TASK-006` committed (`5c88169`–`8bc1fae`); `TASK-007` active (pending independent verification)  
 **Repository:** `https://github.com/adishxm/MARCUS-1`  
 **Branch:** `research/brain-foundation` (tracks `origin/research/brain-foundation` — verify live)  
 **Date Established:** 2027-01-01  
@@ -37,9 +37,9 @@ To keep context small and prevent stale facts from masquerading as live truth, k
 | Category | Meaning | Examples | Durability |
 | :--- | :--- | :--- | :--- |
 | **Persistent project knowledge** | Stable charter, ratified policies, core objectives, methodology, and environment traps. | `CONSTITUTION.md`, `PROJECT.md`, `AGENTS.md`, `START-HERE.md` | Changes only via explicit task/amendment. |
-| **Historical evidence** | Dated point-in-time records, verified milestone commits, and past measurements. | Commits `cc42408`–`352f3c5`; `2027-01-01` hardware/disk measurements | Immutable snapshot; never presented as live telemetry. |
+| **Historical evidence** | Dated point-in-time records, verified milestone commits, and past measurements. | Commits `cc42408`–`8bc1fae`; `2027-01-01` hardware/disk measurements | Immutable snapshot; never presented as live telemetry. |
 | **Live repository state** | Volatile runtime/repo facts that change across sessions. | Current `HEAD`, `git status`, free disk (`C:`), free VRAM, populated vs empty `.brain/*/` dirs | **Never** treat docs as authoritative — inspect live. |
-| **Pending tasks** | Drafted or planned work not yet committed/closed. | `TASK-005D` (active reconciliation); `TASK-006` (templates) & `TASK-007` (static governance validation) planned | Cleared once committed/verified. |
+| **Pending tasks** | Drafted or planned work not yet committed/closed. | `TASK-007` (active static governance validation pending independent verification) | Cleared once committed/verified. |
 | **Proposed future capabilities** | Unbuilt code, tools, datasets, architectures, schemas, and open decisions. | `src/`, tests, controller CLI, tokenizer, models, `UD-001`–`UD-014` | `[PROPOSED]` / `[FUTURE]` until verified on disk. |
 
 ---
@@ -211,12 +211,12 @@ If a session crashes, times out, hits a power loss, or stops mid-task, the resum
 - `09d3c79` (`2027-01-01`) — **`P06 / TASK-005A` Master Roadmap (`COMPLETED`):** Established 60-phase dependency-driven `.brain/ROADMAP.md`.
 - `7f13c54` (`2027-01-01`) — **`P06 / TASK-005B`–`005B-R1` Phase Schema v1.1.0 (`COMPLETED`):** Added roadmap fields, unmeasured resource support, historical completion, and RFC 3339 timestamp validation.
 - `352f3c5` (`2027-01-01`) — **`P06 / TASK-005C` Machine-Readable Phase Records (`COMPLETED`):** Created 60 validated JSON records (`.brain/phases/P00.json`–`P59.json`).
-- **Branch tracking (verified at `TASK-005D`):** `research/brain-foundation` tracks `origin/research/brain-foundation`.
+- `86ba715` (`2027-01-01`) — **`P06 / TASK-005D` Governance Roadmap Reconciliation (`COMPLETED`):** Reconciled `P06.json`, `ROADMAP.md`, `START-HERE.md`, and `PROJECT.md`.
+- `8bc1fae` (`2027-01-01`) — **`P06 / TASK-006` Research Record Templates (`COMPLETED`):** Added 8 schema-aligned templates and contributor guide in `.brain/templates/`.
+- **Branch tracking (verified at `TASK-007`):** `research/brain-foundation` tracks `origin/research/brain-foundation`.
 
 ### 9.2 Pending Tasks in Active Phase `P06`
-- **`P06 / TASK-005D` — Governance Roadmap Reconciliation:** Reconciling `P06.json`, `ROADMAP.md`, `START-HERE.md`, and `PROJECT.md` — **`active` (pending commit & verification)**.
-- **`P06 / TASK-006` — Research Record Templates:** Reusable templates compatible with all eight Draft 2020-12 schemas — **`planned`**.
-- **`P06 / TASK-007` — Governance Validation:** Static governance validation, consistency checks, traceability, and independent review (**distinct from executable runtime `brain.py` enforcement, which remains exclusively in `P08`**) — **`planned`**.
+- **`P06 / TASK-007` — Static Governance Validation:** Read-only static validator (`.brain/validators/validate_governance.py`), isolated regression suite (`test_validate_governance.py`), documentation, consistency/traceability checks, and independent review (**distinct from executable runtime `brain.py` enforcement, which remains exclusively in `P08`**) — **`active` (pending independent verification & commit)**.
 
 ### 9.3 Proposed Future Capabilities & Open Work `[FUTURE]`
 - Executable controller & runtime enforcement (`brain.py`) — strictly **`P08`**, not yet implemented.
@@ -227,5 +227,5 @@ If a session crashes, times out, hits a power loss, or stops mid-task, the resum
 - PyTorch Transformer implementation, test suite, training/evaluation pipelines, weights, checkpoints, benchmarks, and Hugging Face releases.
 
 ### 9.4 Immediate Next Step
-1. Commit/verify `TASK-005D`, then execute **`TASK-006`** (record templates) and **`TASK-007`** (static governance validation + independent review) before closing `P06`. Keep `brain.py` runtime enforcement in **`P08`**.
+1. Complete independent verification and commit of **`TASK-007`** (static governance validation), then run independent `P06` review and owner close-out. Keep `brain.py` runtime enforcement in **`P08`**.
 2. **Do not** install packages, download datasets, train models, perform destructive cleanup, spend money, or publish anything without explicit task/gate authorization.
