@@ -4,7 +4,7 @@
 **Version:** `1.0.0`  
 **Status:** `ACTIVE — RATIFIED BY PROJECT OWNER`  
 **Ratification Date:** `2027-01-01`  
-**Phase / Task:** `P07` (Repository Layout, Licensing & Packaging — **`active`**) / `TASK-001` (`ADR-001`, `in_review` pending independent verification & commit); `P06` `COMPLETED` (`2027-01-01`, `REV-001` / `EV-004`)  
+**Phase / Task:** `P07` (Repository Layout, Licensing & Packaging — **`active`**) / `TASK-001` completed (`f8652cc`, `ADR-001`); `TASK-002` (`ADR-002`, `UD-011` resolved) `in_review` pending independent verification & commit; `TASK-003`–`TASK-004` `planned`  
 **Repository:** `https://github.com/adishxm/MARCUS-1`  
 **Branch:** `research/brain-foundation` (tracks `origin/research/brain-foundation` — verify live)  
 **Date Established:** 2027-01-01  
@@ -218,11 +218,12 @@ If a session crashes, times out, hits a power loss, or stops mid-task, the resum
 - `bdf381c` (`2027-01-01`) — **`P06 / TASK-007-R3`–`R5` Evidence, Canonical Hashes & Git Fixture Isolation (`REVIEWED PASS`):** Reconciled `EV-001`–`EV-003` (`recorded`), `P06-ARTIFACT-MANIFEST.md`, `P06-AUDIT.md`, canonical Git blob hashes, and deterministic Git fixture isolation (`107` tests). Independently verified by **ChatGPT Codex** (`REV-001`, `EV-004`).
 - `40652e5` (`2027-01-01`) — **`P06` Formal Closure (`COMPLETED`):** Closed `P06` with owner approval (`Aditya Kumar Sharma`), `REV-001` (`pass`), and verified `EV-004`.
 - `05ed548` (`2027-01-01`) — **Merge PR #1 (`main` & `research/repository-foundation` baseline):** Merged `P06` Governance Foundation.
-- **Branch tracking (verified at `P07 / TASK-001`):** Active branch `research/repository-foundation` branched from `05ed548` (verify live via `git status -sb; git branch -vv`).
+- `f8652cc` (`2027-01-01`) — **`P07 / TASK-001` Licensing ADR (`COMPLETED`):** Accepted `ADR-001` (`Apache-2.0` for original code, training engine, and `.brain/` framework; model weights deferred pending `UD-002`).
+- **Branch tracking (verified at `P07 / TASK-002B`):** Active branch `research/repository-foundation` tracks `origin/research/repository-foundation`.
 
 ### 9.2 Active Phase `P07` & Closed Phase `P06`
 - **`P06` — Research Governance, Hygiene, Schemas & Roadmap:** **Formally closed (`completed`)** on `2027-01-01` with explicit owner approval (**Aditya Kumar Sharma**), `REV-001` (`pass`, ChatGPT Codex at `bdf381c`), and verified `EV-004`. Historical snapshots `EV-001`–`EV-003` remain preserved unmodified (`recorded`, `cbb0ad7`).
-- **`P07` — Repository Layout, Licensing & Packaging (`active`):** **`TASK-001` (`ADR-001`, `UD-001` partially resolved)** — `Apache-2.0` approved for original code, training engine, and `.brain/` framework; model weights **deferred** pending `UD-002` — **`in_review` (pending independent verification & commit)**. Root `LICENSE` belongs to `TASK-003`; `TASK-002` (`UD-011`) and `TASK-004` remain `planned`.
+- **`P07` — Repository Layout, Licensing & Packaging (`active`):** **`TASK-001` (`ADR-001`, `UD-001` partial)** completed (`f8652cc`). **`TASK-002` (`ADR-002`, resolving `UD-011`)** — hybrid modular research layout (`src/marcus/`, YAML `configs/`, `unittest`, `setuptools`, `data/`, `artifacts/`, progressive creation) — **`in_review` (pending independent verification & commit)**. `TASK-003` (`LICENSE` + expanded `README.md`) and `TASK-004` (packaging spec) remain `planned`.
 - `P00`–`P05` remain **`historically_reported_completed`** (`evidence_verified: false`); `P08`–`P59` remain **`planned`**.
 
 ### 9.3 Proposed Future Capabilities & Open Work `[FUTURE]`
@@ -234,5 +235,5 @@ If a session crashes, times out, hits a power loss, or stops mid-task, the resum
 - PyTorch Transformer implementation, test suite, training/evaluation pipelines, weights, checkpoints, benchmarks, and Hugging Face releases.
 
 ### 9.4 Immediate Next Step
-1. Independently verify and commit **`P07 / TASK-001`** (`ADR-001.json`, `P07.json`, `PROJECT.md`, `START-HERE.md`), then proceed to `P07 / TASK-002` (`UD-011` layout ADR) when authorized. Root `LICENSE` belongs to `TASK-003`; `brain.py` runtime enforcement remains in **`P08`**.
+1. Independently verify and commit **`P07 / TASK-002`** (`ADR-002.json`, `P07.json`, `PROJECT.md`, `START-HERE.md`), then proceed to `P07 / TASK-003` (root `LICENSE` + expanded `README.md`) and `TASK-004` (`pyproject.toml` packaging spec) when authorized. Keep `brain.py` runtime enforcement in **`P08`**.
 2. **Do not** install packages, download datasets, train models, perform destructive cleanup, spend money, or publish anything without explicit task/gate authorization.

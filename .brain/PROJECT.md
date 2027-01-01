@@ -4,7 +4,7 @@
 **Version:** `1.0.0`  
 **Status:** `ACTIVE — RATIFIED BY PROJECT OWNER`  
 **Ratification Date:** `2027-01-01`  
-**Phase / Task:** `P07` (Repository Layout, Licensing & Packaging — **`active`**) / `TASK-001` (`ADR-001`, `in_review` pending independent verification & commit); `P06` `COMPLETED` (`2027-01-01`, `REV-001` / `EV-004`)  
+**Phase / Task:** `P07` (Repository Layout, Licensing & Packaging — **`active`**) / `TASK-001` completed (`f8652cc`, `ADR-001`); `TASK-002` (`ADR-002`, `UD-011` resolved) `in_review` pending independent verification & commit; `TASK-003`–`TASK-004` `planned`  
 **Owner:** Aditya Kumar Sharma  
 **Repository:** `https://github.com/adishxm/MARCUS-1`  
 **Hugging Face Namespace:** `adishxm-ai`  
@@ -263,7 +263,7 @@ The following decisions are **explicitly open** and must be resolved in future t
 | **UD-008** | Base Pretraining vs Post-Training (SFT) Scope | Whether conversation/instruction formatting belongs in base pretraining or a separate SFT stage for `MARCUS-1`. | Before designing evals & formatting datasets. |
 | **UD-009** | Weight Serialization Format for Release | `safetensors` (safer, requires adding dependency) vs PyTorch `.pt` `state_dict`. | Before release pipeline design. |
 | **UD-010** | `.brain/` Record Templates & Naming Conventions *(Schemas, Templates & Static Validator Completed)* | **Completed (`P06` closed `2027-01-01`):** 8 Draft 2020-12 schemas (`d1f9767`, `7f13c54`), 8 reusable templates + guide (`8bc1fae`), and static governance validator (`1accf07`, `cbb0ad7`, `bdf381c`, `REV-001` / `EV-004`). **Still open:** `P08` runtime controller (`brain.py`). | `P08` runtime controller. |
-| **UD-011** | Repository Directory Layout for Code & Tests | e.g., `src/marcus/`, `configs/`, `scripts/`, `tests/` vs flat layout — keep simple for owner learning. | Before writing first Python source files. |
+| **UD-011** | Repository Directory Layout for Code & Tests *(Resolved via `ADR-002`)* | **RESOLVED (`ADR-002`, owner-approved `2027-01-01`):** Hybrid modular research architecture — `src/marcus/` (`import marcus`), YAML `configs/{models,training,datasets,tokenizer,evaluation,experiments}/`, thin `scripts/`, mirrored stdlib `unittest` `tests/`, `data/`, `artifacts/`, `setuptools` backend, progressive directory creation, `.brain/` separate. Source dirs/files not created yet. | Packaging spec (`P07 / TASK-004`); progressive creation starting in later phases. |
 | **UD-012** | Cloud Compute Fallback Policy | Strictly local laptop GPU only, or optional owner-approved cloud GPU later for `Plus`, `Research`, `XL`, or `1B` long-term objectives? | Before scaling beyond RTX 4050 limits. |
 | **UD-013** | Fine-Grained Disposable Artifact Cleanup Rules *(Core Policy Items Ratified)* | **RATIFIED (`2027-01-01`):** `8 GiB` free-space reserve on `C:`, `15-minute` GPU / `1 GiB` write autonomous limits outside approved batches, best+latest checkpoint retention, and permanent preservation of failed experiment reports. **Still open (`[PROPOSED]`):** exact cleanup triggers/automation for redundant checkpoints, temp tensors, download caches, intermediate datasets, and debug artifacts. | Before automated cleanup or heavy dataset/training cycles. |
 | **UD-014** | Hinglish Evaluation & Normalization Standard | Human rubric + BPB on held-out Romanized Hinglish; whether to normalize spelling variants or preserve raw diversity. | Before tokenizer & eval benchmark freeze. |

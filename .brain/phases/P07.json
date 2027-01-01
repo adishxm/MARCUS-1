@@ -17,12 +17,13 @@
     {
       "task_id": "TASK-001",
       "title": "Draft and decide ADR for code and weight licensing (UD-001)",
-      "status": "in_review"
+      "status": "completed",
+      "commit_sha": "f8652cc"
     },
     {
       "task_id": "TASK-002",
       "title": "Draft and decide ADR for src/tests/configs directory layout (UD-011)",
-      "status": "planned"
+      "status": "in_review"
     },
     {
       "task_id": "TASK-003",
@@ -104,5 +105,5 @@
       "met": false
     }
   ],
-  "notes": "P07 active on branch research/repository-foundation. TASK-001 (ADR-001: Apache-2.0 for original source code, training engine, and .brain/ framework; model weights deferred pending UD-002) is in_review pending independent verification and commit. UD-001 is partially resolved; root LICENSE belongs to TASK-003."
+  "notes": "P07 active on branch research/repository-foundation. TASK-001 (ADR-001, UD-001 partial) completed at f8652cc. TASK-002 (ADR-002, resolving UD-011 with hybrid modular research architecture under src/marcus/) is in_review pending independent verification and commit. TASK-003 (root LICENSE and expanded README.md) and TASK-004 (packaging spec) remain planned."
 }
