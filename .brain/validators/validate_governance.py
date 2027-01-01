@@ -307,7 +307,17 @@ def is_git_repo(repo_root: Path) -> bool:
         return False
 
 
-def git_commit_exists(repo_root: Path, sha: str) -> bool:
+def verify_git_commit(repo_root: Path, sha: str) -> tuple[bool, str]:
+    """Verify sha uniquely resolves to a real Git commit object.
+
+    Returns (is_valid, reason). Rejects non-hex strings, all-zero placeholder
+    hashes, ambiguous abbreviated hashes, nonexistent objects, and non-commit
+    objects (e.g., blobs, trees, annotated tags).
+    """
+    if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{7,40}", sha):
+        return False, "not a valid lowercase hexadecimal SHA (7-40 chars)"
+    if re.fullmatch(r"0+", sha):
+        return False, "all-zero placeholder SHA is not a valid Git commit"
     try:
         proc = subprocess.run(
             ["git", "-C", str(repo_root), "cat-file", "-t", sha],
@@ -315,9 +325,24 @@ def git_commit_exists(repo_root: Path, sha: str) -> bool:
             text=True,
             timeout=10,
         )
-        return proc.returncode == 0 and proc.stdout.strip() == "commit"
-    except (OSError, subprocess.SubprocessError):
-        return False
+    except (OSError, subprocess.SubprocessError) as exc:
+        return False, f"git invocation failed: {exc}"
+
+    if proc.returncode == 0:
+        obj_type = proc.stdout.strip()
+        if obj_type == "commit":
+            return True, "commit"
+        return False, f"Git object exists but is type {obj_type!r}, not 'commit'"
+
+    stderr_low = (proc.stderr or "").lower()
+    if "ambiguous" in stderr_low:
+        return False, "ambiguous abbreviated SHA matches multiple Git objects"
+    return False, "commit does not exist in this Git repository"
+
+
+def git_commit_exists(repo_root: Path, sha: str) -> bool:
+    ok, _ = verify_git_commit(repo_root, sha)
+    return ok
 
 
 def git_ls_files(repo_root: Path) -> list[str]:
@@ -1339,8 +1364,9 @@ class GovernanceValidator:
                         "Expected governance version '1.0.0' not found.",
                     )
 
-        # Verify Git commit_sha references on tasks exist.
+        # Verify Git commit_sha references on tasks and reviewed_revision.git_commit on reviews.
         checked = 0
+        review_checked = 0
         if self._git_available:
             for pid in sorted(self.phases.keys()):
                 rel = f".brain/phases/{pid}.json"
@@ -1348,21 +1374,39 @@ class GovernanceValidator:
                     if isinstance(task, dict) and "commit_sha" in task:
                         sha = task["commit_sha"]
                         checked += 1
-                        if not isinstance(sha, str) or not git_commit_exists(self.repo_root, sha):
+                        ok, reason = verify_git_commit(self.repo_root, sha)
+                        if not ok:
                             self._error(
                                 "governance_consistency",
                                 "MISSING_GIT_COMMIT",
                                 rel,
-                                f"Task {task.get('task_id')} references nonexistent Git commit {sha!r}.",
+                                f"Task {task.get('task_id')} invalid Git commit {sha!r}: {reason}.",
                             )
+            for key, rv in sorted(self.operational_records.items()):
+                if not key.startswith("review:"):
+                    continue
+                rid = rv.get("id", key.split(":", 1)[1])
+                rev_rel = f".brain/reviews/{rid}.json"
+                rev_obj = rv.get("reviewed_revision")
+                sha = rev_obj.get("git_commit") if isinstance(rev_obj, dict) else None
+                review_checked += 1
+                ok, reason = verify_git_commit(self.repo_root, sha)
+                if not ok:
+                    self._error(
+                        "governance_consistency",
+                        "MISSING_REVIEW_GIT_COMMIT",
+                        rev_rel,
+                        f"Review {rid!r} references invalid reviewed_revision.git_commit {sha!r}: {reason}.",
+                    )
         else:
             self._warn(
                 "governance_consistency",
                 "GIT_UNAVAILABLE",
                 ".",
-                "Git repository check unavailable; commit_sha existence and tracked-file hygiene skipped.",
+                "Git repository check unavailable or skipped (--skip-git); task commit_sha, review reviewed_revision.git_commit verification, and tracked-file hygiene skipped.",
             )
         self.stats["commit_refs_checked"] = checked
+        self.stats["review_commit_refs_checked"] = review_checked
 
     def _check_repository_hygiene(self) -> None:
         if not self._git_available:
@@ -1502,6 +1546,7 @@ def _format_human_report(report: dict[str, Any], verbose: bool) -> str:
         lines.append(f"  Roadmap traced: {st.get('roadmap_features_checked', 0)} features, {st.get('roadmap_rqs_checked', 0)} RQs")
         lines.append(f"  Policies verified: {st.get('policies_verified', 0)} / 9")
         lines.append(f"  Commit refs checked: {st.get('commit_refs_checked', 0)}")
+        lines.append(f"  Review commit refs checked: {st.get('review_commit_refs_checked', 0)}")
         lines.append(f"  Tracked files checked: {st.get('tracked_files_checked', 0)}")
 
     if report["findings"]:

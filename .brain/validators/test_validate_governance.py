@@ -18,6 +18,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 VALIDATOR_DIR = Path(__file__).resolve().parent
@@ -112,6 +113,7 @@ def _make_valid_review(
     rev_id: str = "REV-001",
     verdict: str = "pass",
     supporting_evidence_ids: list[str] | None = None,
+    git_commit: str = "8bc1fae",
 ) -> dict[str, Any]:
     return {
         "schema_version": "1.0.0",
@@ -119,7 +121,7 @@ def _make_valid_review(
         "id": rev_id,
         "reviewer": {"identity_or_role": "owner-reviewer", "kind": "human_owner"},
         "independent_review": {"is_independent": True, "declaration": "Independent audit."},
-        "reviewed_revision": {"git_commit": "8bc1fae"},
+        "reviewed_revision": {"git_commit": git_commit},
         "verification_methods": ["unit_test_replay"],
         "findings": [],
         "supporting_evidence_ids": supporting_evidence_ids if supporting_evidence_ids is not None else ["EV-001"],
@@ -921,6 +923,152 @@ class TestCompletionIntegrityR1(unittest.TestCase):
             codes = _error_codes(_run_validator(root))
             self.assertIn("UNRELATED_EVIDENCE_REF", codes)
             self.assertIn("UNRELATED_REVIEW_EVIDENCE_REF", codes)
+
+
+class TestReviewRevisionIntegrityR2(unittest.TestCase):
+    """Regression tests for TASK-007-R2 reviewed_revision.git_commit verification."""
+
+    @staticmethod
+    def _init_temp_git(root: Path) -> tuple[str, str, str]:
+        """Initialize temp Git repo with 2 commits and 1 standalone blob; strip fixture task SHAs."""
+        for p in (root / ".brain/phases").glob("P*.json"):
+            data = _read_json(p)
+            changed = False
+            for task in data.get("tasks", []):
+                if isinstance(task, dict) and "commit_sha" in task:
+                    del task["commit_sha"]
+                    changed = True
+            if changed:
+                _write_json(p, data)
+
+        subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+        subprocess.run(["git", "config", "user.email", "test@example.invalid"], cwd=root, check=True)
+        subprocess.run(["git", "config", "user.name", "Test"], cwd=root, check=True)
+        subprocess.run(["git", "add", "README.md"], cwd=root, check=True)
+        subprocess.run(["git", "commit", "-q", "-m", "historical commit"], cwd=root, check=True)
+        hist_full = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=root, check=True, capture_output=True, text=True
+        ).stdout.strip()
+
+        subprocess.run(["git", "add", "AGENTS.md"], cwd=root, check=True)
+        subprocess.run(["git", "commit", "-q", "-m", "second commit"], cwd=root, check=True)
+        head_full = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=root, check=True, capture_output=True, text=True
+        ).stdout.strip()
+
+        blob_file = root / "sample_blob.txt"
+        blob_file.write_text("blob payload\n", encoding="utf-8")
+        blob_sha = subprocess.run(
+            ["git", "hash-object", "-w", "sample_blob.txt"],
+            cwd=root,
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+        blob_file.unlink()
+        return hist_full, head_full, blob_sha
+
+    def test_r2_01_existing_short_commit_sha_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_fixture(Path(td))
+            _, head_full, _ = self._init_temp_git(root)
+            _write_json(root / ".brain/evidence/EV-001.json", _make_valid_evidence("EV-001", "verified", associated_refs=["P07"]))
+            _write_json(root / ".brain/reviews/REV-001.json", _make_valid_review("REV-001", "pass", ["EV-001"], git_commit=head_full[:7]))
+            report = _run_validator(root, check_git=True)
+            self.assertTrue(report["passed"], report["findings"])
+            self.assertEqual(report["stats"]["review_commit_refs_checked"], 1)
+
+    def test_r2_02_existing_full_commit_sha_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_fixture(Path(td))
+            _, head_full, _ = self._init_temp_git(root)
+            _write_json(root / ".brain/evidence/EV-001.json", _make_valid_evidence("EV-001", "verified", associated_refs=["P07"]))
+            _write_json(root / ".brain/reviews/REV-001.json", _make_valid_review("REV-001", "pass", ["EV-001"], git_commit=head_full))
+            report = _run_validator(root, check_git=True)
+            self.assertTrue(report["passed"], report["findings"])
+
+    def test_r2_03_nonexistent_hex_sha_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_fixture(Path(td))
+            self._init_temp_git(root)
+            _write_json(root / ".brain/evidence/EV-001.json", _make_valid_evidence("EV-001", "verified", associated_refs=["P07"]))
+            _write_json(root / ".brain/reviews/REV-001.json", _make_valid_review("REV-001", "pass", ["EV-001"], git_commit="deadbeef1234567890abcdef1234567890abcdef"))
+            self.assertIn("MISSING_REVIEW_GIT_COMMIT", _error_codes(_run_validator(root, check_git=True)))
+
+    def test_r2_04_all_zero_full_sha_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_fixture(Path(td))
+            self._init_temp_git(root)
+            _write_json(root / ".brain/evidence/EV-001.json", _make_valid_evidence("EV-001", "verified", associated_refs=["P07"]))
+            _write_json(root / ".brain/reviews/REV-001.json", _make_valid_review("REV-001", "pass", ["EV-001"], git_commit="0" * 40))
+            report = _run_validator(root, check_git=True)
+            errs = [f for f in report["findings"] if f["code"] == "MISSING_REVIEW_GIT_COMMIT"]
+            self.assertTrue(errs, report["findings"])
+            self.assertIn("all-zero placeholder", errs[0]["message"])
+
+    def test_r2_05_all_zero_short_sha_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_fixture(Path(td))
+            self._init_temp_git(root)
+            _write_json(root / ".brain/evidence/EV-001.json", _make_valid_evidence("EV-001", "verified", associated_refs=["P07"]))
+            _write_json(root / ".brain/reviews/REV-001.json", _make_valid_review("REV-001", "pass", ["EV-001"], git_commit="0" * 7))
+            self.assertIn("MISSING_REVIEW_GIT_COMMIT", _error_codes(_run_validator(root, check_git=True)))
+
+    def test_r2_06_git_blob_referenced_as_commit_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_fixture(Path(td))
+            _, _, blob_sha = self._init_temp_git(root)
+            _write_json(root / ".brain/evidence/EV-001.json", _make_valid_evidence("EV-001", "verified", associated_refs=["P07"]))
+            _write_json(root / ".brain/reviews/REV-001.json", _make_valid_review("REV-001", "pass", ["EV-001"], git_commit=blob_sha))
+            report = _run_validator(root, check_git=True)
+            errs = [f for f in report["findings"] if f["code"] == "MISSING_REVIEW_GIT_COMMIT"]
+            self.assertTrue(errs, report["findings"])
+            self.assertIn("blob", errs[0]["message"])
+
+    def test_r2_07_ambiguous_abbreviated_sha_rejected(self) -> None:
+        fake_proc = subprocess.CompletedProcess(
+            args=["git"],
+            returncode=128,
+            stdout="",
+            stderr="error: short object ID 1234567 is ambiguous\n",
+        )
+        with mock.patch.object(vg.subprocess, "run", return_value=fake_proc):
+            ok, reason = vg.verify_git_commit(REPO_ROOT, "1234567")
+        self.assertFalse(ok)
+        self.assertIn("ambiguous", reason)
+
+    def test_r2_08_valid_historical_commit_not_head_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_fixture(Path(td))
+            hist_full, head_full, _ = self._init_temp_git(root)
+            self.assertNotEqual(hist_full, head_full)
+            _write_json(root / ".brain/evidence/EV-001.json", _make_valid_evidence("EV-001", "verified", associated_refs=["P07"]))
+            _write_json(root / ".brain/reviews/REV-001.json", _make_valid_review("REV-001", "pass", ["EV-001"], git_commit=hist_full[:7]))
+            report = _run_validator(root, check_git=True)
+            self.assertTrue(report["passed"], report["findings"])
+
+    def test_r2_09_skip_git_discloses_skipped_review_verification(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_fixture(Path(td))
+            _write_json(root / ".brain/evidence/EV-001.json", _make_valid_evidence("EV-001", "verified", associated_refs=["P07"]))
+            _write_json(root / ".brain/reviews/REV-001.json", _make_valid_review("REV-001", "pass", ["EV-001"], git_commit="0" * 40))
+            report = _run_validator(root, check_git=False)
+            self.assertTrue(report["passed"], report["findings"])
+            warns = [f for f in report["findings"] if f["code"] == "GIT_UNAVAILABLE"]
+            self.assertTrue(warns)
+            self.assertIn("reviewed_revision.git_commit", warns[0]["message"])
+
+    def test_r2_10_completed_phase_referencing_invalid_review_revision_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_fixture(Path(td))
+            self._init_temp_git(root)
+            _write_json(root / ".brain/evidence/EV-001.json", _make_valid_evidence("EV-001", "verified", associated_refs=["P07"]))
+            _write_json(root / ".brain/reviews/REV-001.json", _make_valid_review("REV-001", "pass", ["EV-001"], git_commit="0" * 40))
+            p07 = root / ".brain/phases/P07.json"
+            _write_json(p07, _complete_phase_dict(_read_json(p07), ["EV-001"], ["REV-001"]))
+            report = _run_validator(root, check_git=True)
+            self.assertFalse(report["passed"])
+            self.assertIn("MISSING_REVIEW_GIT_COMMIT", _error_codes(report))
 
 
 if __name__ == "__main__":

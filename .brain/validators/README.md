@@ -1,8 +1,8 @@
 # MARCUS-1 Static Governance Validator (`.brain/validators/`)
 
-**Phase / Task:** `P06 / TASK-007` (rev. `TASK-007-R1`)  
+**Phase / Task:** `P06 / TASK-007` (rev. `TASK-007-R1`, `TASK-007-R2`)  
 **Validator:** [validate_governance.py](validate_governance.py) (`v1.0.0`)  
-**Regression Tests:** [test_validate_governance.py](test_validate_governance.py) (`83` isolated `unittest` tests)  
+**Regression Tests:** [test_validate_governance.py](test_validate_governance.py) (`93` isolated `unittest` tests)  
 **Scope:** Strictly **read-only static validation** — never repairs, modifies, or deletes repository files. Distinct from the future **`P08` `brain.py`** runtime orchestration controller.
 
 ---
@@ -57,6 +57,7 @@ When a phase enters `status == "completed"`, static validation strictly enforces
 1. **Verified status only:** Every cited `EV-*` record in `evidence_ids` must have `verification_status == "verified"` — `draft`, `recorded`, `disputed`, and `invalidated` are all rejected as completion proof (`UNVERIFIED_COMPLETION_EVIDENCE`). Incomplete phases (`active`, `in_review`, `planned`, `blocked`, `historically_reported_completed`) may still reference `recorded`/`draft` research records without failing completion checks.
 2. **Phase association:** Every cited `EV-*` record must link to the claiming phase either directly (`phase_id` in `associated_refs`, including shared multi-phase refs like `["P07", "P12"]`), via an existing `.brain/experiments/EXP-*.json` whose `phase_id` matches, or via a unique `TASK-*` ID belonging exclusively to that phase (`UNRELATED_EVIDENCE_REF`). Ambiguous task IDs shared across multiple phases do **not** satisfy implicit linkage.
 3. **Review supporting evidence:** Every review's `supporting_evidence_ids` must exist in `.brain/evidence/` (`MISSING_REVIEW_EVIDENCE_REF`; templates never count). Passing reviews and reviews supporting completed phases must cite `verified` evidence (`UNVERIFIED_REVIEW_EVIDENCE_REF`), and for completed phases that supporting evidence must also associate with the claiming phase (`UNRELATED_REVIEW_EVIDENCE_REF`).
+4. **Review revision integrity (`TASK-007-R2`):** When Git-backed validation is enabled and available, every operational review record's `reviewed_revision.git_commit` (never `.brain/templates/review.template.json`) must uniquely resolve to a real Git **commit** object (`MISSING_REVIEW_GIT_COMMIT`). All-zero placeholder hashes, nonexistent SHAs, ambiguous abbreviated hashes, and non-commit objects (`blob`, `tree`, `tag`) are rejected. Legitimate historical commits (not necessarily `HEAD`) remain valid. Passing `--skip-git` skips both task and review commit checks and explicitly reports that omission in a `GIT_UNAVAILABLE` warning.
 
 *(Static checks verify declared references and statuses on disk; cryptographic proof of reviewer identity, approval artifact authenticity, and live hardware/budget gates remain future `P08` `brain.py` duties.)*
 
@@ -112,7 +113,7 @@ python .brain/validators/validate_governance.py --json
 # CLI help
 python .brain/validators/validate_governance.py --help
 
-# Run full isolated regression suite (83 tests)
+# Run full isolated regression suite (93 tests)
 python -m unittest discover -s .brain/validators -p "test_*.py" -v
 ```
 
@@ -134,6 +135,7 @@ python -m unittest discover -s .brain/validators -p "test_*.py" -v
 | `MISSING_EVIDENCE_REF` / `MISSING_REVIEW_EVIDENCE_REF` | Phase or review cites missing `EV-*` (templates never count) | Create `.brain/evidence/EV-*.json` |
 | `UNVERIFIED_COMPLETION_EVIDENCE` / `UNVERIFIED_REVIEW_EVIDENCE_REF` | Completed phase or passing review cites `draft`/`recorded`/`disputed`/`invalidated` evidence | Complete independent verification (`verification_status: "verified"`) |
 | `UNRELATED_EVIDENCE_REF` / `UNRELATED_REVIEW_EVIDENCE_REF` | Completed phase or its review cites evidence not associated with that phase | Add the claiming phase (or valid linked `EXP-*`/unique `TASK-*`) to `associated_refs`, or cite phase-specific evidence |
+| `MISSING_REVIEW_GIT_COMMIT` | Operational review cites nonexistent, all-zero, ambiguous, or non-commit `reviewed_revision.git_commit` | Replace with a real existing commit SHA in this repository |
 | `INVALID_TIMESTAMP` / `REVERSED_TIMESTAMPS` | Bad calendar date or `completed_at < started_at` | Fix to real UTC/offset RFC 3339 timestamp |
 | `PLACEHOLDER_LEAK` | Leftover `REPLACE:` or `<REPLACE_...>` in a real record | Replace with real data before committing |
 | `TRACKED_SENSITIVE_OR_BINARY_ARTIFACT` / `SECRET_PATTERN_DETECTED` | Weight/credential file or secret pattern tracked in Git | Stop, do not push; if secret leaked, **revoke/rotate immediately** |
