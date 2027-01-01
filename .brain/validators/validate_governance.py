@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import subprocess
 import sys
@@ -41,7 +42,7 @@ except ImportError as exc:  # pragma: no cover - tested via CLI exit code 2
 else:
     _JSONSCHEMA_IMPORT_ERROR = ""
 
-VALIDATOR_VERSION = "1.0.0"
+VALIDATOR_VERSION = "1.0.1"
 
 REQUIRED_ROOT_FILES = (
     "AGENTS.md",
@@ -173,8 +174,21 @@ class DuplicateKeyError(ValueError):
     """Raised when a JSON object contains duplicate keys."""
 
 
+def _reject_constant(token: str) -> Any:
+    """Reject non-standard JSON numeric constants (NaN, Infinity, -Infinity)."""
+    raise ValueError(f"Non-standard JSON constant is not permitted: {token!r}")
+
+
+def _parse_finite_float(token: str) -> float:
+    """Parse a JSON float token, rejecting overflow to non-finite +/-Infinity."""
+    value = float(token)
+    if not math.isfinite(value):
+        raise ValueError(f"Non-finite floating-point overflow is not permitted: {token!r}")
+    return value
+
+
 def load_json_strict(path: Path) -> Any:
-    """Parse UTF-8 JSON while rejecting duplicate object keys."""
+    """Parse UTF-8 JSON rejecting duplicate keys, NaN/Infinity, and float overflow."""
 
     def _no_duplicates(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
         obj: dict[str, Any] = {}
@@ -185,7 +199,12 @@ def load_json_strict(path: Path) -> Any:
         return obj
 
     text = path.read_text(encoding="utf-8")
-    return json.loads(text, object_pairs_hook=_no_duplicates)
+    return json.loads(
+        text,
+        object_pairs_hook=_no_duplicates,
+        parse_constant=_reject_constant,
+        parse_float=_parse_finite_float,
+    )
 
 
 def parse_rfc3339_strict(value: str) -> datetime | None:
@@ -419,13 +438,16 @@ def longest_chain(
 def mandatory_ancestors(target: str, phases: dict[str, dict[str, Any]]) -> set[str]:
     """Collect all transitive mandatory predecessors of target."""
     visited: set[str] = set()
-    stack = list(phases.get(target, {}).get("dependencies", []))
+    raw_start = phases.get(target, {}).get("dependencies", [])
+    stack = [d for d in raw_start if isinstance(d, str)] if isinstance(raw_start, list) else []
     while stack:
         cur = stack.pop()
         if cur in visited or cur not in phases:
             continue
         visited.add(cur)
-        stack.extend(phases[cur].get("dependencies", []))
+        raw_cur = phases[cur].get("dependencies", [])
+        if isinstance(raw_cur, list):
+            stack.extend(d for d in raw_cur if isinstance(d, str))
     return visited
 
 
@@ -486,6 +508,8 @@ class GovernanceValidator:
         self.phases: dict[str, dict[str, Any]] = {}
         self.phase_paths: dict[str, Path] = {}
         self.operational_records: dict[str, dict[str, Any]] = {}
+        self._op_record_paths: dict[str, list[str]] = {}
+        self.ambiguous_operational_keys: set[str] = set()
         self.format_checker = FormatChecker()
         self.checks_run = 0
         self.checks_passed = 0
@@ -617,7 +641,7 @@ class GovernanceValidator:
             except DuplicateKeyError as exc:
                 self._error("schemas", "DUPLICATE_JSON_KEY", rel, str(exc))
                 continue
-            except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+            except (json.JSONDecodeError, UnicodeDecodeError, ValueError) as exc:
                 self._error("schemas", "MALFORMED_JSON", rel, f"Invalid JSON: {exc}")
                 continue
             try:
@@ -643,7 +667,7 @@ class GovernanceValidator:
             except DuplicateKeyError as exc:
                 self._error("schemas", "DUPLICATE_JSON_KEY", rel, str(exc))
                 continue
-            except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+            except (json.JSONDecodeError, UnicodeDecodeError, ValueError) as exc:
                 self._error("schemas", "MALFORMED_JSON", rel, f"Invalid JSON: {exc}")
                 continue
 
@@ -732,7 +756,7 @@ class GovernanceValidator:
                 except DuplicateKeyError as exc:
                     self._error("schemas", "DUPLICATE_JSON_KEY", rel, str(exc))
                     continue
-                except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+                except (json.JSONDecodeError, UnicodeDecodeError, ValueError) as exc:
                     self._error("schemas", "MALFORMED_JSON", rel, f"Invalid JSON: {exc}")
                     continue
 
@@ -804,7 +828,7 @@ class GovernanceValidator:
                 except DuplicateKeyError as exc:
                     self._error("schemas", "DUPLICATE_JSON_KEY", rel, str(exc))
                     continue
-                except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+                except (json.JSONDecodeError, UnicodeDecodeError, ValueError) as exc:
                     self._error("schemas", "MALFORMED_JSON", rel, f"Invalid JSON: {exc}")
                     continue
                 op_count += 1
@@ -840,7 +864,25 @@ class GovernanceValidator:
                                 f"Unresolved placeholder marker at {jpath}.",
                             )
                     if isinstance(rec_id, str):
-                        self.operational_records[f"{sname}:{rec_id}"] = data
+                        op_key = f"{sname}:{rec_id}"
+                        paths_for_key = self._op_record_paths.setdefault(op_key, [])
+                        paths_for_key.append(rel)
+                        if len(paths_for_key) == 1:
+                            self.operational_records[op_key] = data
+                        else:
+                            # Option C: mark ambiguous and exclude from unique resolution
+                            # so neither first nor last occurrence satisfies mandatory checks.
+                            self.ambiguous_operational_keys.add(op_key)
+                            self.operational_records.pop(op_key, None)
+        for op_key in sorted(self.ambiguous_operational_keys):
+            paths_list = sorted(self._op_record_paths[op_key])
+            sname, rec_id = op_key.split(":", 1)
+            self._error(
+                "completion_integrity",
+                "DUPLICATE_RECORD_ID",
+                paths_list[0],
+                f"Duplicate {sname} id {rec_id!r} found in {len(paths_list)} files: {', '.join(paths_list)}.",
+            )
         self.stats["operational_records_validated"] = op_count
 
     def _check_dependency_graph(self) -> None:
@@ -857,12 +899,10 @@ class GovernanceValidator:
         for pid in nodes:
             data = self.phases[pid]
             rel = f".brain/phases/{pid}.json"
-            deps = data.get("dependencies", [])
-            opts = data.get("optional_dependencies", [])
-            if not isinstance(deps, list):
-                deps = []
-            if not isinstance(opts, list):
-                opts = []
+            raw_deps = data.get("dependencies", [])
+            raw_opts = data.get("optional_dependencies", [])
+            deps = [d for d in raw_deps if isinstance(d, str)] if isinstance(raw_deps, list) else []
+            opts = [o for o in raw_opts if isinstance(o, str)] if isinstance(raw_opts, list) else []
 
             if len(deps) != len(set(deps)):
                 self._error("dependency_graph", "DUPLICATE_DEPENDENCY", rel, f"{pid} has duplicate mandatory dependencies.")
@@ -981,7 +1021,8 @@ class GovernanceValidator:
                     rel,
                     f"{pid} release_tier mismatch: JSON={jp.get('release_tier')!r}, ROADMAP={rp['tier']!r}.",
                 )
-            j_deps = sorted(jp.get("dependencies", []))
+            raw_j_deps = jp.get("dependencies", [])
+            j_deps = sorted(d for d in raw_j_deps if isinstance(d, str)) if isinstance(raw_j_deps, list) else []
             if j_deps != rp["dependencies"]:
                 self._error(
                     "roadmap",
@@ -989,7 +1030,8 @@ class GovernanceValidator:
                     rel,
                     f"{pid} dependencies mismatch: JSON={j_deps}, ROADMAP={rp['dependencies']}.",
                 )
-            j_opt = sorted(jp.get("optional_dependencies", []))
+            raw_j_opt = jp.get("optional_dependencies", [])
+            j_opt = sorted(o for o in raw_j_opt if isinstance(o, str)) if isinstance(raw_j_opt, list) else []
             if j_opt != rp["optional_dependencies"]:
                 self._error(
                     "roadmap",
@@ -1095,8 +1137,17 @@ class GovernanceValidator:
             if not isinstance(sup_ids, list):
                 continue
             for eid in sup_ids:
+                if not isinstance(eid, str):
+                    continue
                 ev_key = f"evidence:{eid}"
-                if ev_key not in self.operational_records:
+                if ev_key in self.ambiguous_operational_keys:
+                    self._error(
+                        "completion_integrity",
+                        "AMBIGUOUS_REFERENCE",
+                        rev_rel,
+                        f"Review {rid!r} references ambiguous duplicate evidence id {eid!r}.",
+                    )
+                elif ev_key not in self.operational_records:
                     self._error(
                         "completion_integrity",
                         "MISSING_REVIEW_EVIDENCE_REF",
@@ -1122,8 +1173,12 @@ class GovernanceValidator:
             if not isinstance(tasks, list):
                 tasks = []
 
-            # Duplicate task IDs within phase
-            tids = [t.get("task_id") for t in tasks if isinstance(t, dict)]
+            # Duplicate task IDs within phase (skip malformed non-string task IDs).
+            tids = [
+                t.get("task_id")
+                for t in tasks
+                if isinstance(t, dict) and isinstance(t.get("task_id"), str) and t.get("task_id")
+            ]
             if len(tids) != len(set(tids)):
                 self._error("completion_integrity", "DUPLICATE_TASK_ID", rel, f"{pid} contains duplicate task_id values.")
 
@@ -1196,8 +1251,17 @@ class GovernanceValidator:
             ev_ids = data.get("evidence_ids", [])
             if isinstance(ev_ids, list):
                 for eid in ev_ids:
+                    if not isinstance(eid, str):
+                        continue
                     key = f"evidence:{eid}"
-                    if key not in self.operational_records:
+                    if key in self.ambiguous_operational_keys:
+                        self._error(
+                            "completion_integrity",
+                            "AMBIGUOUS_REFERENCE",
+                            rel,
+                            f"Phase {pid} references ambiguous duplicate evidence id {eid!r}.",
+                        )
+                    elif key not in self.operational_records:
                         self._error(
                             "completion_integrity",
                             "MISSING_EVIDENCE_REF",
@@ -1226,8 +1290,17 @@ class GovernanceValidator:
             rev_ids = data.get("review_ids", [])
             if isinstance(rev_ids, list):
                 for rid in rev_ids:
+                    if not isinstance(rid, str):
+                        continue
                     key = f"review:{rid}"
-                    if key not in self.operational_records:
+                    if key in self.ambiguous_operational_keys:
+                        self._error(
+                            "completion_integrity",
+                            "AMBIGUOUS_REFERENCE",
+                            rel,
+                            f"Phase {pid} references ambiguous duplicate review id {rid!r}.",
+                        )
+                    elif key not in self.operational_records:
                         self._error(
                             "completion_integrity",
                             "MISSING_REVIEW_REF",
@@ -1248,17 +1321,11 @@ class GovernanceValidator:
                             sup_ids = rv.get("supporting_evidence_ids", [])
                             if isinstance(sup_ids, list):
                                 for eid in sup_ids:
+                                    if not isinstance(eid, str):
+                                        continue
                                     ev_key = f"evidence:{eid}"
                                     if ev_key in self.operational_records:
                                         ev = self.operational_records[ev_key]
-                                        ev_status = ev.get("verification_status")
-                                        if rv_verdict != "pass" and ev_status != "verified":
-                                            self._error(
-                                                "completion_integrity",
-                                                "UNVERIFIED_REVIEW_EVIDENCE_REF",
-                                                rel,
-                                                f"Completed phase {pid} review {rid!r} cites supporting evidence {eid!r} with verification_status={ev_status!r} (must be 'verified').",
-                                            )
                                         if not self._is_evidence_associated_with_phase(ev, pid):
                                             refs = ev.get("associated_refs", [])
                                             self._error(
@@ -1299,7 +1366,7 @@ class GovernanceValidator:
                     )
 
         # Also check operational record chronological ordering if timestamps exist.
-        for key, rec in self.operational_records.items():
+        for key, rec in sorted(self.operational_records.items()):
             started_raw = rec.get("started_at")
             completed_raw = rec.get("completed_at")
             s_dt = parse_rfc3339_strict(started_raw) if isinstance(started_raw, str) else None

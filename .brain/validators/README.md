@@ -1,8 +1,8 @@
 # MARCUS-1 Static Governance Validator (`.brain/validators/`)
 
-**Phase / Task:** `P06 / TASK-007` (rev. `TASK-007-R1`, `TASK-007-R2`, `TASK-007-R4`/`R5` fixtures)  
-**Validator:** [validate_governance.py](validate_governance.py) (`v1.0.0`)  
-**Regression Tests:** [test_validate_governance.py](test_validate_governance.py) (`114` isolated `unittest` tests)<br>
+**Phase / Task:** `P06 / TASK-007` (rev. `TASK-007-R1`, `TASK-007-R2`, `TASK-007-R4`/`R5` fixtures; `P08 / TASK-002D-2` maintenance)<br>
+**Validator:** [validate_governance.py](validate_governance.py) (`v1.0.1`)<br>
+**Regression Tests:** [test_validate_governance.py](test_validate_governance.py) (`156` isolated `unittest` tests)<br>
 **Scope:** Strictly **read-only static validation** — never repairs, modifies, or deletes repository files. Distinct from the future **`P08` `brain.py`** runtime orchestration controller.
 
 ---
@@ -22,7 +22,7 @@ Why it matters for MARCUS-1:
 
 ### 2.1 JSON Schema Draft 2020-12 Validation
 Each record type has a JSON Schema contract in `.brain/schemas/*.schema.json`:
-1. `load_json_strict()` parses UTF-8 JSON using Python's `object_pairs_hook` to reject **duplicate keys** (Python's default `json.loads()` silently overwrites duplicate keys!).
+1. `load_json_strict()` parses UTF-8 JSON using Python's `object_pairs_hook` to reject **duplicate keys**, `parse_constant` to reject non-standard constants (`NaN`, `Infinity`, `-Infinity`), and `parse_float` with `math.isfinite()` to reject numeric overflow tokens such as `1e999` / `-1e999` / `1e309` (valid finite floats, large arbitrary-precision integers, and quoted strings like `"NaN"` or `"1e999"` remain accepted; finite underflow such as `1e-400 -> 0.0` is unchanged). All four call sites (schemas, templates, phases, operational records) convert parser `ValueError` into structured `MALFORMED_JSON` findings.
 2. `Draft202012Validator.check_schema()` confirms each schema itself is valid Draft 2020-12.
 3. Each phase record (`P00`–`P59`), template, and any populated operational record (`experiments/`, `datasets/`, `evidence/`, `reviews/`, `decisions/`) is validated against its schema and checked for supported `schema_version`.
 4. **Template handling:** `phase`, `experiment`, `dataset`, `model`, and `decision` validate directly; `evidence`, `review`, and `checkpoint` use documented in-memory substitutions (`<REPLACE_RFC3339_TIMESTAMP>`, `<REPLACE_GIT_COMMIT_SHA>`) without ever modifying template files or treating templates as operational evidence.
@@ -56,10 +56,12 @@ Let `V = |phases|`, `E = |mandatory_edges| + |optional_edges|`:
 When a phase enters `status == "completed"`, static validation strictly enforces:
 1. **Verified status only:** Every cited `EV-*` record in `evidence_ids` must have `verification_status == "verified"` — `draft`, `recorded`, `disputed`, and `invalidated` are all rejected as completion proof (`UNVERIFIED_COMPLETION_EVIDENCE`). Incomplete phases (`active`, `in_review`, `planned`, `blocked`, `historically_reported_completed`) may still reference `recorded`/`draft` research records without failing completion checks.
 2. **Phase association:** Every cited `EV-*` record must link to the claiming phase either directly (`phase_id` in `associated_refs`, including shared multi-phase refs like `["P07", "P12"]`), via an existing `.brain/experiments/EXP-*.json` whose `phase_id` matches, or via a unique `TASK-*` ID belonging exclusively to that phase (`UNRELATED_EVIDENCE_REF`). Ambiguous task IDs shared across multiple phases do **not** satisfy implicit linkage.
-3. **Review supporting evidence:** Every review's `supporting_evidence_ids` must exist in `.brain/evidence/` (`MISSING_REVIEW_EVIDENCE_REF`; templates never count). Passing reviews and reviews supporting completed phases must cite `verified` evidence (`UNVERIFIED_REVIEW_EVIDENCE_REF`), and for completed phases that supporting evidence must also associate with the claiming phase (`UNRELATED_REVIEW_EVIDENCE_REF`).
-4. **Review revision integrity (`TASK-007-R2`):** When Git-backed validation is enabled and available, every operational review record's `reviewed_revision.git_commit` (never `.brain/templates/review.template.json`) must uniquely resolve to a real Git **commit** object (`MISSING_REVIEW_GIT_COMMIT`). All-zero placeholder hashes, nonexistent SHAs, ambiguous abbreviated hashes, and non-commit objects (`blob`, `tree`, `tag`) are rejected. Legitimate historical commits (not necessarily `HEAD`) remain valid. Passing `--skip-git` skips both task and review commit checks and explicitly reports that omission in a `GIT_UNAVAILABLE` warning.
+3. **Review supporting evidence:** Every review's `supporting_evidence_ids` must exist in `.brain/evidence/` (`MISSING_REVIEW_EVIDENCE_REF`; templates never count). A single global check verifies that **passing** reviews cite `verified` evidence (`UNVERIFIED_REVIEW_EVIDENCE_REF` at `.brain/reviews/<id>.json`), while non-passing interim or historical reviews may retain `recorded` evidence. Completed phases separately reject non-passing reviews (`NON_PASSING_REVIEW_REF`) and require supporting evidence to associate with the claiming phase (`UNRELATED_REVIEW_EVIDENCE_REF`). *(In `v1.0.1` / `TASK-002D-2`, the redundant inverted local verification check was removed so non-passing reviews on completed phases no longer trigger spurious `UNVERIFIED_REVIEW_EVIDENCE_REF` findings.)*
+4. **Duplicate operational identifiers & ambiguity (`v1.0.1` / `TASK-002D-2`, Option C):** Duplicate `(record_type, id)` entries across separate operational files are no longer silently overwritten. Instead, each colliding group emits one `DUPLICATE_RECORD_ID` error (listing all conflicting file paths in sorted order), is removed from single-entry resolution in `operational_records`, and is recorded in `ambiguous_operational_keys` so downstream references report `AMBIGUOUS_REFERENCE` rather than `MISSING_*_REF` or choosing an arbitrary first/last record. Repeated phase-local `TASK-*` IDs across separate phases remain valid, and `DUPLICATE_PHASE_ID` continues to handle phase IDs.
+5. **Defensive malformed identifier handling (`v1.0.1` / `TASK-002D-2`):** Dependency collections (`dependencies`, `optional_dependencies`), `mandatory_ancestors()`, roadmap comparison, and phase task-ID duplicate checks validate collection-root and element types before `set()`, sorting, or iteration — preventing uncontrolled `TypeError` on malformed inputs such as `[[]]` or `null` while preserving `PHASE_SCHEMA_ERROR` diagnostics.
+6. **Review revision integrity (`TASK-007-R2`):** When Git-backed validation is enabled and available, every operational review record's `reviewed_revision.git_commit` (never `.brain/templates/review.template.json`) must uniquely resolve to a real Git **commit** object (`MISSING_REVIEW_GIT_COMMIT`). All-zero placeholder hashes, nonexistent SHAs, ambiguous abbreviated hashes, and non-commit objects (`blob`, `tree`, `tag`) are rejected. Legitimate historical commits (not necessarily `HEAD`) remain valid. Passing `--skip-git` skips both task and review commit checks and explicitly reports that omission in a `GIT_UNAVAILABLE` warning.
 
-*(Static checks verify declared references and statuses on disk; cryptographic proof of reviewer identity, approval artifact authenticity, and live hardware/budget gates remain future `P08` `brain.py` duties.)*
+*(Static checks verify declared references and statuses on disk; historical evidence/review records `EV-001`–`EV-005` and `REV-001`–`REV-002` preserve their original `v1.0.0` provenance. Cryptographic proof of reviewer identity, approval artifact authenticity, and live hardware/budget gates remain future `P08` `brain.py` duties.)*
 
 ---
 
@@ -94,27 +96,26 @@ If you know C and DSA in C, every core concept here maps directly:
 
 ### Environment Requirement
 - **Required external package:** `jsonschema` (Draft 2020-12 support).
-- **Current verified environment:** Global `python` (`Python 3.10.11`, `jsonschema 4.26.0`, **no** `'date-time'` format plugin — compensated by built-in strict RFC 3339 calendar validation).
-- **Project `.venv` note:** `.\.venv\Scripts\python.exe` (`Python 3.12.16`) does **not** currently have `jsonschema` installed; running the validator under `.venv` cleanly exits with code `2` and instructs not to install packages silently.
+- **Current verified project environment:** `.\.venv\Scripts\python.exe` (`Python 3.12.16`, `jsonschema 4.26.0`, `referencing 0.37.0`, RFC 3339 `'date-time'` format plugin enabled). Global `Python 3.10.11` (`jsonschema 4.26.0`, without the `'date-time'` plugin) also remains supported through the built-in strict RFC 3339 calendar check.
 - Compatibility: written to run on both **Python 3.10** and **Python 3.12** (standard library + `jsonschema`).
 
 ### Commands (Windows PowerShell 5.1)
 
 ```powershell
 # Human-readable summary
-python .brain/validators/validate_governance.py
+.\.venv\Scripts\python.exe -B .brain/validators/validate_governance.py
 
 # Detailed stats (DAG edges, critical paths, tiers, commits)
-python .brain/validators/validate_governance.py --verbose
+.\.venv\Scripts\python.exe -B .brain/validators/validate_governance.py --verbose
 
 # Machine-readable JSON output
-python .brain/validators/validate_governance.py --json
+.\.venv\Scripts\python.exe -B .brain/validators/validate_governance.py --json
 
 # CLI help
-python .brain/validators/validate_governance.py --help
+.\.venv\Scripts\python.exe -B .brain/validators/validate_governance.py --help
 
-# Run full isolated regression suite (114 tests)
-python -m unittest discover -s .brain/validators -p "test_*.py" -v
+# Run full isolated regression suite (156 tests)
+.\.venv\Scripts\python.exe -B -m unittest discover -s .brain/validators -p "test_*.py" -v
 ```
 
 ### Exit Codes
@@ -129,6 +130,8 @@ python -m unittest discover -s .brain/validators -p "test_*.py" -v
 | Error Code | Meaning | Recovery |
 | :--- | :--- | :--- |
 | `DUPLICATE_JSON_KEY` | Same key appears twice in one JSON object | Keep one canonical key and re-run |
+| `MALFORMED_JSON` | Invalid syntax, UTF-8, `NaN`/`Infinity`/`-Infinity`, or overflowing float (`1e999`) | Replace with valid finite JSON values and re-run |
+| `DUPLICATE_RECORD_ID` / `AMBIGUOUS_REFERENCE` | Multiple operational files share one `(record_type, id)` | Assign unique canonical IDs matching filenames; neither duplicate satisfies mandatory references |
 | `CIRCULAR_DEPENDENCY` | Cycle in mandatory `dependencies` | Break the edge so phase order forms a DAG |
 | `OPTIONAL_BLOCKS_CORE_GATE` | `P42` or `P56` transitively requires an `OPT`/`FUT` phase | Move the link to `optional_dependencies` |
 | `RELEASE_TIER_MISMATCH` / `FEATURE_MAPPING_MISMATCH` | `ROADMAP.md` disagrees with `.brain/phases/P*.json` | Reconcile explicitly (never silently auto-edit) |

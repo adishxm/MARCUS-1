@@ -79,19 +79,17 @@ class SchemaValidationError(ValueError):
         self.details = list(details or ())
 
 
-def _reject_constant(token: str) -> Any:
-    """Reject non-standard JSON numeric constants (NaN, Infinity, -Infinity)."""
-    raise ValueError(f"Non-standard JSON constant is not permitted: {token!r}")
-
-
 def load_json_strict(path: Path) -> Any:
-    """Parse UTF-8 JSON rejecting duplicate object keys and NaN/Infinity.
+    """Parse UTF-8 JSON rejecting duplicate keys, NaN/Infinity, and float overflow.
+
+    Delegates strict numeric callbacks (`_reject_constant`, `_parse_finite_float`)
+    to `validate_governance` to keep a single numeric parsing policy.
 
     Raises:
         UnicodeDecodeError: file is not valid UTF-8.
         json.JSONDecodeError: file syntax is invalid JSON.
         validate_governance.DuplicateKeyError: duplicate key at any nesting level.
-        ValueError: non-standard constant (NaN, Infinity, -Infinity).
+        ValueError: non-standard constant (NaN, Infinity, -Infinity) or float overflow.
     """
 
     def _no_duplicates(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -106,7 +104,8 @@ def load_json_strict(path: Path) -> Any:
     return json.loads(
         text,
         object_pairs_hook=_no_duplicates,
-        parse_constant=_reject_constant,
+        parse_constant=_vg._reject_constant,
+        parse_float=_vg._parse_finite_float,
     )
 
 
