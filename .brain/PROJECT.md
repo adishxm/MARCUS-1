@@ -4,7 +4,7 @@
 **Version:** `1.0.0`  
 **Status:** `ACTIVE — RATIFIED BY PROJECT OWNER`  
 **Ratification Date:** `2027-01-01`  
-**Phase / Task:** `P07` (Repository Layout, Licensing & Packaging — **`completed`** `2027-01-01`, `REV-002` / `EV-005`, owner-approved closure); `P08`–`P59` `planned` *(separate authorization required for `P08`)*<br>
+**Phase / Task:** `P08` (`Brain Controller & Record Validator (brain.py)` — **`active`**) / `TASK-001` (`SPEC-001` `v1.0.0`, `49d293f`) completed; dev deps (`9059287`); `TASK-002` **`active`** (TDD RED phase); `TASK-003`–`TASK-005` `planned`<br>
 **Owner:** Aditya Kumar Sharma  
 **Repository:** `https://github.com/adishxm/MARCUS-1`  
 **Hugging Face Namespace:** `adishxm-ai`  
@@ -244,8 +244,8 @@ MARCUS-1 succeeds in **tiers**, none of which are currently achieved (`[FUTURE]`
 - Dual Python trap: System `PATH` resolves to Python `3.10.11`; project `.venv` is Python `3.12.16` with CUDA `13.2`.
 - ML `.gitignore` hygiene rules were added and verified in commit `e9203a5` (`TASK-002` / `002-R1`); pre-existing global `*.log` rule remains active (store committed evidence transcripts as `.md`/`.txt`/`.json`).
 - Verbatim official `Apache-2.0` root `LICENSE` (`4cebb06`), expanded `README.md` with brand SVGs (`8f5b879`, diagram refined `9514699`), and minimal `pyproject.toml` packaging specification (`62868da`) exist; `src/marcus/` implementation and package installability remain unverified/deferred. `P07` is formally **`completed`** (`2027-01-01T15:41:46+05:30`, `REV-002` `pass` / `EV-005`, owner approval `"Approve P07 closure"`).
-- Key tooling packages (`pytest`, `tokenizers`/`sentencepiece`, `safetensors`, `datasets`, `ruff`) were not in the `requirements.txt` baseline — any additions require approval and `requirements.txt` updates.
-- No automated validation/controller CLI exists yet *(verify live)*.
+- `jsonschema[format]==4.26.0` is prepared in `requirements-dev.txt` (`9059287`) for project `.venv` (`Python 3.12.16`, `'date-time'` format checker enabled); other optional packages (`pytest`, `tokenizers`/`sentencepiece`, `safetensors`, `datasets`, `ruff`) remain absent from baseline.
+- `SPEC-001` `v1.0.0` (`.brain/specifications/brain-controller-spec.md`) is frozen (`49d293f`); `P08 / TASK-002A` TDD RED tests exist, while `brain.py` and production `.brain/controller/` modules are not implemented yet.
 
 ### 12.2 Unresolved Research & Governance Decisions Register
 

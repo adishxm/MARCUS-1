@@ -13,17 +13,18 @@
     "P07"
   ],
   "optional_dependencies": [],
-  "status": "planned",
+  "status": "active",
   "tasks": [
     {
       "task_id": "TASK-001",
       "title": "Write specification and interface contract for brain.py in .brain/specifications/",
-      "status": "planned"
+      "status": "completed",
+      "commit_sha": "49d293f"
     },
     {
       "task_id": "TASK-002",
       "title": "Implement schema loading, cross-reference checks, and RFC 3339 calendar/order checks",
-      "status": "planned"
+      "status": "active"
     },
     {
       "task_id": "TASK-003",
@@ -115,5 +116,6 @@
       "description": "Independent review passed",
       "met": false
     }
-  ]
+  ],
+  "notes": "P08 active on branch research/brain-controller under owner authorization ('Approve P08 development dependencies and TASK-002'). TASK-001 (frozen SPEC-001 v1.0.0) completed at 49d293f. Development dependency preparation (requirements-dev.txt: jsonschema[format]==4.26.0 in .venv Python 3.12.16) committed at 9059287. TASK-002 active (TASK-002A TDD RED phase tests in .brain/controller/tests/; no production modules implemented yet). TASK-003 through TASK-005 remain planned."
 }

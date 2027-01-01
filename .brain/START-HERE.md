@@ -4,7 +4,7 @@
 **Version:** `1.0.0`  
 **Status:** `ACTIVE — RATIFIED BY PROJECT OWNER`  
 **Ratification Date:** `2027-01-01`  
-**Phase / Task:** `P07` (Repository Layout, Licensing & Packaging — **`completed`** `2027-01-01`, `REV-002` / `EV-005`, owner-approved closure); `P08`–`P59` `planned` *(separate authorization required for `P08`)*<br>
+**Phase / Task:** `P08` (`Brain Controller & Record Validator (brain.py)` — **`active`**) / `TASK-001` (`SPEC-001` `v1.0.0`, `49d293f`) completed; dev deps (`9059287`); `TASK-002` **`active`** (TDD RED phase); `TASK-003`–`TASK-005` `planned`<br>
 **Repository:** `https://github.com/adishxm/MARCUS-1`  
 **Branch:** `research/brain-foundation` (tracks `origin/research/brain-foundation` — verify live)  
 **Date Established:** 2027-01-01  
@@ -226,12 +226,15 @@ If a session crashes, times out, hits a power loss, or stops mid-task, the resum
 - `62868da` (`2027-01-01`) — **`P07 / TASK-004A` Packaging Specification (`COMPLETED`):** Added minimal PEP 517/518/621/639 `pyproject.toml` (`marcus-1` / `src/marcus`, `dependencies = []`, `namespaces = false`); `src/marcus/` and installability remain deferred.
 - `61151b1` (`2027-01-01`) — **`P07 / TASK-004B` Licensing Gate Clarification (`COMPLETED`):** Reconciled `P07` / `P18` licensing gate and documentation (owner-authorized for clarification only); independently reviewed by ChatGPT Codex in `REV-002` (`pass`) / `EV-005` (`verified`).
 - `65d6740` (`2027-01-01`) — **`P07 / TASK-004C` Independent Review Recording (`COMPLETED`):** Recorded `EV-005.json`, `REV-002.json`, and `P07-AUDIT.md` (ChatGPT Codex review of `61151b1`).
-- **Branch tracking (verified at `P07` formal closure):** Active branch `research/repository-foundation` tracks `origin/research/repository-foundation`.
+- `49d293f` (`2027-01-01`) — **`P08 / TASK-001` Specification Freeze (`COMPLETED`):** Froze `SPEC-001` `v1.0.0` (`.brain/specifications/brain-controller-spec.md`).
+- `9059287` (`2027-01-01`) — **`P08` Dev Dependencies (`COMPLETED`):** Added `jsonschema[format]==4.26.0` in `requirements-dev.txt` for `.venv` Python `3.12.16`.
+- **Branch tracking (verified at `P08 / TASK-002A`):** Active branch `research/brain-controller` tracks `origin/research/brain-controller`.
 
-### 9.2 Closed Phases (`P06`, `P07`) & Open Phase Range
+### 9.2 Active Phase `P08` & Closed Phases (`P06`, `P07`)
 - **`P06` — Research Governance, Hygiene, Schemas & Roadmap:** **Formally closed (`completed`)** on `2027-01-01` with explicit owner approval (**Aditya Kumar Sharma**), `REV-001` (`pass`, ChatGPT Codex at `bdf381c`), and verified `EV-004`. Historical snapshots `EV-001`–`EV-003` remain preserved unmodified (`recorded`, `cbb0ad7`).
-- **`P07` — Repository Layout, Licensing & Packaging:** **Formally closed (`completed`)** on `2027-01-01T15:41:46+05:30` with explicit owner approval (**Aditya Kumar Sharma**, `"Approve P07 closure"`), `REV-002` (`pass`, ChatGPT Codex at `61151b1`), and verified `EV-005` (`P07-AUDIT.md`). Authorization applies exclusively to `P07` closure (does **not** authorize `P08`). Package build/install remain unverified; `UD-001` remains partially resolved (model weights deferred pending `P18 / UD-002`); no dataset approved.
-- `P00`–`P05` remain **`historically_reported_completed`** (`evidence_verified: false`); `P08`–`P59` remain **`planned`**.
+- **`P07` — Repository Layout, Licensing & Packaging:** **Formally closed (`completed`)** on `2027-01-01T15:41:46+05:30` with explicit owner approval (**Aditya Kumar Sharma**, `"Approve P07 closure"`), `REV-002` (`pass`, ChatGPT Codex at `61151b1`), and verified `EV-005` (`P07-AUDIT.md`). Package build/install remain unverified; `UD-001` remains partially resolved (model weights deferred pending `P18 / UD-002`); no dataset approved.
+- **`P08` — Brain Controller & Record Validator (`active`):** **`TASK-001`** (`SPEC-001` `v1.0.0`) completed (`49d293f`); dev deps prepared (`9059287`); **`TASK-002`** `active` (`TASK-002A` TDD RED tests in `.brain/controller/tests/`; no production modules yet); `TASK-003`–`TASK-005` `planned`.
+- `P00`–`P05` remain **`historically_reported_completed`** (`evidence_verified: false`); `P09`–`P59` remain **`planned`**.
 
 ### 9.3 Proposed Future Capabilities & Open Work `[FUTURE]`
 - Executable controller & runtime enforcement (`brain.py`) — strictly **`P08`**, not yet implemented.
@@ -242,5 +245,5 @@ If a session crashes, times out, hits a power loss, or stops mid-task, the resum
 - PyTorch Transformer implementation, test suite, training/evaluation pipelines, weights, checkpoints, benchmarks, and Hugging Face releases.
 
 ### 9.4 Immediate Next Step
-1. Verify and commit **`P07` formal closure** (`P07.json`, `PROJECT.md`, `START-HERE.md`, `ROADMAP.md`, `P07-AUDIT.md`, `README.md`). Do **not** begin **`P08`** without separate explicit owner authorization.
+1. Review and commit **`P08 / TASK-002A`** TDD RED tests + governance sync, then proceed to **`P08 / TASK-002B`** (minimal GREEN implementation of `.brain/controller/paths.py` and `.brain/controller/schema_loading.py`).
 2. **Do not** install packages, download datasets, train models, perform destructive cleanup, spend money, or publish anything without explicit task/gate authorization.
