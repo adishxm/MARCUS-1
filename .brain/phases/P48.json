@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P48",
+  "title": "Offline Local Inference CLI & Sampling Engine (F20)",
+  "release_tier": "OPT",
+  "objectives": [
+    "Build standalone offline generation CLI supporting KV cache, temperature, top-k, top-p, and seed control (F20).",
+    "Works with zero network access using local verified checkpoints."
+  ],
+  "dependencies": [
+    "P28",
+    "P33"
+  ],
+  "optional_dependencies": [],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Implement KV-cache generation loop with temperature, top-k, top-p, and EOS stopping",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Test greedy KV-cache decoding matches full-recompute greedy decoding token-for-token",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Package clean CLI entry point operating strictly offline on local checkpoint + tokenizer",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "KV-cache and uncached logits agree within tolerance across multi-token decode.",
+    "CLI runs cleanly with network disabled."
+  ],
+  "required_evidence": [
+    "Unit test output and offline sample generation log."
+  ],
+  "learning_objectives": [
+    "Understand autoregressive decoding, sampling math (temperature/top-k/top-p), and KV-cache ring-buffer analogy."
+  ],
+  "feature_ids": [
+    "F20"
+  ],
+  "rq_ids": [],
+  "expected_resources": {
+    "compute_profile": "GPU-S",
+    "gpu_required": false,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": [
+      "NVIDIA GeForce RTX 4050 Laptop GPU (6141 MiB VRAM)"
+    ]
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": false,
+    "research_decisions": false,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Interact locally with MARCUS-1 prompts"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Cache positional-offset drift causing gibberish after token 2"
+    ],
+    "diagnostic_procedure": [
+      "Compare step-by-step logits of cached vs uncached decode"
+    ],
+    "recovery_actions": [
+      "Fix RoPE offset/slice indexing in KV cache"
+    ],
+    "retry_strategy": {
+      "strategy": "fix_and_retry",
+      "max_retries": 2
+    },
+    "escalation_conditions": [
+      "VRAM overflow at max context"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": false,
+    "owner_approval_required": false,
+    "criteria": [
+      "Confirm zero remote download attempts during inference."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Offline CLI verified with KV-cache parity",
+      "met": false
+    }
+  ]
+}

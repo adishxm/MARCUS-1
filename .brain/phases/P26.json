@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P26",
+  "title": "Causal Self-Attention, MHA/GQA & SDPA Parity",
+  "release_tier": "CORE",
+  "objectives": [
+    "Implement both an explicit naive causal attention path (educational reference) and a PyTorch SDPA fast path supporting MHA and GQA.",
+    "Prove zero future-token leakage via perturbation tests and add optional KV-cache hook."
+  ],
+  "dependencies": [
+    "P14",
+    "P15",
+    "P25"
+  ],
+  "optional_dependencies": [],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Write attention contract covering (B, T, n_heads/n_kv_heads, d_head) shapes and masking",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Implement explicit scaled dot-product causal attention (QK^T / sqrt(d_k))",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Implement MHA/GQA wrapper with PyTorch SDPA backend and optional KV cache buffer",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-004",
+      "title": "Unit-test SDPA-vs-naive parity, causal perturbation (future token zero impact), and KV-cache parity",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "SDPA matches naive causal attention within 1e-4 (fp32).",
+    "Perturbing token t+k produces exact 0.0 (or tol<1e-6) change in logits at positions <= t.",
+    "GQA head expansion passes shape and gradient checks."
+  ],
+  "required_evidence": [
+    "Parity, causality, and KV-cache test logs plus independent code review (REV-*)."
+  ],
+  "learning_objectives": [
+    "Master multi-head & grouped-query attention, 1/sqrt(d_k) variance scaling, causal masking, and KV-cache memory tradeoffs."
+  ],
+  "feature_ids": [],
+  "rq_ids": [
+    "RQ5"
+  ],
+  "expected_resources": {
+    "compute_profile": "CPU",
+    "gpu_required": false,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": []
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": true,
+    "research_decisions": false,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Trace one 4-token causal attention matrix by hand"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Causal mask inverted or dropped when passing custom mask to SDPA"
+    ],
+    "diagnostic_procedure": [
+      "Run perturbation test flipping final token and measuring diff at position 0"
+    ],
+    "recovery_actions": [
+      "Halt all downstream phases; fix mask semantics and add regression test"
+    ],
+    "retry_strategy": {
+      "strategy": "fix_and_retry",
+      "max_retries": 3
+    },
+    "escalation_conditions": [
+      "SDPA kernel mismatch on Windows/RTX 4050 CUDA"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": true,
+    "owner_approval_required": false,
+    "criteria": [
+      "Adversarially verify no causal mask leak in either naive or SDPA branch."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Zero future-token leak proven",
+      "met": false
+    },
+    {
+      "description": "Independent review passed",
+      "met": false
+    }
+  ]
+}

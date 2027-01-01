@@ -221,3 +221,255 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ==============================================================================
+# MARCUS-1 — Machine Learning Research Hygiene (P06 / TASK-002)
+# Scoped directory rules are preferred over broad global extension exclusions
+# so governance records (.brain/), manifests, scripts, configs, model cards,
+# tokenizer JSON configs, lockfiles, and test fixtures remain trackable.
+# Note: existing rules above (e.g., *.log, *.manifest, .ipynb_checkpoints)
+# are intentionally preserved.
+# ==============================================================================
+
+# 1. Model Weights and Checkpoints
+/checkpoints/
+/weights/
+/models/checkpoints/
+/models/weights/
+/artifacts/checkpoints/
+/artifacts/weights/
+*.pt
+*.pth
+*.safetensors
+*.ckpt
+*.onnx
+*.gguf
+*.ggml
+*.h5
+*.hdf5
+*.pb
+*.pkl
+*.pickle
+*.joblib
+pytorch_model*.bin
+model*.bin
+consolidated*.bin
+optimizer*.bin
+training_args.bin
+rng_state*.pth
+
+# 2. Raw and Processed Training Datasets
+# Unignore ONLY the directory entries /data/manifests/ and /data/scripts/ (NO
+# broad /** negation) so earlier and later rules for .env, secrets, weights,
+# caches, and __pycache__ continue to apply inside those directories.
+/data/*
+!/data/README.md
+!/data/.gitkeep
+!/data/manifests/
+!/data/scripts/
+!/data/manifests/**/*.manifest
+/datasets/raw/
+/datasets/processed/
+/datasets/interim/
+/datasets/shards/
+/datasets/tokenized/
+/datasets/cache/
+/datasets/downloads/
+/raw_data/
+/processed_data/
+/tokenized_data/
+
+# 3. Temporary Tokenizer Training Artifacts
+# Approved configs (tokenizer.json, tokenizer_config.json, vocab.json,
+# merges.txt, special_tokens_map.json) remain trackable.
+/tokenizer_tmp/
+/tokenizer_work/
+/tokenizer_cache/
+/tokenizers/tmp/
+/tokenizers/work/
+/tokenizers/cache/
+/tokenizers/raw/
+/tokenizers/staging/
+/tokenizers/**/*.model
+/tokenizers/**/*.vocab
+/tokenizers/**/*.bin
+*.bpe.tmp
+*.vocab.tmp
+*.spm.tmp
+*.tokenizer.tmp
+
+# 4. Training and Compiler Caches
+/.triton/
+/triton_cache/
+/.torchinductor/
+/torchinductor_cache/
+/inductor_cache/
+/compile_cache/
+/cuda_cache/
+/.nv/
+/kv_cache_dumps/
+/cache/
+
+# 5. TensorBoard Logs
+/runs/
+/tb_logs/
+/tensorboard/
+/tensorboard_logs/
+events.out.tfevents.*
+
+# 6. Experiment Runtime Outputs
+# Anchored to repo root so .brain/experiments/, .brain/evidence/, and
+# .brain/benchmarks/ remain trackable.
+/outputs/
+/logs/
+/runtime/
+/wandb/
+/mlruns/
+/lightning_logs/
+/eval/raw_outputs/
+/eval/dumps/
+/artifacts/runs/
+/artifacts/logs/
+/experiments_local/
+
+# 7. GPU Profiling Traces
+/profiles/
+/profiler/
+/traces/
+*.nsys-rep
+*.ncu-rep
+*.sqlite-shm
+*.sqlite-wal
+*.pt.trace.json
+*.pt.trace.json.gz
+*.trace.json.gz
+*.kineto.json
+torchfrtrace*
+
+# 8. Hugging Face Local Caches
+/.hf_cache/
+/hf_cache/
+/hf_home/
+/.huggingface/
+/.cache/huggingface/
+/huggingface_cache/
+/models/.cache/
+/tokenizers/.cache/
+
+# 9. Authentication Credentials and Secrets
+# (.env, .envrc, .pypirc, .streamlit/secrets.toml already ignored above.)
+# Placed after data/tokenizer rules so secret files inside trackable directories
+# remain ignored, while sanitized .env examples stay trackable.
+.env
+.envrc
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+.secrets/
+/secrets/
+/credentials/
+credentials.json
+secrets.json
+secrets.yaml
+secrets.yml
+secrets.toml
+token.json
+hf_token
+hf_token.*
+.hf_token
+github_token*
+.netrc
+_netrc
+.git-credentials
+*.pem
+*.key
+*.pfx
+*.p12
+*.kdbx
+id_rsa*
+id_ed25519*
+id_ecdsa*
+id_dsa*
+
+# 10. Temporary Model Exports
+/exports/
+/tmp_exports/
+/model_exports/
+/quantized/
+/converted/
+/artifacts/exports/
+*.onnx.data
+*.engine
+*.trt
+*.tflite
+*.mlpackage/
+*.mlmodel
+*.pt2
+
+# 11. Crash Dumps
+# Avoid bare "core" so Python modules like src/marcus/core/ stay trackable.
+*.dmp
+*.mdmp
+*.hdmp
+*.core
+core.[0-9]*
+hs_err_pid*.log
+replay_pid*.log
+/crash_dumps/
+/crashdumps/
+
+# 12. Local Machine-Specific Configurations
+*.local
+*.local.yaml
+*.local.yml
+*.local.json
+*.local.toml
+*.local.ini
+*.local.env
+local_config.yaml
+local_config.yml
+local_config.json
+machine.yaml
+machine.json
+paths.local.*
+Thumbs.db
+desktop.ini
+.DS_Store
+~$*
+
+# 13. Temporary Notebook Checkpoints and Outputs
+# (.ipynb_checkpoints is already ignored in the existing Python rules above.)
+.ipynb_checkpoints/
+*.nbconvert.ipynb
+*.bak.ipynb
+/notebooks/tmp/
+/notebooks/outputs/
+
+# 14. Generated Large Binary Artifacts
+# Keep /artifacts/README.md and small test fixtures trackable; block large
+# binary/archive drops in scratch areas and at the repository root.
+/artifacts/*
+!/artifacts/README.md
+!/artifacts/.gitkeep
+/tmp/
+/temp/
+/scratch/
+/staging/
+*.memmap
+*.mmap
+*.lmdb
+*.tar.zst
+*.zst
+*.7z
+*.rar
+/*.bin
+/*.npy
+/*.npz
+/*.parquet
+/*.feather
+/*.arrow
+/*.zip
+/*.tar.gz
+/*.tgz
+

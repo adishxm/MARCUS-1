@@ -1,0 +1,105 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P46",
+  "title": "Independent Evaluation Audit & Release Verification (F13)",
+  "release_tier": "REL",
+  "objectives": [
+    "Independent AI/human reviewer audits all P42-P45 artifacts: random-init lineage, contamination, metrics, failure reporting, and claims.",
+    "Gate required before technical report packaging and public release."
+  ],
+  "dependencies": [
+    "P43",
+    "P44",
+    "P45"
+  ],
+  "optional_dependencies": [],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Audit git commit cleanliness, random-init lineage, and tokenizer train-only provenance",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Re-verify key reported numbers against raw EV-* logs (spot-recompute BPB/PPL)",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Issue formal review.schema.json report with severity-ranked findings and verdict (F13)",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "review.schema.json verdict is 'pass' with is_independent=true and zero unresolved blocker findings.",
+    "Every metric claimed for publication maps to a verified EV-* record."
+  ],
+  "required_evidence": [
+    "Signed-off REV-* review in .brain/reviews/ and linked spot-check EV-*."
+  ],
+  "learning_objectives": [
+    "Practice adversarial scientific peer review before publishing research claims."
+  ],
+  "feature_ids": [
+    "F13"
+  ],
+  "rq_ids": [],
+  "expected_resources": {
+    "compute_profile": "CPU",
+    "gpu_required": false,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": []
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": false,
+    "research_decisions": true,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Read reviewer critique and resolve or disclose every finding"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Metric mismatch, overstated claim, or missing contamination disclosure"
+    ],
+    "diagnostic_procedure": [
+      "Trace claim back to raw script and EV-* output"
+    ],
+    "recovery_actions": [
+      "Correct claim/script, re-run affected audit, and request re-review"
+    ],
+    "retry_strategy": {
+      "strategy": "fix_and_retry",
+      "max_retries": 2
+    },
+    "escalation_conditions": [
+      "Major integrity defect invalidating Base results"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": true,
+    "owner_approval_required": false,
+    "criteria": [
+      "Verify reviewer independence and primary-artifact inspection."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Independent audit verdict == pass",
+      "met": false
+    },
+    {
+      "description": "Zero unresolved blockers",
+      "met": false
+    }
+  ]
+}

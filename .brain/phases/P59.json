@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P59",
+  "title": "Autonomous Research Loop & Future Family (F25, Plus/Research/XL/1B)",
+  "release_tier": "FUT",
+  "objectives": [
+    "Design a strictly bounded autonomous research loop (F25) operating purely inside owner-approved experiment budgets (Policy #4).",
+    "Plan measured progression toward Plus (50M-75M), Research (100M-125M), XL (>125M), and 1B milestones (Policies #7/#9)."
+  ],
+  "dependencies": [
+    "P56"
+  ],
+  "optional_dependencies": [
+    "P58"
+  ],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Specify bounded autonomous loop (hypothesis queue, budget meter, auto-stop, Policy #6 preservation; F25)",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Evaluate feasibility and cloud-compute fallback policy (UD-012) for Plus, Research, XL, and 1B",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Run bounded pilot iteration only under explicit owner-approved budget (Policies #4/#7/#9)",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "Loop enforces hard cumulative GPU, disk, attempt, and >=8 GiB reserve stops.",
+    "Zero paid compute used without explicit Policy #9 approval.",
+    "Future model scaling anchored strictly to empirical evidence."
+  ],
+  "required_evidence": [
+    "Loop spec, UD-012 ADR, bounded-run budget logs, owner sign-off."
+  ],
+  "learning_objectives": [
+    "Design safe autonomous AI-research workflows and long-horizon compute scaling plans."
+  ],
+  "feature_ids": [
+    "F25"
+  ],
+  "rq_ids": [],
+  "expected_resources": {
+    "compute_profile": "GPU-B",
+    "gpu_required": true,
+    "cpu_notes": "Local RTX 4050; optional future cloud requires Policy #9",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": [
+      "NVIDIA GeForce RTX 4050 Laptop GPU (6141 MiB VRAM)"
+    ]
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": false,
+    "research_decisions": true,
+    "experiment_authorization": true,
+    "release_authorization": true,
+    "other_participation": [
+      "Set experiment budgets, approve main runs (#7) and any spend (#9)"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Loop hits budget ceiling, diverges, or proposes unapproved external action"
+    ],
+    "diagnostic_procedure": [
+      "Trigger hard circuit-breaker and dump state + failure report (Policy #6)"
+    ],
+    "recovery_actions": [
+      "Halt loop immediately and wait for owner review/re-authorization"
+    ],
+    "retry_strategy": {
+      "strategy": "escalate_only",
+      "max_retries": 0
+    },
+    "escalation_conditions": [
+      "Any policy boundary breach or paid-compute requirement"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": true,
+    "owner_approval_required": true,
+    "criteria": [
+      "Confirm loop cannot bypass Policies #1-#9 under any failure mode."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Safety bounds proven in dry-run",
+      "met": false
+    },
+    {
+      "description": "Future-tier ADRs drafted",
+      "met": false
+    }
+  ]
+}

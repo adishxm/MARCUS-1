@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P38",
+  "title": "MARCUS-1 Pico (250K-1M) End-to-End Smoke Training",
+  "release_tier": "CORE",
+  "objectives": [
+    "Execute first full random-init end-to-end training run on Pico within autonomous limits (<=15 min GPU, <=1 GiB writes).",
+    "Prove memorization of a tiny subset and real improvement over uniform/bigram baselines on a small validation slice."
+  ],
+  "dependencies": [
+    "P35",
+    "P36",
+    "P37"
+  ],
+  "optional_dependencies": [],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Pre-register Pico hypothesis and run-card validating experiment.schema.json",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Overfit a tiny memorizable batch to confirm model/optimizer capacity and gradient flow",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Run short random-init Pico train->eval->checkpoint loop beating naive baselines",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-004",
+      "title": "Audit generated experiment, checkpoint, evidence, and failure records via brain.py",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "Tiny-batch loss drops steeply toward near-zero (sanity proof).",
+    "Validation loss beats uniform baseline; stays <=15 min GPU and <=1 GiB writes (Policies #2/#3).",
+    "All records pass brain.py validation."
+  ],
+  "required_evidence": [
+    "Schema-valid EXP-*, CKPT-*, EV-* records plus independent review (REV-*)."
+  ],
+  "learning_objectives": [
+    "Read real training loss curves, distinguish overfitting sanity tests from generalization, and debug end-to-end runs."
+  ],
+  "feature_ids": [],
+  "rq_ids": [],
+  "expected_resources": {
+    "compute_profile": "GPU-S",
+    "gpu_required": true,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": [
+      "NVIDIA GeForce RTX 4050 Laptop GPU (6141 MiB VRAM)"
+    ]
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": false,
+    "research_decisions": false,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Inspect first real loss curve and tiny sample generations"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Loss plateaus at log(V) or spikes to NaN"
+    ],
+    "diagnostic_procedure": [
+      "Check LR, grad norm, weight init std, label shift, and batch variation"
+    ],
+    "recovery_actions": [
+      "Record failure report (Policy #6), fix root cause, re-run within budget"
+    ],
+    "retry_strategy": {
+      "strategy": "bounded_retry",
+      "max_retries": 3
+    },
+    "escalation_conditions": [
+      "Exceeds 15 min or 1 GiB without resolving stall"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": true,
+    "owner_approval_required": false,
+    "criteria": [
+      "Confirm run stayed strictly within autonomous budgets and random-init lineage."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Pico overfit & baseline checks passed",
+      "met": false
+    },
+    {
+      "description": "Records validated & reviewed",
+      "met": false
+    }
+  ]
+}

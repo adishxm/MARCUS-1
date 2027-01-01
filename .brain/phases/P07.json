@@ -1,0 +1,107 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P07",
+  "title": "Repository Layout, License (UD-001) & Packaging Spec",
+  "release_tier": "CORE",
+  "objectives": [
+    "Select repository code and model-weight license(s) resolving UD-001.",
+    "Freeze Python source/test/config layout (UD-011), replace placeholder README.md, and specify pyproject.toml."
+  ],
+  "dependencies": [
+    "P06"
+  ],
+  "optional_dependencies": [],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Draft and decide ADR for code and weight licensing (UD-001)",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Draft and decide ADR for src/tests/configs directory layout (UD-011)",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Add root LICENSE file and expand README.md with verified project facts",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-004",
+      "title": "Write packaging specification avoiding unapproved dependency additions",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "Accepted owner-signed ADRs exist for UD-001 and UD-011.",
+    "Root LICENSE matches chosen SPDX identifier.",
+    "README.md states real status and honest limitations without fabricated claims."
+  ],
+  "required_evidence": [
+    "Accepted ADRs in .brain/decisions/, root LICENSE file, README diff check."
+  ],
+  "learning_objectives": [
+    "Understand open-source SPDX licenses (MIT/Apache-2.0) and Python package layout vs C Makefile/src/include layout."
+  ],
+  "feature_ids": [],
+  "rq_ids": [],
+  "expected_resources": {
+    "compute_profile": "CPU",
+    "gpu_required": false,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": []
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": false,
+    "research_decisions": true,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Choose project license (UD-001) and code layout (UD-011)"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Chosen license conflicts with target dataset or weight redistribution rules"
+    ],
+    "diagnostic_procedure": [
+      "Audit SPDX clauses against candidate dataset terms"
+    ],
+    "recovery_actions": [
+      "Supersede ADR with compatible license before P18 ingestion"
+    ],
+    "retry_strategy": {
+      "strategy": "fix_and_retry",
+      "max_retries": 2
+    },
+    "escalation_conditions": [
+      "Ambiguous commercial/redistribution legal clause"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": true,
+    "owner_approval_required": true,
+    "criteria": [
+      "Confirm license compatibility with planned training dataset redistribution."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "UD-001 and UD-011 ADRs accepted",
+      "met": false
+    },
+    {
+      "description": "LICENSE and README.md verified and reviewed",
+      "met": false
+    }
+  ]
+}

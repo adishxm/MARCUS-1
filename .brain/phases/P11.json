@@ -1,0 +1,110 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P11",
+  "title": "Experiment Tracking & Model Lineage Scaffold (F28)",
+  "release_tier": "CORE",
+  "objectives": [
+    "Create standardized experiment-card generation, config SHA-256 hashing, seed recording, and reproducibility bundles.",
+    "Build the model-lineage graph scaffold linking datasets, tokenizers, configs, checkpoints, and evaluations."
+  ],
+  "dependencies": [
+    "P08"
+  ],
+  "optional_dependencies": [
+    "P10"
+  ],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Define run-card creation helper emitting valid experiment.schema.json records",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Implement immutable config snapshot + SHA-256 hashing and git cleanliness check",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Implement model lineage DAG exporter (Mermaid/JSON) connecting DS->TOK->EXP->CKPT->MDL",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-004",
+      "title": "Test lineage and run-card generation with dry-run records (no GPU training)",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "Dry-run emits schema-valid experiment, evidence, and lineage graph artifacts.",
+    "Failed and invalid run paths preserve records cleanly per Policy #6."
+  ],
+  "required_evidence": [
+    "brain.py validation output on dry-run records and sample lineage diagram."
+  ],
+  "learning_objectives": [
+    "Understand scientific reproducibility bundles, content-addressable hashing, and directed acyclic lineage graphs."
+  ],
+  "feature_ids": [
+    "F28"
+  ],
+  "rq_ids": [],
+  "expected_resources": {
+    "compute_profile": "CPU",
+    "gpu_required": false,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": []
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": false,
+    "research_decisions": false,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Inspect sample experiment card and lineage graph"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Config hash mismatch or overwritten experiment ID"
+    ],
+    "diagnostic_procedure": [
+      "Check ID allocator and file-existence guard"
+    ],
+    "recovery_actions": [
+      "Refuse overwrites; allocate new EXP ID and preserve prior state"
+    ],
+    "retry_strategy": {
+      "strategy": "fix_and_retry",
+      "max_retries": 2
+    },
+    "escalation_conditions": [
+      "Corrupted experiment index risking Policy #6 history loss"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": true,
+    "owner_approval_required": false,
+    "criteria": [
+      "Verify dirty working trees are flagged and failed run cards remain immutable."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Dry-run records pass brain.py",
+      "met": false
+    },
+    {
+      "description": "Independent review passed",
+      "met": false
+    }
+  ]
+}

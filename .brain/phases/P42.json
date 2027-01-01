@@ -1,0 +1,117 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P42",
+  "title": "MARCUS-1 Base Main Pretraining (20M-40M prov.)",
+  "release_tier": "CORE",
+  "objectives": [
+    "Execute the primary independent random-init pretraining run for MARCUS-1 Base (provisional 20M-40M, finalized by P35/P40; flexible ~5-6h target).",
+    "Enforce continuous best+latest checkpointing (Policy #5), thermal/disk/energy logging (F27), and honest interruption handling."
+  ],
+  "dependencies": [
+    "P41"
+  ],
+  "optional_dependencies": [],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Verify live disk, GPU idle state, AC power, and Policy #7 approval artifact immediately before launch",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Launch Base pretraining from random init using frozen clean-commit config",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Monitor periodic loss, grad norm, VRAM, GPU temp, tok/s, est. Wh energy, and C: free disk",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-004",
+      "title": "Finalize best and latest checkpoints with SHA-256 hashes and complete EXP-* record",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "Valid verified owner_approval_ref recorded (Policy #7).",
+    "Completed (or cleanly resumed) with best and latest checkpoints verified (Policy #5) and >=8 GiB free (Policy #1).",
+    "Full training log, VRAM/temp/energy metrics (F27), and exact tokens seen preserved."
+  ],
+  "required_evidence": [
+    "EXP-* run record, CKPT-* best/latest metadata + SHA-256, training & telemetry EV-* logs."
+  ],
+  "learning_objectives": [
+    "Operate, monitor, diagnose, and document a genuine multi-hour LLM pretraining run from random initialization."
+  ],
+  "feature_ids": [
+    "F27"
+  ],
+  "rq_ids": [
+    "RQ1"
+  ],
+  "expected_resources": {
+    "compute_profile": "GPU-L",
+    "gpu_required": true,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": [
+      "NVIDIA GeForce RTX 4050 Laptop GPU (6141 MiB VRAM)"
+    ]
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": false,
+    "research_decisions": false,
+    "experiment_authorization": true,
+    "release_authorization": false,
+    "other_participation": [
+      "Check periodic milestones and confirm thermal/power safety"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "NaN spike, OOM, laptop thermal throttle/shutdown, or C: approaching 8 GiB"
+    ],
+    "diagnostic_procedure": [
+      "Check last atomic latest checkpoint, nvidia-smi temp, and loss trace"
+    ],
+    "recovery_actions": [
+      "Resume cleanly from latest checkpoint; if unrecoverable, preserve full Policy #6 failure report"
+    ],
+    "retry_strategy": {
+      "strategy": "resume_from_checkpoint",
+      "max_retries": 3
+    },
+    "escalation_conditions": [
+      "Repeated NaN divergence or hardware/disk hazard"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": true,
+    "owner_approval_required": true,
+    "criteria": [
+      "Confirm clean execution, zero unlogged restarts, and intact checkpoint lineage."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Training finished with verified checkpoints",
+      "met": false
+    },
+    {
+      "description": "Energy/telemetry/loss logs preserved",
+      "met": false
+    },
+    {
+      "description": "Post-run audit done",
+      "met": false
+    }
+  ]
+}

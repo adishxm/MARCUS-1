@@ -1,0 +1,112 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P58",
+  "title": "Academic Research Paper & Open Findings (F26)",
+  "release_tier": "OPT",
+  "objectives": [
+    "Write a reproducible research paper/preprint documenting MARCUS-1's from-scratch methodology, Hinglish/multi-domain tokenization, ablations, negative results, and compute/energy accounting (F26)."
+  ],
+  "dependencies": [
+    "P46",
+    "P54"
+  ],
+  "optional_dependencies": [
+    "P47",
+    "P51"
+  ],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Outline paper structure (Abstract, Method, Data, Tokenizer, Ablations, Results, Failures, Limitations, Reproducibility)",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Draft manuscript linking every table, figure, and numeric claim to verified EV-*/EXP-* records",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Conduct independent scientific critique checking citations, baselines, and overclaim risk",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-004",
+      "title": "Obtain owner sign-off prior to any external preprint submission (Policy #8)",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "100% of numbers/tables trace to real verified project artifacts.",
+    "Negative results and small-model limitations disclosed transparently.",
+    "Independent review passes before external posting."
+  ],
+  "required_evidence": [
+    "Draft manuscript (MD/LaTeX/PDF), claim-to-evidence table, REV-* critique."
+  ],
+  "learning_objectives": [
+    "Develop rigorous academic/scientific writing, citation hygiene, and honest limitation framing."
+  ],
+  "feature_ids": [
+    "F26"
+  ],
+  "rq_ids": [],
+  "expected_resources": {
+    "compute_profile": "CPU",
+    "gpu_required": false,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": []
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": false,
+    "research_decisions": true,
+    "experiment_authorization": false,
+    "release_authorization": true,
+    "other_participation": [
+      "Co-author, review claims, approve any public submission (Policy #8)"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Reviewer flags unsupported claim or flawed comparison"
+    ],
+    "diagnostic_procedure": [
+      "Check cited EXP-*/EV-* record and compute-budget symmetry"
+    ],
+    "recovery_actions": [
+      "Downgrade/remove claim or run follow-up controlled experiment"
+    ],
+    "retry_strategy": {
+      "strategy": "fix_and_retry",
+      "max_retries": 2
+    },
+    "escalation_conditions": [
+      "Contested baseline methodology"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": true,
+    "owner_approval_required": true,
+    "criteria": [
+      "Verify zero unverified citations or exaggerated claims."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Claim-evidence audit complete",
+      "met": false
+    },
+    {
+      "description": "Owner approves publication if submitted",
+      "met": false
+    }
+  ]
+}

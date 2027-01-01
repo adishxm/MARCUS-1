@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P41",
+  "title": "Independent Pre-Flight Review & Main Training Gate (F13)",
+  "release_tier": "CORE",
+  "objectives": [
+    "Conduct comprehensive independent AI/human pre-flight review before authorizing MARCUS-1 Base main pretraining.",
+    "Verify every prerequisite for Policy #7 explicit owner approval."
+  ],
+  "dependencies": [
+    "P35",
+    "P37",
+    "P40"
+  ],
+  "optional_dependencies": [],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Verify clean Git commit SHA, frozen Base config/SHA-256, sealed test set, and zero contamination blockers",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Verify live C: free disk (projected >=8 GiB reserve), AC power, thermal plan, and resume procedure",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Execute independent review (review.schema.json) checking math, recovery, data licenses, and random-init lineage",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-004",
+      "title": "Present pre-flight brief and record explicit owner approval reference for Policy #7",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "review.schema.json verdict is 'pass' with zero unresolved blocker findings and is_independent=true.",
+    "Explicit non-blank owner_approval_ref exists as a real verified artifact (Policy #7).",
+    "Stop/abort conditions and flexible ~5-6h runtime budget documented."
+  ],
+  "required_evidence": [
+    "Passing REV-* review, verified pre-flight brief, owner approval ADR/artifact."
+  ],
+  "learning_objectives": [
+    "Experience real ML production/research go-no-go gating and adversarial pre-flight auditing."
+  ],
+  "feature_ids": [
+    "F13"
+  ],
+  "rq_ids": [],
+  "expected_resources": {
+    "compute_profile": "CPU",
+    "gpu_required": false,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": []
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": false,
+    "research_decisions": true,
+    "experiment_authorization": true,
+    "release_authorization": false,
+    "other_participation": [
+      "Explicitly approve or reject main pretraining launch (Policy #7)"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Any blocker finding (leak, unverified hash, disk risk, failing recovery)"
+    ],
+    "diagnostic_procedure": [
+      "Catalog blocker in review findings with exact reproduction evidence"
+    ],
+    "recovery_actions": [
+      "Stay in P41; resolve blocker and perform fresh independent re-review"
+    ],
+    "retry_strategy": {
+      "strategy": "escalate_only",
+      "max_retries": 0
+    },
+    "escalation_conditions": [
+      "Any unresolved blocker prevents launching P42"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": true,
+    "owner_approval_required": true,
+    "criteria": [
+      "Verify every single blocker is genuinely resolved prior to signing off P42."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Independent review verdict == pass",
+      "met": false
+    },
+    {
+      "description": "Explicit Policy #7 owner approval recorded",
+      "met": false
+    }
+  ]
+}

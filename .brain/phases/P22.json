@@ -1,0 +1,107 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P22",
+  "title": "Tokenizer Fertility, Round-Trip & Hinglish Audit (UD-014)",
+  "release_tier": "CORE",
+  "objectives": [
+    "Measure tokens/word, tokens/char, and byte fertility across English, Hinglish, storytelling, chat, Python, C, math, and reasoning.",
+    "Resolve UD-014 (Hinglish spelling normalization vs raw diversity) and quantify embedding-table VRAM tradeoffs."
+  ],
+  "dependencies": [
+    "P21"
+  ],
+  "optional_dependencies": [],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Compute fertility and compression ratio per domain across candidate vocab sizes (e.g., 4k/8k/16k)",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Compute exact embedding parameter count and VRAM share for each vocab x d_model candidate",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Inspect Romanized Hinglish variant splitting (e.g., nahi/nahin/nhi) and draft UD-014 ADR",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "Reproducible fertility table covers all 7 domains without using sealed test set.",
+    "UD-014 ADR documents Hinglish evaluation/normalization decision.",
+    "Notes that future cross-tokenizer comparisons must use BPB, not raw PPL."
+  ],
+  "required_evidence": [
+    "Fertility benchmark JSON/MD in .brain/benchmarks/ and accepted UD-014 ADR."
+  ],
+  "learning_objectives": [
+    "Understand tokenizer fertility, out-of-domain fragmentation penalty, and embedding-matrix memory cost at small scale."
+  ],
+  "feature_ids": [
+    "F01"
+  ],
+  "rq_ids": [
+    "RQ2",
+    "RQ4"
+  ],
+  "expected_resources": {
+    "compute_profile": "CPU",
+    "gpu_required": false,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": []
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": false,
+    "research_decisions": true,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Review Hinglish/code token splits and approve UD-014"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Digits/operators or Hinglish words shatter into excessive byte tokens"
+    ],
+    "diagnostic_procedure": [
+      "Inspect top-50 highest-fertility samples per domain"
+    ],
+    "recovery_actions": [
+      "Adjust pre-tokenization regex or vocab size and iterate cleanly in P21"
+    ],
+    "retry_strategy": {
+      "strategy": "fix_and_retry",
+      "max_retries": 2
+    },
+    "escalation_conditions": [
+      "Embedding table consumes unacceptable fraction of small-model params"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": true,
+    "owner_approval_required": false,
+    "criteria": [
+      "Check no sealed test split was consulted during vocab comparison."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Fertility audit complete",
+      "met": false
+    },
+    {
+      "description": "UD-014 ADR approved",
+      "met": false
+    }
+  ]
+}

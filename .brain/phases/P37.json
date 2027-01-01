@@ -1,0 +1,107 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P37",
+  "title": "Checkpoint Restoration & Interruption Recovery Drill",
+  "release_tier": "CORE",
+  "objectives": [
+    "Prove exact checkpoint restoration and mid-run continuation on RTX 4050 before risking a 5-6h Base run.",
+    "Compare uninterrupted N-step training vs pause at N/2, full reload, and resume to N."
+  ],
+  "dependencies": [
+    "P33",
+    "P34",
+    "P36"
+  ],
+  "optional_dependencies": [],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Run uninterrupted N-step baseline training on Pico saving logs and final weights",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Run N/2 steps, save atomic checkpoint, exit Python process completely, reload, and finish to N",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Compare step-by-step loss curve, final weights, optimizer moments, LR, and RNG state",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "Resumed run matches uninterrupted run within documented float/CUDA tolerance.",
+    "Data-loader cursor never repeats or skips batches on resume."
+  ],
+  "required_evidence": [
+    "Side-by-side loss/weight diff evidence (EV-*) and independent review (REV-*)."
+  ],
+  "learning_objectives": [
+    "Understand stateful systems recovery — why weights alone are insufficient to resume AdamW training cleanly."
+  ],
+  "feature_ids": [
+    "F06"
+  ],
+  "rq_ids": [],
+  "expected_resources": {
+    "compute_profile": "GPU-S",
+    "gpu_required": true,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": [
+      "NVIDIA GeForce RTX 4050 Laptop GPU (6141 MiB VRAM)"
+    ]
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": false,
+    "research_decisions": false,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Approve resumability readiness before long experiments"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Loss jumps or weights diverge immediately after reload"
+    ],
+    "diagnostic_procedure": [
+      "Diff optimizer state, scheduler last_epoch, GradScaler, RNG, and shard cursor"
+    ],
+    "recovery_actions": [
+      "Fix missing state field and re-run fresh-process drill"
+    ],
+    "retry_strategy": {
+      "strategy": "fix_and_retry",
+      "max_retries": 3
+    },
+    "escalation_conditions": [
+      "Cannot reproduce uninterrupted trajectory within safe tolerance"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": true,
+    "owner_approval_required": false,
+    "criteria": [
+      "Verify fresh process reload (not in-memory object reuse)."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Restoration parity confirmed",
+      "met": false
+    },
+    {
+      "description": "Independent review passed",
+      "met": false
+    }
+  ]
+}

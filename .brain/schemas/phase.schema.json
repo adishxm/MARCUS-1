@@ -1,0 +1,364 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/adishxm/MARCUS-1/schemas/phase.schema.json",
+  "title": "MARCUS-1 Phase Record (Schema v1.1.0)",
+  "description": "Backward-compatible v1.1.0 schema (with v1.1.0-R1 RFC 3339 timestamp hardening) for MARCUS-1 phase plans, roadmap traceability, resource envelopes, owner involvement, recovery plans, and verified completion gates in .brain/phases/. Versioning: minor revisions (1.x.0) add optional backward-compatible fields keeping valid v1.0.0 records valid; intentional hardening exception: whitespace-only strings (via non_blank_string) and malformed timestamps (via rfc3339_timestamp pattern + format: date-time) are now rejected even without optional format checker packages. Full calendar validation (e.g., Feb 30, leap years) and chronological consistency (e.g., completed_at >= started_at) require calendar-aware validator support or future controller (brain.py) logic. Other future controller duties: circular dependency detection, self-dependency prevention, mandatory/optional dependency overlap, cross-record reference validity, actual evidence/approval authenticity, live resource budget enforcement (Policies #1-#4, #7-#9), and verified completion eligibility.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_type",
+    "id",
+    "title",
+    "objectives",
+    "dependencies",
+    "status",
+    "tasks",
+    "acceptance_criteria",
+    "required_evidence",
+    "learning_objectives",
+    "review_requirements",
+    "completion_conditions"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "#/$defs/semver",
+      "description": "Record schema version (current schema revision: 1.1.0; v1.0.0 records remain valid)."
+    },
+    "record_type": { "const": "phase" },
+    "id": { "$ref": "#/$defs/phase_id" },
+    "title": { "$ref": "#/$defs/non_blank_string" },
+    "release_tier": {
+      "type": "string",
+      "enum": ["CORE", "REL", "OPT", "FUT"],
+      "description": "Matches ROADMAP.md classification: CORE (required for first Base pretrain), REL (required for first public release), OPT (optional non-blocking), FUT (future enhancement)."
+    },
+    "objectives": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/non_blank_string" }
+    },
+    "dependencies": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/phase_id" },
+      "description": "Mandatory predecessor phase IDs. Self-loops, cycles, and overlap with optional_dependencies must be checked by future controller logic."
+    },
+    "optional_dependencies": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/phase_id" },
+      "description": "Non-blocking optional predecessor phase IDs. Must remain disjoint from mandatory dependencies (checked by future controller logic)."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "planned",
+        "active",
+        "blocked",
+        "in_review",
+        "historically_reported_completed",
+        "completed",
+        "deferred"
+      ],
+      "description": "'historically_reported_completed' records prior completion claims pending independent evidence verification and never satisfies verified 'completed' gates."
+    },
+    "historical_completion": {
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/historical_completion_info" }
+      ]
+    },
+    "tasks": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/task_item" }
+    },
+    "acceptance_criteria": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/non_blank_string" }
+    },
+    "required_evidence": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/non_blank_string" }
+    },
+    "evidence_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/evidence_id" }
+    },
+    "learning_objectives": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/non_blank_string" },
+      "description": "Owner learning goals aligned with the 10-part lesson specification (CONSTITUTION.md Sec. 15.2) for major phases."
+    },
+    "lesson_ref": {
+      "type": ["string", "null"],
+      "minLength": 1
+    },
+    "feature_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/feature_id" },
+      "description": "Traceability to requested advanced features F01 through F30."
+    },
+    "rq_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/rq_id" },
+      "description": "Traceability to research questions RQ1 through RQ7."
+    },
+    "expected_resources": { "$ref": "#/$defs/resource_requirements" },
+    "owner_involvement": { "$ref": "#/$defs/owner_involvement_info" },
+    "failure_recovery": { "$ref": "#/$defs/failure_recovery_info" },
+    "review_requirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["independent_review_required", "owner_approval_required"],
+      "properties": {
+        "independent_review_required": { "type": "boolean" },
+        "owner_approval_required": { "type": "boolean" },
+        "criteria": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/non_blank_string" }
+        }
+      }
+    },
+    "review_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/review_id" }
+    },
+    "completion_conditions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/condition_item" }
+    },
+    "started_at": { "$ref": "#/$defs/nullable_timestamp" },
+    "completed_at": { "$ref": "#/$defs/nullable_timestamp" },
+    "notes": { "type": "string" }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "status": { "const": "completed" } },
+        "required": ["status"]
+      },
+      "then": {
+        "required": ["completed_at", "evidence_ids", "completion_conditions"],
+        "properties": {
+          "completed_at": { "$ref": "#/$defs/rfc3339_timestamp" },
+          "evidence_ids": { "minItems": 1 },
+          "tasks": {
+            "items": {
+              "properties": {
+                "status": { "enum": ["completed", "skipped"] }
+              },
+              "required": ["status"]
+            }
+          },
+          "completion_conditions": {
+            "items": {
+              "properties": { "met": { "const": true } },
+              "required": ["met"]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": { "const": "completed" },
+          "review_requirements": {
+            "properties": { "independent_review_required": { "const": true } },
+            "required": ["independent_review_required"]
+          }
+        },
+        "required": ["status", "review_requirements"]
+      },
+      "then": {
+        "required": ["review_ids"],
+        "properties": { "review_ids": { "minItems": 1 } }
+      }
+    },
+    {
+      "if": {
+        "properties": { "status": { "const": "historically_reported_completed" } },
+        "required": ["status"]
+      },
+      "then": {
+        "required": ["historical_completion"],
+        "properties": {
+          "historical_completion": {
+            "type": "object",
+            "required": ["reported_source", "evidence_verified"],
+            "properties": {
+              "evidence_verified": { "const": false }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "semver": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "non_empty_string": { "type": "string", "minLength": 1 },
+    "non_blank_string": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "nullable_non_blank_string": {
+      "oneOf": [
+        { "$ref": "#/$defs/non_blank_string" },
+        { "type": "null" }
+      ]
+    },
+    "phase_id": { "type": "string", "pattern": "^P[0-9]{2,3}$" },
+    "feature_id": { "type": "string", "pattern": "^F(0[1-9]|[12][0-9]|30)$" },
+    "rq_id": { "type": "string", "pattern": "^RQ[1-7]$" },
+    "evidence_id": { "type": "string", "pattern": "^EV-[0-9]{3,}(-[A-Za-z0-9]+)?$" },
+    "review_id": { "type": "string", "pattern": "^REV-[0-9]{3,}(-[A-Za-z0-9]+)?$" },
+    "rfc3339_timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])[Tt]([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)(\\.[0-9]+)?([Zz]|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$",
+      "description": "Structural RFC 3339 timestamp with required timezone offset, paired with format: date-time. Rejects malformed syntax, missing timezones, and out-of-range month/hour/minute even without optional format validation packages. Full calendar validity (e.g., Feb 30, leap years) and chronological ordering require calendar-aware validator support or future controller logic."
+    },
+    "nullable_timestamp": {
+      "oneOf": [
+        { "$ref": "#/$defs/rfc3339_timestamp" },
+        { "type": "null" }
+      ]
+    },
+    "task_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["task_id", "title", "status"],
+      "properties": {
+        "task_id": { "type": "string", "pattern": "^TASK-[0-9]{3,}[A-Z]?(-R[0-9]+)?$" },
+        "title": { "$ref": "#/$defs/non_blank_string" },
+        "status": {
+          "type": "string",
+          "enum": ["planned", "active", "blocked", "in_review", "completed", "skipped"]
+        },
+        "commit_sha": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" }
+      }
+    },
+    "condition_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["description", "met"],
+      "properties": {
+        "description": { "$ref": "#/$defs/non_blank_string" },
+        "met": { "type": "boolean" }
+      }
+    },
+    "historical_completion_info": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reported_source", "evidence_verified"],
+      "properties": {
+        "reported_source": { "$ref": "#/$defs/non_blank_string" },
+        "reported_at": { "$ref": "#/$defs/nullable_timestamp" },
+        "evidence_verified": { "type": "boolean" },
+        "verification_notes": { "type": "string" }
+      }
+    },
+    "resource_requirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["compute_profile", "gpu_required", "estimate_status", "hardware_dependencies"],
+      "properties": {
+        "compute_profile": {
+          "type": "string",
+          "enum": ["CPU", "GPU-S", "GPU-B", "GPU-L", "external_approved", "unmeasured"]
+        },
+        "gpu_required": { "type": "boolean" },
+        "cpu_notes": { "$ref": "#/$defs/nullable_non_blank_string" },
+        "ram_gib": { "type": ["number", "null"], "minimum": 0 },
+        "vram_mib": { "type": ["number", "null"], "minimum": 0 },
+        "disk_write_gib": { "type": ["number", "null"], "minimum": 0 },
+        "estimated_runtime_minutes": { "type": ["number", "null"], "minimum": 0 },
+        "estimate_status": {
+          "type": "string",
+          "enum": ["unmeasured", "estimated", "measured"]
+        },
+        "hardware_dependencies": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/non_blank_string" }
+        },
+        "notes": { "type": "string" }
+      }
+    },
+    "owner_involvement_info": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "learning",
+        "manual_exercises",
+        "research_decisions",
+        "experiment_authorization",
+        "release_authorization",
+        "other_participation"
+      ],
+      "properties": {
+        "learning": { "type": "boolean" },
+        "manual_exercises": { "type": "boolean" },
+        "research_decisions": { "type": "boolean" },
+        "experiment_authorization": { "type": "boolean" },
+        "release_authorization": { "type": "boolean" },
+        "other_participation": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/non_blank_string" }
+        },
+        "summary": { "$ref": "#/$defs/non_blank_string" }
+      }
+    },
+    "failure_recovery_info": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "failure_conditions",
+        "diagnostic_procedure",
+        "recovery_actions",
+        "retry_strategy",
+        "escalation_conditions"
+      ],
+      "properties": {
+        "failure_conditions": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/non_blank_string" }
+        },
+        "diagnostic_procedure": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/non_blank_string" }
+        },
+        "recovery_actions": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/non_blank_string" }
+        },
+        "retry_strategy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["strategy"],
+          "properties": {
+            "strategy": {
+              "type": "string",
+              "enum": ["none", "fix_and_retry", "resume_from_checkpoint", "bounded_retry", "escalate_only"]
+            },
+            "max_retries": { "type": "integer", "minimum": 0 },
+            "notes": { "type": "string" }
+          }
+        },
+        "escalation_conditions": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/non_blank_string" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "record_type": "model",
+  "id": "MDL-EXAMPLE-001",
+  "name": "REPLACE: Model name (e.g., MARCUS-1 Pico/Nano/Base variant)",
+  "family_tier": "pico",
+  "status": "planned",
+  "parent_model_id": null,
+  "parameter_count": null,
+  "architecture": {
+    "paradigm": "decoder_only_causal_transformer",
+    "config_path": "REPLACE: path/to/model_config.yaml"
+  },
+  "tokenizer_ref": null,
+  "initialization": {
+    "method": "random_init",
+    "pretrained_weights_used": false,
+    "seed": null,
+    "details": "REPLACE: Weight initialization scheme and residual scaling (zero pretrained weights)"
+  },
+  "training_history": [],
+  "evaluation_refs": [],
+  "known_limitations": [],
+  "release_readiness": {
+    "ready_for_release": false,
+    "owner_approved": false,
+    "owner_approval_ref": null,
+    "independent_review_id": null,
+    "model_card_path": null,
+    "license_spdx": null,
+    "weight_sha256": null,
+    "target_repo": null
+  },
+  "notes": "TEMPLATE ONLY — does NOT authorize training or public release. Copy to .brain/models/ or future designated registry (Policy #8 applies to releases)."
+}

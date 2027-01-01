@@ -1,0 +1,112 @@
+{
+  "schema_version": "1.0.0",
+  "record_type": "evidence",
+  "id": "EV-003",
+  "title": "P06 Commit Lineage, Canonical Git Blob Manifest, and P00-P05 Status Check",
+  "associated_refs": [
+    "P06",
+    "TASK-007"
+  ],
+  "evidence_type": "checksum_manifest",
+  "execution_command": "git cat-file -t <sha> (cc42408..cbb0ad7); Python subprocess.check_output(['git', 'show', 'cbb0ad7:<path>']) + hashlib.sha256; P00-P05 historical status inspection",
+  "git_commit": "cbb0ad70f4df50aa44396c20ba1f5013e60d745a",
+  "working_tree_clean": true,
+  "environment": {
+    "os": "Windows-10-10.0.26300-SP0 (Windows 11 Build 26300)",
+    "python_executable": "python (global Python 3.10.11 on PATH; project .venv 3.12.16 lacks jsonschema)",
+    "python_version": "3.10.11",
+    "torch_version": null,
+    "cuda_version": null,
+    "gpu_model": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "driver_version": "610.47",
+    "free_disk_gib": 25.7,
+    "packages": {
+      "jsonschema": "4.26.0"
+    }
+  },
+  "timestamp": "2027-01-01T12:47:01+05:30",
+  "result": {
+    "outcome": "informational",
+    "exit_code": 0,
+    "summary": "Verified 13 commits (cc42408 through cbb0ad7) exist as Git commit objects; recorded canonical raw Git blob SHA-256 digests and byte sizes across EV-001..EV-003 (20/20 unique paths, matching .brain/evidence/P06-ARTIFACT-MANIFEST.md); confirmed P00-P05 remain historically_reported_completed with evidence_verified=False and evidence_ids=[].",
+    "excerpt": "cc42408..cbb0ad7: 13/13 verified commit objects | P00-P05: status=historically_reported_completed, evidence_verified=False, evidence_ids=[] | 20/20 canonical Git blob SHA-256 hashes covered across EV-001..EV-003"
+  },
+  "artifacts": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "a5c4170c207f6c09230f974691f71e83fbb6ffd63d70761f7173c13219776126",
+      "size_bytes": 13067,
+      "description": "Agent operating instructions at commit cbb0ad7"
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "4403fccbb2b9ce126da5d807ca2355a85b0ea970d455f83432940e5f55469bc6",
+      "size_bytes": 9300,
+      "description": "Root .gitignore with ML hygiene rules at commit cbb0ad7"
+    },
+    {
+      "path": "requirements.txt",
+      "sha256": "2e1b0bb4cf020bc489bbc37ddd0359dcd274d625fa8be51a8d8ef31a26b9ac74",
+      "size_bytes": 750,
+      "description": "Pinned Python 3.12 / CUDA 13.2 dependencies at commit cbb0ad7"
+    },
+    {
+      "path": ".brain/schemas/phase.schema.json",
+      "sha256": "55678936bcfeb7a8c1a1eaae5f05598ed5d744412f53517d408850c183cea89f",
+      "size_bytes": 13590,
+      "description": "Phase schema v1.1.0 at commit cbb0ad7"
+    },
+    {
+      "path": ".brain/schemas/experiment.schema.json",
+      "sha256": "7060b4e95ba31699377a76feb123d9ea83b107fe642d1cac1a5ca1101228934b",
+      "size_bytes": 12513,
+      "description": "Experiment schema v1.0.0 at commit cbb0ad7"
+    },
+    {
+      "path": ".brain/schemas/dataset.schema.json",
+      "sha256": "a122b10e379bc6db09917671c5b4144ef3b15e9b7a85a8a361652c58ad57ff23",
+      "size_bytes": 7245,
+      "description": "Dataset schema v1.0.0 at commit cbb0ad7"
+    },
+    {
+      "path": ".brain/schemas/model.schema.json",
+      "sha256": "06e0080983ea94bb8566b7c36153a279390f9673683f9dc998e1569b75ba01fa",
+      "size_bytes": 7173,
+      "description": "Model schema v1.0.0 at commit cbb0ad7"
+    },
+    {
+      "path": ".brain/schemas/evidence.schema.json",
+      "sha256": "9950b97501685402826055631bab98dfa94189b87f54ec7cc11db80958448c1e",
+      "size_bytes": 4519,
+      "description": "Evidence schema v1.0.0 at commit cbb0ad7"
+    },
+    {
+      "path": ".brain/schemas/review.schema.json",
+      "sha256": "5e76ae3ce0cb881ab250f0ccd51be7e8ba7b376fe5fb0c6ab4a0f383fd3aaff3",
+      "size_bytes": 4578,
+      "description": "Review schema v1.0.0 at commit cbb0ad7"
+    },
+    {
+      "path": ".brain/schemas/decision.schema.json",
+      "sha256": "f12495c4da05c36ac9df6feedfce7d85c67f9ee1d83ac91fe4a4a0ae0b6b9923",
+      "size_bytes": 4009,
+      "description": "Decision schema v1.0.0 at commit cbb0ad7"
+    },
+    {
+      "path": ".brain/schemas/checkpoint.schema.json",
+      "sha256": "7900f513b5edb57a4403687110cb2f42d899b2e3e073e835fda64a5b78fb70e4",
+      "size_bytes": 4758,
+      "description": "Checkpoint schema v1.0.0 at commit cbb0ad7"
+    },
+    {
+      "path": ".brain/templates/README.md",
+      "sha256": "ec176bc86536ded705e149bdfac4004def96d13d1d6fa26695ea31ac384651b7",
+      "size_bytes": 11839,
+      "description": "Research record templates guide at commit cbb0ad7"
+    }
+  ],
+  "verification_status": "recorded",
+  "verified_by": null,
+  "verified_at": null,
+  "notes": "Canonical Git blob hashes retrieved via git show cbb0ad7:<path> in binary mode (repaired in uncommitted TASK-007-R4). Status is 'recorded' (NOT 'verified') pending independent verification."
+}

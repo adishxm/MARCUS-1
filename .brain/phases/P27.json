@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P27",
+  "title": "FFN (SwiGLU vs GELU) & Pre-Norm Residual Block",
+  "release_tier": "CORE",
+  "objectives": [
+    "Implement SwiGLU and standard GELU MLP variants plus a configurable pre-norm Transformer block.",
+    "Support controlled RQ5 comparison and inspect residual gradient norms."
+  ],
+  "dependencies": [
+    "P16",
+    "P24",
+    "P26"
+  ],
+  "optional_dependencies": [],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Implement SwiGLU and GELU FFN modules with hardware-friendly d_ff rounding helper",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Compose pre-norm residual TransformerBlock combining norm -> attn -> add -> norm -> mlp -> add",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Test exact parameter-count formulas, shape preservation, and residual gradient flow",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "Actual parameter count matches analytic formula exactly for both SwiGLU and GELU blocks.",
+    "Output shape equals input shape (B, T, d_model); gradients reach input embedding cleanly."
+  ],
+  "required_evidence": [
+    "Passing unit test log comparing analytic vs actual param counts and grad norms."
+  ],
+  "learning_objectives": [
+    "Understand gating activations (SwiGLU), pre-norm stability, and residual skip connections as gradient highways."
+  ],
+  "feature_ids": [],
+  "rq_ids": [
+    "RQ5"
+  ],
+  "expected_resources": {
+    "compute_profile": "CPU",
+    "gpu_required": false,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": []
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": false,
+    "research_decisions": false,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Compare SwiGLU vs GELU parameter counts on paper"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Unintended parameter blowup in SwiGLU (3 projections instead of 2)"
+    ],
+    "diagnostic_procedure": [
+      "Print named_parameters() totals against analytic 3*d_model*d_ff formula"
+    ],
+    "recovery_actions": [
+      "Use ~8/3*d_model rounded to multiple of 64/128 for param parity"
+    ],
+    "retry_strategy": {
+      "strategy": "fix_and_retry",
+      "max_retries": 2
+    },
+    "escalation_conditions": [
+      "Vanishing/exploding block activations"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": false,
+    "owner_approval_required": false,
+    "criteria": [
+      "Confirm fair parameter-matched comparison option for RQ5."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Both FFN variants and TransformerBlock pass tests",
+      "met": false
+    }
+  ]
+}

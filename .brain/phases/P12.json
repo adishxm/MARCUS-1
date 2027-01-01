@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P12",
+  "title": "Python Essentials for C Programmers",
+  "release_tier": "CORE",
+  "objectives": [
+    "Bridge C mental models to idiomatic Python 3.12 (objects, references, mutability, typing, dataclasses, generators, context managers).",
+    "Enable the owner to read and modify MARCUS-1 source files independently."
+  ],
+  "dependencies": [
+    "P02"
+  ],
+  "optional_dependencies": [],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Author 10-part lesson covering Python object model vs C pointers/values and mutability traps",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Write hands-on exercises for dicts, comprehensions, dataclasses, iterators, and with-blocks",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Complete small Python debugging drill mimicking C-to-Python translation bugs",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "All exercise assertions pass under .\\.venv\\Scripts\\python.exe.",
+    "Owner independently explains aliasing/mutability vs C pointer semantics."
+  ],
+  "required_evidence": [
+    "Completed lesson in .brain/lessons/ and passing exercise script output."
+  ],
+  "learning_objectives": [
+    "Master core Python 3.12 syntax, data structures, type hints, and Pythonic idioms bridged from C."
+  ],
+  "feature_ids": [],
+  "rq_ids": [],
+  "expected_resources": {
+    "compute_profile": "CPU",
+    "gpu_required": false,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": []
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": true,
+    "research_decisions": false,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Solve Python translation exercises and quiz"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Confusion over mutable default args, shallow copies, or indentation scope"
+    ],
+    "diagnostic_procedure": [
+      "Trace id(obj) and references on small concrete lists/dicts"
+    ],
+    "recovery_actions": [
+      "Re-work minimal 5-line examples until output matches prediction"
+    ],
+    "retry_strategy": {
+      "strategy": "fix_and_retry",
+      "max_retries": 2
+    },
+    "escalation_conditions": [
+      "Environment uses system Python 3.10 instead of .venv 3.12"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": false,
+    "owner_approval_required": false,
+    "criteria": [
+      "Verify analogies note where C comparisons break down (e.g., GC, dynamic typing)."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Lesson complete",
+      "met": false
+    },
+    {
+      "description": "Owner completes manual exercises",
+      "met": false
+    }
+  ]
+}

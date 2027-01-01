@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0.0",
+  "record_type": "checkpoint",
+  "id": "CKPT-EXAMPLE-000",
+  "model_id": "MDL-EXAMPLE-001",
+  "experiment_id": "EXP-000",
+  "status": "writing",
+  "retention_role": "latest",
+  "training_step": 0,
+  "tokens_processed": 0,
+  "validation_metrics": {},
+  "artifact_path": null,
+  "artifact_hash": null,
+  "storage_size_bytes": null,
+  "optimizer_state_ref": null,
+  "scheduler_state_ref": null,
+  "random_state_ref": null,
+  "recovery_verification": null,
+  "failure_report_ref": null,
+  "created_at": "<REPLACE_RFC3339_TIMESTAMP>",
+  "notes": "TEMPLATE ONLY — copy metadata to checkpoint tracking dir (never commit binary checkpoint weights). Replace <REPLACE_RFC3339_TIMESTAMP>, training_step, and tokens_processed with real values. Policy #5 requires retaining best and latest checkpoints."
+}

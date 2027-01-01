@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0.0",
+  "record_type": "evidence",
+  "id": "EV-002",
+  "title": "P06 93-Test Isolated Governance Regression Suite at cbb0ad7",
+  "associated_refs": [
+    "P06",
+    "TASK-007"
+  ],
+  "evidence_type": "unit_test",
+  "execution_command": "python -m unittest discover -s .brain/validators -p \"test_*.py\" -v",
+  "git_commit": "cbb0ad70f4df50aa44396c20ba1f5013e60d745a",
+  "working_tree_clean": true,
+  "environment": {
+    "os": "Windows-10-10.0.26300-SP0 (Windows 11 Build 26300)",
+    "python_executable": "python (global Python 3.10.11 on PATH; project .venv 3.12.16 lacks jsonschema)",
+    "python_version": "3.10.11",
+    "torch_version": null,
+    "cuda_version": null,
+    "gpu_model": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "driver_version": "610.47",
+    "free_disk_gib": 25.7,
+    "packages": {
+      "jsonschema": "4.26.0"
+    }
+  },
+  "timestamp": "2027-01-01T12:47:07+05:30",
+  "result": {
+    "outcome": "pass",
+    "exit_code": 0,
+    "summary": "Historical run at clean commit cbb0ad7: Ran 93 tests in 144.169s \u2014 OK (145.064s wall-clock; ended 2027-01-01T12:49:32+05:30). Subsequent independent post-R3 audit after populating EV-001..003 reported 80/93 PASS (13 MISSING_EVIDENCE_REF fixture failures in 157.601s); fixture isolation repaired in uncommitted TASK-007-R4 (see P06-AUDIT.md). Artifact digests below are canonical Git blob hashes at cbb0ad7.",
+    "excerpt": "Ran 93 tests in 144.169s | OK | TEST_START_TIMESTAMP=2027-01-01T12:47:07+05:30 | TEST_END_TIMESTAMP=2027-01-01T12:49:32+05:30 | TEST_ELAPSED_SECONDS=145.064 | TEST_EXIT=0"
+  },
+  "artifacts": [
+    {
+      "path": ".brain/validators/validate_governance.py",
+      "sha256": "4267fd4e0e732e5e7b517fe4a5ae1e22fd5de3a12b1c3325bdc4fbb1a6f4b3fc",
+      "size_bytes": 69768,
+      "description": "Static governance validator v1.0.0 at commit cbb0ad7"
+    },
+    {
+      "path": ".brain/validators/test_validate_governance.py",
+      "sha256": "571350064dd9e921d4c0ff6d9ac5ef990fa8612de7dd943325407678e645c82c",
+      "size_bytes": 55030,
+      "description": "93-test isolated unittest suite at commit cbb0ad7 (prior to R4 edits)"
+    },
+    {
+      "path": ".brain/validators/README.md",
+      "sha256": "e5d6cfa30186c2da3e6563359dba77b71f012ecc72a8c6a0ed615ad1120f9168",
+      "size_bytes": 13346,
+      "description": "Validator documentation at commit cbb0ad7 (prior to R4 edits)"
+    }
+  ],
+  "verification_status": "recorded",
+  "verified_by": null,
+  "verified_at": null,
+  "notes": "Self-executed snapshot at clean cbb0ad7; hashes corrected to canonical Git blob bytes and post-R3 independent failure history disclosed in uncommitted TASK-007-R4. Status is 'recorded' (NOT 'verified') pending independent verification."
+}

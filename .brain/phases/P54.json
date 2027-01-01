@@ -1,0 +1,107 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P54",
+  "title": "Clean-Room Reproduction & Technical Report (F16, F28)",
+  "release_tier": "REL",
+  "objectives": [
+    "Verify MARCUS-1 Base reproduces key checks/evals from a clean checkout using documented commands.",
+    "Generate factual technical report (F16) and finalized model lineage graph (F28) strictly citing verified records."
+  ],
+  "dependencies": [
+    "P46"
+  ],
+  "optional_dependencies": [
+    "P48"
+  ],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Execute clean-checkout reproduction test (config, hashes, eval replay) following README/docs",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Generate technical report summarizing architecture, data, compute, ablations, metrics, and failures (F16)",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Finalize complete DS->TOK->EXP->CKPT->MDL lineage graph (F28)",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "Zero undocumented manual steps remain in reproduction guide.",
+    "Every metric and claim in report traces to verified EXP-*/EV-*/REV-* records.",
+    "Independent review passes."
+  ],
+  "required_evidence": [
+    "Clean-room replay log (EV-*), technical report, finalized lineage diagram, REV-*."
+  ],
+  "learning_objectives": [
+    "Practice scientific writing, honest reporting of negative results, and external reproducibility engineering."
+  ],
+  "feature_ids": [
+    "F16",
+    "F28"
+  ],
+  "rq_ids": [],
+  "expected_resources": {
+    "compute_profile": "CPU",
+    "gpu_required": false,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": []
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": false,
+    "research_decisions": false,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Read and edit technical report for clarity and accuracy"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Missing path, version mismatch, or undocumented env variable breaks replay"
+    ],
+    "diagnostic_procedure": [
+      "Diff clean environment against working checkout"
+    ],
+    "recovery_actions": [
+      "Fix docs/scripts and re-test clean-room replay from scratch"
+    ],
+    "retry_strategy": {
+      "strategy": "fix_and_retry",
+      "max_retries": 2
+    },
+    "escalation_conditions": [
+      "Weight/hash mismatch indicating non-reproducible artifact"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": true,
+    "owner_approval_required": false,
+    "criteria": [
+      "Audit every number and citation in the technical report against raw logs."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Clean-room replay passed",
+      "met": false
+    },
+    {
+      "description": "Report & lineage reviewed",
+      "met": false
+    }
+  ]
+}

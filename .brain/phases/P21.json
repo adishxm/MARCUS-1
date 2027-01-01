@@ -1,0 +1,117 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P21",
+  "title": "Independent Tokenizer Design & Training (F01, UD-003)",
+  "release_tier": "CORE",
+  "objectives": [
+    "Design and train an independent MARCUS-1 byte-level BPE (or Unigram) tokenizer strictly on train-split data (zero external merges).",
+    "Resolve UD-003 (algorithm, library/custom choice, candidate vocab sizes) and record SHA-256 checksums."
+  ],
+  "dependencies": [
+    "P12",
+    "P15",
+    "P20"
+  ],
+  "optional_dependencies": [],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Write tokenizer spec (special tokens, regex pre-tokenization for code/math/Hinglish, byte fallback)",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Decide ADR for UD-003 (custom Python/C-inspired BPE vs approved library; vocab candidates)",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Train candidate tokenizer(s) strictly on train/tokenizer_train split only",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-004",
+      "title": "Run lossless round-trip encode->decode tests across ASCII, UTF-8, Hinglish, Python, C, and math",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "Zero external pretrained vocab/merges loaded.",
+    "Train-only data isolation verified via manifest hashes.",
+    "100% round-trip fidelity on test strings; tokenizer JSON and SHA-256 recorded."
+  ],
+  "required_evidence": [
+    "UD-003 ADR, tokenizer training manifest, round-trip unit test log, artifact SHA-256."
+  ],
+  "learning_objectives": [
+    "Deeply learn tokenization (BPE iterative pair merging analogous to priority-queue/hash-table updates in C DSA)."
+  ],
+  "feature_ids": [
+    "F01"
+  ],
+  "rq_ids": [
+    "RQ2"
+  ],
+  "expected_resources": {
+    "compute_profile": "CPU",
+    "gpu_required": false,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": []
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": true,
+    "research_decisions": true,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Choose tokenizer strategy/vocab candidates (UD-003) and trace a BPE merge"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Unknown-token loss or mangled UTF-8 / code indentation on round-trip"
+    ],
+    "diagnostic_procedure": [
+      "Test failing byte sequences and whitespace pre-tokenization regex"
+    ],
+    "recovery_actions": [
+      "Enforce byte-level fallback and fix regex before retraining"
+    ],
+    "retry_strategy": {
+      "strategy": "fix_and_retry",
+      "max_retries": 2
+    },
+    "escalation_conditions": [
+      "Requires installing external tokenizer package (needs approval)"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": true,
+    "owner_approval_required": true,
+    "criteria": [
+      "Confirm strictly train-only fitting and zero external tokenizer borrowing."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "UD-003 accepted",
+      "met": false
+    },
+    {
+      "description": "Round-trip tests pass",
+      "met": false
+    },
+    {
+      "description": "Independent review passed",
+      "met": false
+    }
+  ]
+}

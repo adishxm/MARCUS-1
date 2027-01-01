@@ -1,0 +1,119 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P08",
+  "title": "Brain Controller & Record Validator (brain.py)",
+  "release_tier": "CORE",
+  "objectives": [
+    "Implement brain.py validating all 8 JSON schemas, cross-file references, SHA-256 digests, and Policy #1-#9 gates.",
+    "Enforce DAG acyclicity, self-dependency prevention, mandatory/optional disjointness, and approval-artifact authenticity."
+  ],
+  "dependencies": [
+    "P06",
+    "P07"
+  ],
+  "optional_dependencies": [],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Write specification and interface contract for brain.py in .brain/specifications/",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Implement schema loading, cross-reference checks, and RFC 3339 calendar/order checks",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Implement DAG validator (cycles, self-loops, M/O overlap) and live disk/budget gate checks",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-004",
+      "title": "Write deterministic unit tests covering valid, bypass, tamper, and policy-violation cases",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-005",
+      "title": "Author 10-part P08 learning lesson for the owner",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "brain.py validates all 60 phase records with zero false positives.",
+    "Unit tests catch unresolved blockers in PASS reviews, unapproved main pretraining, bad hashes, cycles, and <8 GiB disk.",
+    "Independent review passes with zero unresolved blockers."
+  ],
+  "required_evidence": [
+    "brain.py test suite output, validation transcript across .brain/, REV-* review record."
+  ],
+  "learning_objectives": [
+    "Apply C/DSA graph validation (DFS/Kahn's topo sort, hash lookup maps) and defensive invariant design in Python."
+  ],
+  "feature_ids": [
+    "F13"
+  ],
+  "rq_ids": [],
+  "expected_resources": {
+    "compute_profile": "CPU",
+    "gpu_required": false,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": []
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": true,
+    "research_decisions": false,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Review CLI usage and trace Kahn's algorithm in Python"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "False-negative validation bypass or broken schema path resolution"
+    ],
+    "diagnostic_procedure": [
+      "Run failing unit test case with verbose error path tracing"
+    ],
+    "recovery_actions": [
+      "Fix invariant check and add permanent regression test"
+    ],
+    "retry_strategy": {
+      "strategy": "fix_and_retry",
+      "max_retries": 3
+    },
+    "escalation_conditions": [
+      "Missing jsonschema dependency in .venv requires install approval"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": true,
+    "owner_approval_required": false,
+    "criteria": [
+      "Adversarially test authorization-bypass, hash-mismatch, and cycle-injection cases."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "brain.py spec + code + tests passing",
+      "met": false
+    },
+    {
+      "description": "10-part lesson written",
+      "met": false
+    },
+    {
+      "description": "Independent review passed",
+      "met": false
+    }
+  ]
+}

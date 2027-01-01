@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P04",
+  "title": "Storage & Baseline Hygiene Check",
+  "release_tier": "CORE",
+  "objectives": [
+    "Measure initial free disk space on C: and .venv disk footprint.",
+    "Establish the habit of rechecking live disk before downloads, shards, or checkpoints (Policy #1)."
+  ],
+  "dependencies": [
+    "P01",
+    "P02"
+  ],
+  "optional_dependencies": [],
+  "status": "historically_reported_completed",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Record C: free/used disk baseline via Get-PSDrive C (noting PowerShell 1GB = 1 GiB)",
+      "status": "in_review"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Measure .venv directory footprint to inform storage reserve planning",
+      "status": "in_review"
+    }
+  ],
+  "acceptance_criteria": [
+    "Baseline free disk and .venv footprint are documented as historical snapshots (never static live truth).",
+    "Binary GiB vs decimal GB units are labeled accurately."
+  ],
+  "required_evidence": [
+    "Formal EV-* record capturing Get-PSDrive C and directory size check with timestamp."
+  ],
+  "learning_objectives": [
+    "Calculate disk budgets for fp32 weights, AdamW states, tokenized shards, and checkpoints like C struct sizeof budgeting."
+  ],
+  "feature_ids": [],
+  "rq_ids": [],
+  "expected_resources": {
+    "compute_profile": "CPU",
+    "gpu_required": false,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": []
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": false,
+    "research_decisions": false,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Monitor C: free space against ratified 8 GiB reserve (Policy #1)"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Free disk space approaches or drops below 8 GiB reserve"
+    ],
+    "diagnostic_procedure": [
+      "Identify largest directories inside repo and external caches"
+    ],
+    "recovery_actions": [
+      "Halt heavy writes immediately; request owner approval before deleting anything"
+    ],
+    "retry_strategy": {
+      "strategy": "escalate_only",
+      "max_retries": 0
+    },
+    "escalation_conditions": [
+      "C: free space < 8 GiB"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": false,
+    "owner_approval_required": false,
+    "criteria": [
+      "Confirm live-vs-historical labeling and binary unit accuracy."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Baseline disk snapshot preserved in .brain/evidence/",
+      "met": false
+    }
+  ],
+  "historical_completion": {
+    "reported_source": "Historical 2027-01-01 inspection recorded in PROJECT.md Sec. 5.1",
+    "reported_at": null,
+    "evidence_verified": false,
+    "verification_notes": "Snapshot recorded informally; formal EV-* record pending."
+  }
+}

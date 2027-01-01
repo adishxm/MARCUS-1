@@ -1,0 +1,103 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P50",
+  "title": "Interpretability: Attention Heatmaps & Token Probs (F09, F10)",
+  "release_tier": "OPT",
+  "objectives": [
+    "Build inspection tools rendering per-layer/per-head attention heatmaps (F09) and top-k next-token probability charts (F10)."
+  ],
+  "dependencies": [
+    "P48"
+  ],
+  "optional_dependencies": [
+    "P42"
+  ],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Hook naive explicit attention weights safely for read-only inspection",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Export attention heatmap images/HTML verifying causal lower-triangular zeros (F09)",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Export top-k token probability and entropy breakdown per generation step (F10)",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "Every attention row sums to 1.0 (atol=1e-5) and upper triangle (future tokens) is strictly 0.0.",
+    "Top-k probabilities match softmax logits exactly."
+  ],
+  "required_evidence": [
+    "Unit test checking row-sum/mask invariants plus sample plots on Hinglish and code prompts."
+  ],
+  "learning_objectives": [
+    "Build mechanistic intuition for how attention heads route information across English, Hinglish, and C/Python syntax."
+  ],
+  "feature_ids": [
+    "F09",
+    "F10"
+  ],
+  "rq_ids": [],
+  "expected_resources": {
+    "compute_profile": "GPU-S",
+    "gpu_required": false,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": [
+      "NVIDIA GeForce RTX 4050 Laptop GPU (6141 MiB VRAM)"
+    ]
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": false,
+    "research_decisions": false,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Explore which heads attend to brackets, verbs, or Hinglish code-switches"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Memory spike materializing full T x T matrices for all layers"
+    ],
+    "diagnostic_procedure": [
+      "Restrict inspection mode to short prompt windows and CPU/detached tensors"
+    ],
+    "recovery_actions": [
+      "Inspect one layer/head at a time"
+    ],
+    "retry_strategy": {
+      "strategy": "fix_and_retry",
+      "max_retries": 2
+    },
+    "escalation_conditions": [
+      "SDPA does not expose weights -> use naive parity path from P26"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": false,
+    "owner_approval_required": false,
+    "criteria": [
+      "Ensure inspection works read-only without altering model weights."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Heatmap & probability math checks pass",
+      "met": false
+    }
+  ]
+}

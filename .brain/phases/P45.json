@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P45",
+  "title": "Memorization, Contamination & Leak Audit (F15)",
+  "release_tier": "REL",
+  "objectives": [
+    "Run n-gram overlap audits and verbatim prefix-extraction memorization tests against frozen MARCUS-1 Base (F15).",
+    "Quantify and disclose any memorization, PII echo, or benchmark overlap."
+  ],
+  "dependencies": [
+    "P19",
+    "P43"
+  ],
+  "optional_dependencies": [],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Re-run train-vs-test exact and n-gram overlap check on actual corpus snapshot used in P42",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Run prefix-continuation verbatim memorization probes across sampled train documents (F15)",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Document overlap/memorization rates and any remediation or Model Card disclosures",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "Actual corpus snapshot matches P42 dataset manifest SHA-256.",
+    "Verbatim recall and overlap rates are reported numerically (never hidden)."
+  ],
+  "required_evidence": [
+    "Contamination & memorization audit report (EV-*) linked to P42 and P43."
+  ],
+  "learning_objectives": [
+    "Understand training-data memorization vs generalization, privacy leakage risks, and post-hoc contamination disclosure."
+  ],
+  "feature_ids": [
+    "F15"
+  ],
+  "rq_ids": [],
+  "expected_resources": {
+    "compute_profile": "GPU-S",
+    "gpu_required": true,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": [
+      "NVIDIA GeForce RTX 4050 Laptop GPU (6141 MiB VRAM)"
+    ]
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": false,
+    "research_decisions": false,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Review any verbatim recall or overlap examples"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Unintended high overlap or PII verbatim recall discovered"
+    ],
+    "diagnostic_procedure": [
+      "Trace exact document IDs back to raw training manifest"
+    ],
+    "recovery_actions": [
+      "Disclose prominently, log in .brain/failures/, and hold release pending owner decision"
+    ],
+    "retry_strategy": {
+      "strategy": "escalate_only",
+      "max_retries": 0
+    },
+    "escalation_conditions": [
+      "Confirmed PII leak or severe test contamination"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": true,
+    "owner_approval_required": false,
+    "criteria": [
+      "Verify checks run on true training shards, not outdated drafts."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Audit complete",
+      "met": false
+    },
+    {
+      "description": "Disclosures prepared for Model Card",
+      "met": false
+    }
+  ]
+}

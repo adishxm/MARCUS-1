@@ -1,0 +1,347 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/adishxm/MARCUS-1/schemas/experiment.schema.json",
+  "title": "MARCUS-1 Experiment Record",
+  "description": "Schema for hypothesis-driven experiments in .brain/experiments/. Separates legitimate failed runs (Policy #6) from methodologically invalid runs, encodes Policies #1-#4 and #7, and allows incomplete measurements during planned/running states.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_type",
+    "id",
+    "title",
+    "status",
+    "hypothesis",
+    "research_question",
+    "baseline_ref",
+    "candidate_description",
+    "controlled_variables",
+    "dataset_refs",
+    "model_config",
+    "random_seed",
+    "resource_budget"
+  ],
+  "properties": {
+    "schema_version": { "$ref": "#/$defs/semver" },
+    "record_type": { "const": "experiment" },
+    "id": { "$ref": "#/$defs/experiment_id" },
+    "title": { "$ref": "#/$defs/non_empty_string" },
+    "phase_id": { "type": "string", "pattern": "^P[0-9]{2,3}$" },
+    "status": {
+      "type": "string",
+      "enum": ["planned", "running", "completed", "aborted", "failed", "invalid"],
+      "description": "'failed' = valid scientific failure/crash/negative result (preserved per Policy #6). 'invalid' = compromised methodology, leak, or bug; metrics must not be cited as valid."
+    },
+    "hypothesis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["statement", "success_criteria"],
+      "properties": {
+        "hypothesis_id": { "type": "string", "pattern": "^HYP-[0-9]{3,}(-[A-Za-z0-9]+)?$" },
+        "statement": { "$ref": "#/$defs/non_empty_string" },
+        "success_criteria": { "$ref": "#/$defs/non_empty_string" }
+      }
+    },
+    "research_question": {
+      "type": "string",
+      "minLength": 1,
+      "description": "E.g., RQ1-RQ7 from PROJECT.md or a specific scoped question."
+    },
+    "baseline_ref": { "$ref": "#/$defs/non_empty_string" },
+    "candidate_description": { "$ref": "#/$defs/non_empty_string" },
+    "controlled_variables": {
+      "type": "object",
+      "additionalProperties": { "type": ["string", "number", "boolean", "null"] }
+    },
+    "dataset_refs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["dataset_id", "role"],
+        "properties": {
+          "dataset_id": { "$ref": "#/$defs/dataset_id" },
+          "role": { "type": "string", "enum": ["train", "tokenizer_train", "validation", "test", "diagnostic_eval"] },
+          "manifest_sha256": { "$ref": "#/$defs/sha256" }
+        }
+      }
+    },
+    "model_config": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["config_path"],
+      "properties": {
+        "model_id": { "$ref": "#/$defs/model_id" },
+        "config_path": { "$ref": "#/$defs/non_empty_string" },
+        "config_sha256": { "$ref": "#/$defs/sha256" },
+        "tokenizer_ref": { "type": "string", "minLength": 1 },
+        "git_commit": { "$ref": "#/$defs/git_sha" }
+      }
+    },
+    "random_seed": { "type": "integer", "minimum": 0 },
+    "resource_budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_gpu_minutes",
+        "max_disk_write_gib",
+        "min_free_disk_gib_reserve",
+        "max_attempts",
+        "is_main_pretraining",
+        "owner_approval_required"
+      ],
+      "properties": {
+        "max_gpu_minutes": { "type": "number", "exclusiveMinimum": 0 },
+        "max_disk_write_gib": { "type": "number", "minimum": 0 },
+        "min_free_disk_gib_reserve": {
+          "type": "number",
+          "minimum": 8,
+          "description": "Ratified Policy #1: minimum 8 GiB free storage reserve on C:."
+        },
+        "max_attempts": { "type": "integer", "minimum": 1 },
+        "attempt_number": { "type": "integer", "minimum": 1 },
+        "is_main_pretraining": { "type": "boolean" },
+        "bounded_plan_ref": {
+          "$ref": "#/$defs/nullable_non_blank_string",
+          "description": "Approved bounded experiment plan reference (Policy #4). Does not substitute for explicit owner_approval_ref on main pretraining. Authenticity must be verified by future controller logic."
+        },
+        "owner_approval_required": { "type": "boolean" },
+        "owner_approval_ref": {
+          "$ref": "#/$defs/nullable_non_blank_string",
+          "description": "Explicit owner approval reference (Policies #2, #3, #7). Required before main pretraining enters running/completed. A reference string alone does not prove authentic authorization; future controller logic must verify the artifact."
+        },
+        "early_termination_conditions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/non_empty_string" }
+        }
+      }
+    },
+    "evaluation_metrics": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/metric_entry" }
+    },
+    "results": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["summary", "hypothesis_outcome"],
+          "properties": {
+            "summary": { "$ref": "#/$defs/non_empty_string" },
+            "hypothesis_outcome": {
+              "type": "string",
+              "enum": ["supported", "refuted", "inconclusive", "not_evaluable"]
+            },
+            "wall_clock_minutes": { "type": "number", "minimum": 0 },
+            "peak_vram_mib": { "type": "number", "minimum": 0 },
+            "tokens_per_second": { "type": "number", "minimum": 0 },
+            "disk_written_gib": { "type": "number", "minimum": 0 },
+            "final_free_disk_gib": { "type": "number", "minimum": 0 }
+          }
+        }
+      ]
+    },
+    "limitations": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/non_empty_string" }
+    },
+    "final_decision": {
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/non_empty_string" }
+      ]
+    },
+    "failure_report_ref": { "type": ["string", "null"], "minLength": 1 },
+    "invalidation_reason": { "type": ["string", "null"], "minLength": 1 },
+    "evidence_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/evidence_id" }
+    },
+    "checkpoint_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/checkpoint_id" }
+    },
+    "started_at": { "$ref": "#/$defs/nullable_timestamp" },
+    "completed_at": { "$ref": "#/$defs/nullable_timestamp" },
+    "reproduction_command": { "type": "string", "minLength": 1 },
+    "notes": { "type": "string" }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "status": { "const": "completed" } },
+        "required": ["status"]
+      },
+      "then": {
+        "required": [
+          "results",
+          "evaluation_metrics",
+          "limitations",
+          "final_decision",
+          "evidence_ids",
+          "completed_at"
+        ],
+        "properties": {
+          "results": { "type": "object" },
+          "evaluation_metrics": { "minItems": 1 },
+          "limitations": { "minItems": 1 },
+          "final_decision": { "type": "string", "minLength": 1 },
+          "evidence_ids": { "minItems": 1 },
+          "completed_at": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "status": { "const": "failed" } },
+        "required": ["status"]
+      },
+      "then": {
+        "required": ["failure_report_ref", "final_decision"],
+        "properties": {
+          "failure_report_ref": { "type": "string", "minLength": 1 },
+          "final_decision": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "status": { "const": "invalid" } },
+        "required": ["status"]
+      },
+      "then": {
+        "required": ["failure_report_ref", "invalidation_reason", "final_decision"],
+        "properties": {
+          "failure_report_ref": { "type": "string", "minLength": 1 },
+          "invalidation_reason": { "type": "string", "minLength": 1 },
+          "final_decision": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "resource_budget": {
+            "properties": { "is_main_pretraining": { "const": true } },
+            "required": ["is_main_pretraining"]
+          }
+        },
+        "required": ["resource_budget"]
+      },
+      "then": {
+        "properties": {
+          "resource_budget": {
+            "properties": { "owner_approval_required": { "const": true } },
+            "required": ["owner_approval_required"]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": ["status", "resource_budget"],
+        "properties": {
+          "status": { "enum": ["running", "completed"] },
+          "resource_budget": {
+            "required": ["is_main_pretraining"],
+            "properties": { "is_main_pretraining": { "const": true } }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "resource_budget": {
+            "required": ["owner_approval_required", "owner_approval_ref"],
+            "properties": {
+              "owner_approval_required": { "const": true },
+              "owner_approval_ref": { "$ref": "#/$defs/non_blank_string" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": ["status", "resource_budget"],
+        "properties": {
+          "status": { "enum": ["running", "completed"] },
+          "resource_budget": {
+            "required": ["is_main_pretraining"],
+            "properties": { "is_main_pretraining": { "const": false } },
+            "anyOf": [
+              {
+                "required": ["max_gpu_minutes"],
+                "properties": { "max_gpu_minutes": { "exclusiveMinimum": 15 } }
+              },
+              {
+                "required": ["max_disk_write_gib"],
+                "properties": { "max_disk_write_gib": { "exclusiveMinimum": 1 } }
+              }
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "resource_budget": {
+            "anyOf": [
+              {
+                "required": ["owner_approval_ref"],
+                "properties": { "owner_approval_ref": { "$ref": "#/$defs/non_blank_string" } }
+              },
+              {
+                "required": ["bounded_plan_ref"],
+                "properties": { "bounded_plan_ref": { "$ref": "#/$defs/non_blank_string" } }
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "semver": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "non_empty_string": { "type": "string", "minLength": 1 },
+    "non_blank_string": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "nullable_non_blank_string": {
+      "oneOf": [
+        { "$ref": "#/$defs/non_blank_string" },
+        { "type": "null" }
+      ]
+    },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "git_sha": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" },
+    "experiment_id": { "type": "string", "pattern": "^EXP-[0-9]{3,}(-[A-Za-z0-9]+)?$" },
+    "dataset_id": { "type": "string", "pattern": "^DS-[A-Z0-9][A-Z0-9_-]*$" },
+    "model_id": { "type": "string", "pattern": "^MDL-[A-Z0-9][A-Z0-9_-]*$" },
+    "evidence_id": { "type": "string", "pattern": "^EV-[0-9]{3,}(-[A-Za-z0-9]+)?$" },
+    "checkpoint_id": { "type": "string", "pattern": "^CKPT-[A-Za-z0-9][A-Za-z0-9_-]*$" },
+    "nullable_timestamp": {
+      "oneOf": [
+        { "type": "string", "format": "date-time" },
+        { "type": "null" }
+      ]
+    },
+    "metric_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "split", "value", "higher_is_better"],
+      "properties": {
+        "name": { "$ref": "#/$defs/non_empty_string" },
+        "split": { "type": "string", "enum": ["train", "validation", "test", "diagnostic_eval"] },
+        "value": { "type": ["number", "null"] },
+        "unit": { "type": "string", "minLength": 1 },
+        "tokenizer_ref": { "type": "string", "minLength": 1 },
+        "tokenizer_normalized": {
+          "type": "boolean",
+          "description": "True for tokenization-independent metrics such as bits per byte (BPB) on identical raw text."
+        },
+        "higher_is_better": { "type": "boolean" }
+      }
+    }
+  }
+}

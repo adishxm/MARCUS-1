@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P47",
+  "title": "Post-Training SFT Pilots (Instruct / Code / Math)",
+  "release_tier": "OPT",
+  "objectives": [
+    "Explore optional supervised fine-tuning (SFT) strictly atop verified MARCUS-1 Base for Instruct, Code, and Math variants.",
+    "Strictly optional — never blocks first Base public release."
+  ],
+  "dependencies": [
+    "P46"
+  ],
+  "optional_dependencies": [],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Curate and license-verify small SFT/chat/code/math prompt-response datasets",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Implement loss-masking on prompt tokens (response-only CE loss) with unit tests",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Run bounded SFT pilots (Policy #4) and evaluate separately against frozen Base",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "Zero external pretrained weights used; Base checkpoint remains unmodified.",
+    "Evaluates both SFT gains and any catastrophic forgetting of base fluency."
+  ],
+  "required_evidence": [
+    "SFT dataset manifests, EXP-* pilot records, before/after eval table."
+  ],
+  "learning_objectives": [
+    "Understand pretraining vs instruction fine-tuning, response-only loss masking, and catastrophic forgetting."
+  ],
+  "feature_ids": [],
+  "rq_ids": [
+    "RQ6"
+  ],
+  "expected_resources": {
+    "compute_profile": "GPU-B",
+    "gpu_required": true,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": [
+      "NVIDIA GeForce RTX 4050 Laptop GPU (6141 MiB VRAM)"
+    ]
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": false,
+    "research_decisions": true,
+    "experiment_authorization": true,
+    "release_authorization": false,
+    "other_participation": [
+      "Approve SFT data & budget; compare chat/code behavior vs Base"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "SFT causes repetition/forgetting worse than Base"
+    ],
+    "diagnostic_procedure": [
+      "Compare LR/epoch count and eval base held-out BPB"
+    ],
+    "recovery_actions": [
+      "Keep Base untouched; preserve negative SFT report per Policy #6"
+    ],
+    "retry_strategy": {
+      "strategy": "bounded_retry",
+      "max_retries": 2
+    },
+    "escalation_conditions": [
+      "SFT data licensing unresolved"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": true,
+    "owner_approval_required": true,
+    "criteria": [
+      "Audit forgetting and honest generalization on unseen prompts."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Optional pilot evaluated honestly vs Base",
+      "met": false
+    }
+  ]
+}

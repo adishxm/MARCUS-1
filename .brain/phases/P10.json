@@ -1,0 +1,117 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P10",
+  "title": "Hardware Profiling, Thermal & Energy Toolkit (F02, F05, F27)",
+  "release_tier": "CORE",
+  "objectives": [
+    "Build reusable profiler capturing GPU clocks, VRAM allocated/reserved, temperature, throttling flags, and estimated energy (Wh).",
+    "Provide accurate telemetry for RTX 4050 safety guards and RQ7 precision comparisons."
+  ],
+  "dependencies": [
+    "P03",
+    "P04",
+    "P06"
+  ],
+  "optional_dependencies": [],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Write profiler contract defining sampled metrics, units, and sampling interval",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Implement nvidia-smi telemetry reader (temperature, power draw W, clocks, throttle reasons)",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Implement CUDA event timer and peak VRAM tracker (allocated vs reserved)",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-004",
+      "title": "Add numerical energy integration (power W * dt -> Wh) and verify on short toy matmul",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "Profiler emits valid JSON telemetry on a <=2 minute matmul benchmark.",
+    "Unavailable sensors are recorded explicitly as null/UNMEASURED rather than guessed.",
+    "Thermal reading and power integration sanity-checked against manual calculation."
+  ],
+  "required_evidence": [
+    "Sample profile JSON from toy CUDA matmul and unit tests for energy integration math."
+  ],
+  "learning_objectives": [
+    "Learn CUDA asynchronous timing (events vs wall clock), laptop thermal throttling, and power-to-energy numerical integration (trapezoidal rule)."
+  ],
+  "feature_ids": [
+    "F02",
+    "F05",
+    "F27"
+  ],
+  "rq_ids": [
+    "RQ7"
+  ],
+  "expected_resources": {
+    "compute_profile": "GPU-S",
+    "gpu_required": true,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": [
+      "NVIDIA GeForce RTX 4050 Laptop GPU (6141 MiB VRAM)"
+    ]
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": false,
+    "research_decisions": false,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Verify laptop is on AC power and observe idle vs load temps"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "nvidia-smi power/temp field returns [N/A] or access denied"
+    ],
+    "diagnostic_procedure": [
+      "Run nvidia-smi --query-gpu=help and inspect available metrics"
+    ],
+    "recovery_actions": [
+      "Mark unavailable sensor fields null and log exact driver limitation"
+    ],
+    "retry_strategy": {
+      "strategy": "fix_and_retry",
+      "max_retries": 2
+    },
+    "escalation_conditions": [
+      "Driver crash or GPU thermal spike above safe laptop limit"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": false,
+    "owner_approval_required": false,
+    "criteria": [
+      "Confirm no fabricated sensor fallback values."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Profiler tests passing",
+      "met": false
+    },
+    {
+      "description": "Sample RTX 4050 JSON telemetry logged",
+      "met": false
+    }
+  ]
+}

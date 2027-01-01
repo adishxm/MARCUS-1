@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0.0",
+  "record_type": "decision",
+  "id": "ADR-000",
+  "title": "REPLACE: Decision title",
+  "status": "proposed",
+  "context": "REPLACE: Problem context, verified constraints, and why a decision is needed",
+  "alternatives": [],
+  "chosen_approach": null,
+  "rationale": null,
+  "consequences": [],
+  "approval_status": "pending",
+  "approved_by": null,
+  "approved_at": null,
+  "superseded_decisions": [],
+  "superseded_by": null,
+  "related_policies": [],
+  "evidence_ids": [],
+  "notes": "TEMPLATE ONLY — copy to .brain/decisions/ADR-###.json (or UD-###.json). Agents must NOT set approval_status to owner_approved without explicit owner authorization."
+}

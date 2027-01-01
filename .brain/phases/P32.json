@@ -1,0 +1,110 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P32",
+  "title": "Mixed Precision & VRAM/Batch Optimizer (F04)",
+  "release_tier": "CORE",
+  "objectives": [
+    "Implement selectable fp32 / bf16 / fp16+GradScaler precision paths and test torch.compile viability on Windows 11.",
+    "Build automatic OOM-safe micro-batch probe keeping VRAM headroom on the 6141 MiB RTX 4050 (F04)."
+  ],
+  "dependencies": [
+    "P10",
+    "P17",
+    "P31"
+  ],
+  "optional_dependencies": [],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Implement precision context manager supporting fp32, bf16 autocast, and fp16+GradScaler",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Test Windows 11 torch.compile compatibility gracefully (non-fatal fallback)",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Implement binary-search micro-batch probe enforcing configurable VRAM safety reserve (F04)",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-004",
+      "title": "Verify zero NaNs and compare throughput/VRAM across fp32/bf16/fp16 on Pico/Nano",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "Auto-probe selects largest tested micro-batch without OOM under reserve headroom.",
+    "bf16/fp16/fp32 behaviors documented factually with zero unmeasured claims."
+  ],
+  "required_evidence": [
+    "Short precision/VRAM comparison log (<=15 min GPU, Policy #2)."
+  ],
+  "learning_objectives": [
+    "Understand floating-point dynamic range (fp16 vs bf16 vs fp32), GradScaler underflow prevention, and GPU memory headroom."
+  ],
+  "feature_ids": [
+    "F04"
+  ],
+  "rq_ids": [
+    "RQ7"
+  ],
+  "expected_resources": {
+    "compute_profile": "GPU-S",
+    "gpu_required": true,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": [
+      "NVIDIA GeForce RTX 4050 Laptop GPU (6141 MiB VRAM)"
+    ]
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": false,
+    "research_decisions": false,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Review fp32 vs bf16 vs fp16 VRAM/speed findings"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Windows Triton/Inductor failure on torch.compile or fp16 inf overflow"
+    ],
+    "diagnostic_procedure": [
+      "Catch BackendCompilerFailed cleanly; inspect GradScaler scale factor"
+    ],
+    "recovery_actions": [
+      "Fall back to eager PyTorch or bf16; record failure note in .brain/failures/"
+    ],
+    "retry_strategy": {
+      "strategy": "fix_and_retry",
+      "max_retries": 2
+    },
+    "escalation_conditions": [
+      "Driver TDR reset or persistent OOM even at micro-batch 1"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": false,
+    "owner_approval_required": false,
+    "criteria": [
+      "Confirm fp16/bf16 checks account for GradScaler state during checkpoints."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Precision modes and batch-size probe pass on RTX 4050",
+      "met": false
+    }
+  ]
+}

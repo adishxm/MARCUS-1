@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P99",
+  "title": "REPLACE: Concise phase title",
+  "release_tier": "OPT",
+  "objectives": [
+    "REPLACE: Primary objective of this phase"
+  ],
+  "dependencies": [],
+  "optional_dependencies": [],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-000",
+      "title": "REPLACE: Concrete implementation or research task",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "REPLACE: Measurable criterion verified before marking phase completed"
+  ],
+  "required_evidence": [
+    "REPLACE: Description of real command output, test log, or artifact required"
+  ],
+  "learning_objectives": [
+    "REPLACE: Owner learning goal (include C/DSA-to-Python/ML bridge where relevant)"
+  ],
+  "lesson_ref": null,
+  "feature_ids": [],
+  "rq_ids": [],
+  "expected_resources": {
+    "compute_profile": "unmeasured",
+    "gpu_required": false,
+    "cpu_notes": null,
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": []
+  },
+  "owner_involvement": {
+    "learning": false,
+    "manual_exercises": false,
+    "research_decisions": false,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": []
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "REPLACE: Specific failure condition for this phase"
+    ],
+    "diagnostic_procedure": [
+      "REPLACE: Step to diagnose the root cause"
+    ],
+    "recovery_actions": [
+      "REPLACE: Safe recovery action without deleting historical records"
+    ],
+    "retry_strategy": {
+      "strategy": "fix_and_retry",
+      "max_retries": 0
+    },
+    "escalation_conditions": [
+      "REPLACE: Condition requiring explicit owner escalation"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": false,
+    "owner_approval_required": false,
+    "criteria": []
+  },
+  "completion_conditions": [
+    {
+      "description": "REPLACE: Gate condition that must be true before setting status to completed",
+      "met": false
+    }
+  ],
+  "started_at": null,
+  "completed_at": null,
+  "notes": "TEMPLATE ONLY — copy to .brain/phases/P##.json and replace all example IDs and placeholders."
+}

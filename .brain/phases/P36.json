@@ -1,0 +1,110 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P36",
+  "title": "Mathematical Correctness, Causality & Determinism Suite",
+  "release_tier": "CORE",
+  "objectives": [
+    "Run exhaustive end-to-end correctness checks on the assembled model, loss, and optimizer before any serious training.",
+    "Catch subtle LLM bugs: gradient errors, causal leaks, padding leaks, tied-weight bugs, and non-determinism."
+  ],
+  "dependencies": [
+    "P28",
+    "P30",
+    "P31"
+  ],
+  "optional_dependencies": [],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Run finite-difference gradient check on a tiny end-to-end Transformer block + loss",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Run future-token perturbation causal-leak check on full assembled model (both attention paths)",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Test padding/ignore_index loss masking and weight-tying gradient accumulation",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-004",
+      "title": "Run fixed-seed 10-step CPU & CUDA determinism replay check",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "100% pass across all invariants on CPU and CUDA (documented tolerances where cuDNN is nondeterministic).",
+    "Zero NaN/Inf and zero future-token leakage."
+  ],
+  "required_evidence": [
+    "Full test output saved as EV-* plus independent review (REV-*)."
+  ],
+  "learning_objectives": [
+    "Practice adversarial ML systems verification — proving mathematical correctness before spending GPU hours."
+  ],
+  "feature_ids": [],
+  "rq_ids": [],
+  "expected_resources": {
+    "compute_profile": "GPU-S",
+    "gpu_required": true,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": [
+      "NVIDIA GeForce RTX 4050 Laptop GPU (6141 MiB VRAM)"
+    ]
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": false,
+    "research_decisions": false,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Read test report and inspect any failed-then-fixed bugs"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Any gradient, mask, or tying test fails"
+    ],
+    "diagnostic_procedure": [
+      "Isolate failing module layer-by-layer (P24->P28->P30->P31)"
+    ],
+    "recovery_actions": [
+      "Block P37-P42 completely; log bug in .brain/failures/ and patch with regression test"
+    ],
+    "retry_strategy": {
+      "strategy": "fix_and_retry",
+      "max_retries": 3
+    },
+    "escalation_conditions": [
+      "Persistent numerical discrepancy suggesting PyTorch/CUDA bug"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": true,
+    "owner_approval_required": false,
+    "criteria": [
+      "Review every tolerance and any CUDA non-determinism disclosure."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "All correctness suites green",
+      "met": false
+    },
+    {
+      "description": "Independent review passed",
+      "met": false
+    }
+  ]
+}

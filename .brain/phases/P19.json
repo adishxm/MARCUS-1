@@ -1,0 +1,107 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P19",
+  "title": "Document-Level Splitting & Contamination Guardrails",
+  "release_tier": "CORE",
+  "objectives": [
+    "Implement deterministic document/source-level splitting into train, tokenizer_train, validation, test, and diagnostic_eval.",
+    "Add exact SHA-256 and near-duplicate (n-gram/MinHash) deduplication before sequence packing."
+  ],
+  "dependencies": [
+    "P18"
+  ],
+  "optional_dependencies": [],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Write splitting specification guaranteeing zero cross-split document/window sharing",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Implement exact normalized SHA-256 deduplication and n-gram/MinHash near-dedup check",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Test leakage detector using planted exact and near-duplicate synthetic pairs",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-004",
+      "title": "Generate immutable split manifests with SHA-256 hashes and seal held-out test set",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "Zero exact duplicates cross train/val/test boundaries.",
+    "Synthetic planted-leak test detects 100% of exact and target near-duplicate probes.",
+    "Splits are reproducible from fixed seed and source IDs."
+  ],
+  "required_evidence": [
+    "Dedup/contamination audit JSON, planted-leak unit test log, sealed split manifests."
+  ],
+  "learning_objectives": [
+    "Connect hash tables/bloom/MinHash sketches (C DSA) to NLP deduplication and scientific train/test isolation."
+  ],
+  "feature_ids": [],
+  "rq_ids": [],
+  "expected_resources": {
+    "compute_profile": "CPU",
+    "gpu_required": false,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": []
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": false,
+    "research_decisions": false,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Inspect overlap counts and confirm sealed test set"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Memory pressure during MinHash indexing on 15.71 GiB RAM"
+    ],
+    "diagnostic_procedure": [
+      "Profile RSS memory and process in streaming chunks"
+    ],
+    "recovery_actions": [
+      "Shard hashing pass or adjust band/row parameters; record exact method"
+    ],
+    "retry_strategy": {
+      "strategy": "fix_and_retry",
+      "max_retries": 2
+    },
+    "escalation_conditions": [
+      "Cross-split leak discovered after packing -> invalidate downstream shards"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": true,
+    "owner_approval_required": false,
+    "criteria": [
+      "Verify splits happen before chunking/packing and test split is sealed."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Audit confirms zero leakage",
+      "met": false
+    },
+    {
+      "description": "Independent review passed",
+      "met": false
+    }
+  ]
+}

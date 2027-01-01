@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P18",
+  "title": "Dataset Survey, Licensing & Provenance (UD-002)",
+  "release_tier": "CORE",
+  "objectives": [
+    "Survey candidate datasets spanning English, Hinglish, storytelling, conversation, Python/C code, math, and constrained reasoning.",
+    "Document SPDX licenses, revisions, PII risks, and disk footprints in dataset.schema.json manifests before any download."
+  ],
+  "dependencies": [
+    "P06",
+    "P08"
+  ],
+  "optional_dependencies": [
+    "P11"
+  ],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Survey open datasets for all 7 target domains noting license, size, and Hinglish quality",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Author dataset.schema.json manifests for shortlisted candidates prior to downloading",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Draft ADR resolving UD-002 (dataset selection + download footprint respecting 8 GiB reserve)",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-004",
+      "title": "Obtain explicit owner approval before downloading approved raw datasets",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "Zero datasets downloaded before provenance and SPDX license are verified.",
+    "All shortlisted manifests pass brain.py schema validation.",
+    "Projected total disk use keeps C: well above ratified 8 GiB reserve (Policy #1)."
+  ],
+  "required_evidence": [
+    "Validated manifests in .brain/datasets/, accepted UD-002 ADR, independent review record."
+  ],
+  "learning_objectives": [
+    "Understand NLP data provenance, SPDX licensing, redistribution rights, and multi-domain data scarcity (especially Hinglish)."
+  ],
+  "feature_ids": [],
+  "rq_ids": [],
+  "expected_resources": {
+    "compute_profile": "CPU",
+    "gpu_required": false,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": []
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": false,
+    "research_decisions": true,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Approve dataset list and download footprint (UD-002)"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Source lacks clear license or exceeds disk budget"
+    ],
+    "diagnostic_procedure": [
+      "Inspect official dataset card/LICENSE and measure download size before fetching"
+    ],
+    "recovery_actions": [
+      "Reject incompatible source and substitute verified open corpus"
+    ],
+    "retry_strategy": {
+      "strategy": "fix_and_retry",
+      "max_retries": 2
+    },
+    "escalation_conditions": [
+      "No clean licensed Hinglish corpus available -> adjust scope with owner"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": true,
+    "owner_approval_required": true,
+    "criteria": [
+      "Verify no pirated, paywalled, unredacted-PII, or ambiguous-license sources."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "UD-002 ADR approved",
+      "met": false
+    },
+    {
+      "description": "Shortlisted manifests validated and reviewed",
+      "met": false
+    }
+  ],
+  "notes": "No downloads happen until P18 approval gate passes."
+}

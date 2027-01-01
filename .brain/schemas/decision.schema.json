@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/adishxm/MARCUS-1/schemas/decision.schema.json",
+  "title": "MARCUS-1 Architecture & Research Decision Record",
+  "description": "Schema for Architecture & Research Decision Records (ADRs) and tracked unresolved decisions (UD-xxx) in .brain/decisions/.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_type",
+    "id",
+    "title",
+    "status",
+    "context",
+    "alternatives",
+    "approval_status",
+    "superseded_decisions"
+  ],
+  "properties": {
+    "schema_version": { "$ref": "#/$defs/semver" },
+    "record_type": { "const": "decision" },
+    "id": { "$ref": "#/$defs/decision_id" },
+    "title": { "$ref": "#/$defs/non_empty_string" },
+    "status": {
+      "type": "string",
+      "enum": ["proposed", "accepted", "rejected", "superseded", "deferred"]
+    },
+    "context": { "$ref": "#/$defs/non_empty_string" },
+    "alternatives": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["option", "tradeoffs"],
+        "properties": {
+          "option": { "$ref": "#/$defs/non_empty_string" },
+          "tradeoffs": { "$ref": "#/$defs/non_empty_string" }
+        }
+      }
+    },
+    "chosen_approach": { "type": ["string", "null"], "minLength": 1 },
+    "rationale": { "type": ["string", "null"], "minLength": 1 },
+    "consequences": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/non_empty_string" }
+    },
+    "approval_status": {
+      "type": "string",
+      "enum": ["pending", "owner_approved", "owner_rejected", "not_required"]
+    },
+    "approved_by": { "type": ["string", "null"], "minLength": 1 },
+    "approved_at": {
+      "oneOf": [
+        { "type": "string", "format": "date-time" },
+        { "type": "null" }
+      ]
+    },
+    "superseded_decisions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/decision_id" },
+      "description": "Earlier decision IDs replaced by this decision."
+    },
+    "superseded_by": {
+      "oneOf": [
+        { "$ref": "#/$defs/decision_id" },
+        { "type": "null" }
+      ]
+    },
+    "related_policies": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "Policy #1",
+          "Policy #2",
+          "Policy #3",
+          "Policy #4",
+          "Policy #5",
+          "Policy #6",
+          "Policy #7",
+          "Policy #8",
+          "Policy #9"
+        ]
+      }
+    },
+    "evidence_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^EV-[0-9]{3,}(-[A-Za-z0-9]+)?$" }
+    },
+    "notes": { "type": "string" }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "status": { "const": "accepted" } },
+        "required": ["status"]
+      },
+      "then": {
+        "required": ["chosen_approach", "rationale", "consequences", "approved_by", "approved_at"],
+        "properties": {
+          "alternatives": { "minItems": 1 },
+          "chosen_approach": { "type": "string", "minLength": 1 },
+          "rationale": { "type": "string", "minLength": 1 },
+          "consequences": { "minItems": 1 },
+          "approval_status": { "const": "owner_approved" },
+          "approved_by": { "type": "string", "minLength": 1 },
+          "approved_at": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "status": { "const": "superseded" } },
+        "required": ["status"]
+      },
+      "then": {
+        "required": ["superseded_by"],
+        "properties": { "superseded_by": { "$ref": "#/$defs/decision_id" } }
+      }
+    }
+  ],
+  "$defs": {
+    "semver": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "non_empty_string": { "type": "string", "minLength": 1 },
+    "decision_id": { "type": "string", "pattern": "^(ADR|UD)-[0-9]{3,}$" }
+  }
+}

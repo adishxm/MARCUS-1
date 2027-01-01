@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P30",
+  "title": "Loss Function, Label Shift & Naive Baselines",
+  "release_tier": "CORE",
+  "objectives": [
+    "Implement next-token cross-entropy loss with exact label shift and ignore_index safety.",
+    "Provide exact PPL (same tokenizer only) and BPB (cross-tokenizer) evaluators plus uniform and bigram baselines."
+  ],
+  "dependencies": [
+    "P15",
+    "P23",
+    "P28"
+  ],
+  "optional_dependencies": [],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Implement shifted CE loss, PPL, and raw-byte BPB evaluator functions",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Implement uniform-distribution and unigram/bigram empirical baselines on validation slice",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Test 4-token hand-computed shift loss and verify zero target-token self-leak",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "4-token manual loss matches code output (atol=1e-5).",
+    "BPB accurately normalizes by exact UTF-8 byte length of evaluated raw text.",
+    "Uniform baseline matches theoretical log(vocab_size) loss."
+  ],
+  "required_evidence": [
+    "Unit test log and baseline metrics recorded in .brain/evidence/."
+  ],
+  "learning_objectives": [
+    "Solidify cross-entropy, off-by-one label shifting, baseline sanity checks, and fair BPB evaluation."
+  ],
+  "feature_ids": [],
+  "rq_ids": [],
+  "expected_resources": {
+    "compute_profile": "CPU",
+    "gpu_required": false,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": []
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": true,
+    "research_decisions": false,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Hand-check one 4-token prediction/target alignment"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Off-by-one shift makes model predict current token yielding near-zero fake loss"
+    ],
+    "diagnostic_procedure": [
+      "Assert on trivial non-repeating sequence and check uniform init loss ~ log(V)"
+    ],
+    "recovery_actions": [
+      "Fix shift slicing immediately and invalidate any affected runs"
+    ],
+    "retry_strategy": {
+      "strategy": "fix_and_retry",
+      "max_retries": 2
+    },
+    "escalation_conditions": [
+      "Mismatched byte count skewing BPB across tokenizers"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": true,
+    "owner_approval_required": false,
+    "criteria": [
+      "Adversarially check shift aligns logits[:, :-1] with targets[:, 1:]."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Shift & BPB tests pass",
+      "met": false
+    },
+    {
+      "description": "Naive baselines recorded",
+      "met": false
+    },
+    {
+      "description": "Review passed",
+      "met": false
+    }
+  ]
+}

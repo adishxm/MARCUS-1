@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P52",
+  "title": "Quantization, ONNX & Conditional GGUF Exports (F19, F22, F23)",
+  "release_tier": "OPT",
+  "objectives": [
+    "Explore INT8/INT4 quantization (F19), ONNX export (F22), and conditional GGUF export (F23) if operators are supported.",
+    "Measure BPB degradation, file size, and CPU/GPU speed honestly; never block Base release."
+  ],
+  "dependencies": [
+    "P46",
+    "P48"
+  ],
+  "optional_dependencies": [],
+  "status": "planned",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Benchmark post-training quantization (INT8/INT4) measuring size, speed, and BPB delta (F19)",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Attempt ONNX export and run parity check against PyTorch reference logits (F22)",
+      "status": "planned"
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Assess GGUF converter operator support for MARCUS-1 architecture; export or document gap honestly (F23)",
+      "status": "planned"
+    }
+  ],
+  "acceptance_criteria": [
+    "Every completed export passes numerical parity tolerance or reports exact quality loss.",
+    "Unsupported GGUF ops are documented honestly rather than hacked or claimed done."
+  ],
+  "required_evidence": [
+    "Export parity log, size/speed/BPB delta table, conditional GGUF feasibility note."
+  ],
+  "learning_objectives": [
+    "Understand weight quantization error, static computation graph export, and inference runtime interoperability."
+  ],
+  "feature_ids": [
+    "F19",
+    "F22",
+    "F23"
+  ],
+  "rq_ids": [],
+  "expected_resources": {
+    "compute_profile": "CPU",
+    "gpu_required": false,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": []
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": false,
+    "research_decisions": false,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Test quantized model locally and review BPB tradeoff"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Unsupported RoPE/SwiGLU operator in ONNX or GGUF converter"
+    ],
+    "diagnostic_procedure": [
+      "Inspect exact exporter traceback and opset version"
+    ],
+    "recovery_actions": [
+      "Pin/adjust export graph or defer GGUF cleanly as unsupported"
+    ],
+    "retry_strategy": {
+      "strategy": "escalate_only",
+      "max_retries": 1
+    },
+    "escalation_conditions": [
+      "Requires installing heavy external exporter packages"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": true,
+    "owner_approval_required": false,
+    "criteria": [
+      "Verify export claims match tested runtimes and report degradation plainly."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Quantization & ONNX evaluated",
+      "met": false
+    },
+    {
+      "description": "GGUF status honestly recorded",
+      "met": false
+    }
+  ]
+}

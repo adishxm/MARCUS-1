@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.1.0",
+  "record_type": "phase",
+  "id": "P05",
+  "title": ".brain/ Directory Scaffold Creation",
+  "release_tier": "CORE",
+  "objectives": [
+    "Create the 19-directory .brain/ knowledge and governance scaffold.",
+    "Separate persistent rules, specs, schemas, datasets, runs, failures, lessons, and reviews."
+  ],
+  "dependencies": [
+    "P00"
+  ],
+  "optional_dependencies": [],
+  "status": "historically_reported_completed",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Create all 19 structured subdirectories under .brain/",
+      "status": "in_review"
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Verify directory naming matches START-HERE.md directory reference table",
+      "status": "in_review"
+    }
+  ],
+  "acceptance_criteria": [
+    "All 19 expected subdirectories exist under .brain/.",
+    "Every directory's purpose and mutability rule is documented."
+  ],
+  "required_evidence": [
+    "Formal EV-* directory listing confirming all 19 .brain/ subdirectories."
+  ],
+  "learning_objectives": [
+    "Understand separation of concerns in research repositories (analogous to header/src/test/doc layering in C repos)."
+  ],
+  "feature_ids": [],
+  "rq_ids": [],
+  "expected_resources": {
+    "compute_profile": "CPU",
+    "gpu_required": false,
+    "cpu_notes": "Intel Core 5 210H (8C/12T), Windows 11",
+    "ram_gib": null,
+    "vram_mib": null,
+    "disk_write_gib": null,
+    "estimated_runtime_minutes": null,
+    "estimate_status": "unmeasured",
+    "hardware_dependencies": []
+  },
+  "owner_involvement": {
+    "learning": true,
+    "manual_exercises": false,
+    "research_decisions": false,
+    "experiment_authorization": false,
+    "release_authorization": false,
+    "other_participation": [
+      "Review organization of research records"
+    ]
+  },
+  "failure_recovery": {
+    "failure_conditions": [
+      "Missing or misspelled .brain/ subdirectory"
+    ],
+    "diagnostic_procedure": [
+      "Compare Get-ChildItem .brain -Directory against START-HERE.md Sec. 3"
+    ],
+    "recovery_actions": [
+      "Create missing directory without overwriting existing files"
+    ],
+    "retry_strategy": {
+      "strategy": "fix_and_retry",
+      "max_retries": 1
+    },
+    "escalation_conditions": [
+      "Accidental deletion of populated records"
+    ]
+  },
+  "review_requirements": {
+    "independent_review_required": false,
+    "owner_approval_required": false,
+    "criteria": [
+      "Confirm exact 19-directory names match START-HERE.md."
+    ]
+  },
+  "completion_conditions": [
+    {
+      "description": "Directory scaffold verification captured in .brain/evidence/",
+      "met": false
+    }
+  ],
+  "historical_completion": {
+    "reported_source": "Live .brain/ directory inspection during P06 TASK-001",
+    "reported_at": null,
+    "evidence_verified": false,
+    "verification_notes": "All 19 directories exist; formal EV-* record pending."
+  }
+}
