@@ -29,21 +29,24 @@
     {
       "task_id": "TASK-003",
       "title": "Add root LICENSE file and expand README.md with verified project facts",
-      "status": "in_review"
+      "status": "completed",
+      "commit_sha": "9514699"
     },
     {
       "task_id": "TASK-004",
       "title": "Write packaging specification avoiding unapproved dependency additions",
-      "status": "planned"
+      "status": "in_review"
     }
   ],
   "acceptance_criteria": [
     "Accepted owner-signed ADRs exist for UD-001 and UD-011.",
     "Root LICENSE matches chosen SPDX identifier.",
-    "README.md states real status and honest limitations without fabricated claims."
+    "README.md states real status and honest limitations without fabricated claims.",
+    "Minimal standards-compliant pyproject.toml (PEP 517/518/621/639, marcus-1 / src/marcus, zero new runtime deps, namespaces=false) parses cleanly and passes setuptools metadata checks without modifying requirements.txt."
   ],
   "required_evidence": [
-    "Accepted ADRs in .brain/decisions/, root LICENSE file, README diff check."
+    "Accepted ADRs in .brain/decisions/, root LICENSE file, README diff check.",
+    "TOML parse check (Python 3.12 tomllib), setuptools config validation output, privacy check, and static governance validator PASS for pyproject.toml (actual build/install deferred until src/marcus/ exists)."
   ],
   "learning_objectives": [
     "Understand open-source SPDX licenses (MIT/Apache-2.0) and Python package layout vs C Makefile/src/include layout."
@@ -104,7 +107,11 @@
     {
       "description": "LICENSE and README.md verified and reviewed",
       "met": false
+    },
+    {
+      "description": "pyproject.toml packaging specification verified and reviewed (build/install deferred until src/marcus/ exists)",
+      "met": false
     }
   ],
-  "notes": "P07 active on branch research/repository-foundation. TASK-001 (ADR-001, UD-001 partial) completed at f8652cc. TASK-002 (ADR-002, resolving UD-011) completed at fb007e8. TASK-003 is in_review pending independent verification: root Apache-2.0 LICENSE committed at 4cebb06 (TASK-003A) and README.md with brand SVGs integrated under TASK-003B. TASK-004 (packaging spec) remains planned."
+  "notes": "P07 active on branch research/repository-foundation. TASK-001 (ADR-001, UD-001 partial) completed at f8652cc. TASK-002 (ADR-002, resolving UD-011) completed at fb007e8. TASK-003 (Apache-2.0 LICENSE at 4cebb06, README/SVGs at 8f5b879, architecture diagram fix at 9514699) completed at 9514699. TASK-004 (TASK-004A minimal pyproject.toml packaging specification) is in_review pending independent verification and commit; src/marcus/ and actual package installability remain deferred. UD-001 remains partially resolved (model weights deferred pending UD-002)."
 }

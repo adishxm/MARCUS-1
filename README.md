@@ -35,7 +35,7 @@
 
 The project explores seven capability domains under consumer laptop hardware constraints: English, Romanized Hinglish, storytelling, conversation, programming (Python and C), elementary mathematics, and constrained reasoning. Full charter and open decisions live in [`.brain/PROJECT.md`](.brain/PROJECT.md).
 
-> **Research Stage Notice:** Model implementation, tokenizer training, dataset acquisition, and training have **not** started. **No trained weights, checkpoints, inference CLIs, or benchmark results exist**, and the repository is **not** installable as a Python package yet (`pyproject.toml` is planned for `P07 / TASK-004`).
+> **Research Stage Notice:** Model implementation, tokenizer training, dataset acquisition, and training have **not** started. **No trained weights, checkpoints, inference CLIs, or benchmark results exist.** Minimal packaging metadata exists in [`pyproject.toml`](pyproject.toml), but the `src/marcus/` implementation and package installability remain **unverified and deferred**.
 
 ---
 
@@ -44,7 +44,7 @@ The project explores seven capability domains under consumer laptop hardware con
 | Area | State | Verification / Reference |
 | :--- | :--- | :--- |
 | Research governance (`P06`) | **Implemented & closed** | 9 owner-ratified policies, 8 Draft 2020-12 schemas, 8 templates, 60 phase records, static validator (`7/7` pass, `107/107` tests); independent review [`REV-001`](.brain/reviews/REV-001.json) & verified [`EV-004`](.brain/evidence/EV-004.json) |
-| Repository foundation (`P07`) | **Active** | [`ADR-001`](.brain/decisions/ADR-001.json) (licensing), [`ADR-002`](.brain/decisions/ADR-002.json) (architecture), root [`LICENSE`](LICENSE) (`Apache-2.0`), README (`TASK-003` in review); `pyproject.toml` (`TASK-004`) planned |
+| Repository foundation (`P07`) | **Active** | [`ADR-001`](.brain/decisions/ADR-001.json) (licensing), [`ADR-002`](.brain/decisions/ADR-002.json) (architecture), root [`LICENSE`](LICENSE) (`Apache-2.0`), README + SVGs (`TASK-003` completed), [`pyproject.toml`](pyproject.toml) (`TASK-004` in review; implementation & installability deferred) |
 | Environment foundation (`P00`–`P05`) | **Historically reported** | Recorded in phase metadata with `evidence_verified: false`; distinct from independently verified completion |
 | Runtime controller (`P08` `brain.py`) | **Planned** | Not implemented |
 | Datasets & independent tokenizer (`P18`–`P23`) | **Planned** | Not downloaded or trained; dataset licenses open under `UD-002` |
@@ -175,6 +175,7 @@ MARCUS-1/
 ├── docs/assets/             # Brand SVG wordmarks (marcus-1-dark.svg, marcus-1-light.svg)
 ├── AGENTS.md                # Concise operating instructions for AI coding agents
 ├── LICENSE                  # Official Apache License 2.0 (original code & .brain/ framework)
+├── pyproject.toml           # Minimal PEP 517/518/621/639 packaging spec (marcus-1; no src/ yet)
 ├── README.md                # Project homepage
 ├── requirements.txt         # 38 pinned packages (Python 3.12.16 / PyTorch 2.16.0+cu132)
 └── .gitignore               # Python + ML research hygiene rules (weights, data, caches, secrets)
@@ -193,7 +194,7 @@ data/         # Tracked manifests/ & scripts/; gitignored raw/, processed/, toke
 artifacts/    # Gitignored checkpoints/, runs/, profiles/, exports/
 ```
 
-Governance (`.brain/`) remains strictly separate from the installable `marcus` package. No `src/`, `configs/`, `scripts/`, `tests/`, or `pyproject.toml` files exist yet.
+Governance (`.brain/`) remains strictly separate from the installable `marcus` package. No `src/`, `configs/`, `scripts/`, or `tests/` directories exist yet.
 
 ---
 
@@ -204,7 +205,7 @@ Recorded project environment in [`requirements.txt`](requirements.txt) (38 pinne
 - **Project Python (`.venv`):** `Python 3.12.16` — always invoke explicitly on Windows PowerShell 5.1: `.\.venv\Scripts\python.exe`
 - **System Python note:** Plain `python` on this machine's `PATH` resolves to `Python 3.10.11`, which carries `jsonschema 4.26.0` (used read-only for static governance validation because `.venv` does not include `jsonschema`).
 - **Not installed in `.venv`:** `pytest`, `ruff`, `tokenizers`, `sentencepiece`, `datasets`, `safetensors`, `jsonschema`.
-- **Not yet installable:** No `pyproject.toml` exists yet (`P07 / TASK-004`).
+- **Packaging metadata vs installability:** [`pyproject.toml`](pyproject.toml) defines minimal packaging metadata (`marcus-1`, `src/marcus`, `dependencies = []`), separate from the environment reproducibility pins in [`requirements.txt`](requirements.txt); actual package build and installation remain **unverified and deferred** until `src/marcus/` exists.
 
 ### Verified Commands Available Today
 

@@ -4,7 +4,7 @@
 **Version:** `1.0.0`  
 **Status:** `ACTIVE — RATIFIED BY PROJECT OWNER`  
 **Ratification Date:** `2027-01-01`  
-**Phase / Task:** `P07` (Repository Layout, Licensing & Packaging — **`active`**) / `TASK-001` (`f8652cc`) & `TASK-002` (`fb007e8`) completed; `TASK-003` **`in_review`** (`LICENSE` committed `4cebb06`; `README.md` + brand SVGs updated); `TASK-004` `planned`<br>
+**Phase / Task:** `P07` (Repository Layout, Licensing & Packaging — **`active`**) / `TASK-001` (`f8652cc`), `TASK-002` (`fb007e8`), & `TASK-003` (`4cebb06`, `8f5b879`, `9514699`) completed; `TASK-004` **`in_review`** (`pyproject.toml` metadata spec; implementation & installability deferred)<br>
 **Repository:** `https://github.com/adishxm/MARCUS-1`  
 **Branch:** `research/brain-foundation` (tracks `origin/research/brain-foundation` — verify live)  
 **Date Established:** 2027-01-01  
@@ -68,7 +68,7 @@ MARCUS-1/
 
 Do **not** assume any of the following exist unless verified directly on disk:
 - `src/`, `marcus/`, `models/`, `tokenizer/`, `training/`, `eval/`, `scripts/`, `tests/`, `configs/`, `data/`, `checkpoints/`, `runs/`
-- `LICENSE`, `pyproject.toml`, `Makefile`, CI workflows (`.github/`)
+- `Makefile`, CI workflows (`.github/`) *(note: `LICENSE` added in `4cebb06` and `pyproject.toml` metadata spec added in `TASK-004A`, while `src/marcus/` and installability remain deferred)*
 - Any planned controller CLI or automated validator script.
 
 ### 2.3 Critical Environment Trap (Windows PowerShell 5.1)
@@ -220,22 +220,24 @@ If a session crashes, times out, hits a power loss, or stops mid-task, the resum
 - `05ed548` (`2027-01-01`) — **Merge PR #1 (`main` & `research/repository-foundation` baseline):** Merged `P06` Governance Foundation.
 - `f8652cc` (`2027-01-01`) — **`P07 / TASK-001` Licensing ADR (`COMPLETED`):** Accepted `ADR-001` (`Apache-2.0` for original code, training engine, and `.brain/` framework; model weights deferred pending `UD-002`).
 - `fb007e8` (`2027-01-01`) — **`P07 / TASK-002` Architecture ADR (`COMPLETED`):** Accepted `ADR-002` (resolving `UD-011` with hybrid modular research architecture under `src/marcus/`).
-- `4cebb06` (`2027-01-01`) — **`P07 / TASK-003A` Official Root License (`COMMITTED`):** Added verbatim official `Apache-2.0` `LICENSE` and synchronized `P07` governance records.
-- **Branch tracking (verified at `P07 / TASK-003B`):** Active branch `research/repository-foundation` tracks `origin/research/repository-foundation`.
+- `4cebb06` (`2027-01-01`) — **`P07 / TASK-003A` Official Root License (`COMPLETED`):** Added verbatim official `Apache-2.0` `LICENSE` and synchronized `P07` governance records.
+- `8f5b879` (`2027-01-01`) — **`P07 / TASK-003B` README & Visual Identity (`COMPLETED`):** Replaced placeholder `README.md`, integrated adaptive SVG wordmarks (`docs/assets/marcus-1-{dark,light}.svg`).
+- `9514699` (`2027-01-01`) — **`P07 / TASK-003` Diagram Correction (`COMPLETED`):** Refined Proposed Architecture Mermaid diagram to vertical `flowchart TD` layout.
+- **Branch tracking (verified at `P07 / TASK-004A`):** Active branch `research/repository-foundation` tracks `origin/research/repository-foundation`.
 
 ### 9.2 Active Phase `P07` & Closed Phase `P06`
 - **`P06` — Research Governance, Hygiene, Schemas & Roadmap:** **Formally closed (`completed`)** on `2027-01-01` with explicit owner approval (**Aditya Kumar Sharma**), `REV-001` (`pass`, ChatGPT Codex at `bdf381c`), and verified `EV-004`. Historical snapshots `EV-001`–`EV-003` remain preserved unmodified (`recorded`, `cbb0ad7`).
-- **`P07` — Repository Layout, Licensing & Packaging (`active`):** **`TASK-001` (`ADR-001`)** completed (`f8652cc`). **`TASK-002` (`ADR-002`, `UD-011`)** completed (`fb007e8`). **`TASK-003` (`in_review`):** Verbatim official `Apache-2.0` root `LICENSE` committed (`4cebb06`); `README.md` and brand SVGs (`docs/assets/marcus-1-{dark,light}.svg`) updated (`TASK-003B`, pending independent verification & commit). `TASK-004` (packaging spec) remains `planned`.
+- **`P07` — Repository Layout, Licensing & Packaging (`active`):** **`TASK-001` (`ADR-001`)** completed (`f8652cc`). **`TASK-002` (`ADR-002`, `UD-011`)** completed (`fb007e8`). **`TASK-003` (`LICENSE` + `README.md` + SVGs)** completed (`4cebb06`, `8f5b879`, `9514699`). **`TASK-004` (`in_review`):** Minimal `pyproject.toml` packaging specification (`TASK-004A`, `marcus-1` / `src/marcus`, zero new runtime deps; implementation & installability unverified/deferred).
 - `P00`–`P05` remain **`historically_reported_completed`** (`evidence_verified: false`); `P08`–`P59` remain **`planned`**.
 
 ### 9.3 Proposed Future Capabilities & Open Work `[FUTURE]`
 - Executable controller & runtime enforcement (`brain.py`) — strictly **`P08`**, not yet implemented.
-- Repository baseline items pending: `pyproject.toml` packaging spec (`P07 / TASK-004`), optional ADR mirroring ratification in `.brain/decisions/`.
+- Optional ADR mirroring ratification in `.brain/decisions/`; `src/marcus/` package implementation and editable-install verification (deferred until later phases).
 - Hardware benchmark scripts & measured RTX 4050 baselines (tokens/sec, VRAM, `bf16` vs `fp16` vs `fp32`, Windows `torch.compile`).
 - Dataset provenance/licensing (`UD-002`), downloads, splitting, and contamination tooling.
 - Independent tokenizer design/training/fertility evaluation (`UD-003`, `UD-014`).
 - PyTorch Transformer implementation, test suite, training/evaluation pipelines, weights, checkpoints, benchmarks, and Hugging Face releases.
 
 ### 9.4 Immediate Next Step
-1. Independently verify and commit **`P07 / TASK-003B`** (`README.md`, `docs/assets/marcus-1-{dark,light}.svg`, `P07.json`, `PROJECT.md`, `START-HERE.md`), then proceed to **`P07 / TASK-004`** (`pyproject.toml` packaging spec) when authorized. Keep `brain.py` runtime enforcement in **`P08`**.
+1. Independently verify and commit **`P07 / TASK-004A`** (`pyproject.toml`, `README.md`, `P07.json`, `PROJECT.md`, `START-HERE.md`), then run `P07` review and owner close-out. Keep `brain.py` runtime enforcement in **`P08`**.
 2. **Do not** install packages, download datasets, train models, perform destructive cleanup, spend money, or publish anything without explicit task/gate authorization.
