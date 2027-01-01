@@ -1779,5 +1779,540 @@ class TestDeterminismAndIsolationJ(unittest.TestCase):
         self.assertEqual(len(eligible_ids), len(set(eligible_ids)))
 
 
+# ---------------------------------------------------------------------------
+# Group K — Transitive Operational Integrity (TASK-003B-2-R1 / B2-01)
+# ---------------------------------------------------------------------------
+
+
+def _mk_r1_raw_node(
+    pid: str,
+    *,
+    deps: list[str] | None = None,
+    opts: list[str] | None = None,
+    status: str = "planned",
+    tier: Any = "CORE",
+    include_tier: bool = True,
+) -> dict[str, Any]:
+    """Synthetic pure-graph helper for R1 release-tier tests (leaves _node unchanged)."""
+    node: dict[str, Any] = {
+        "id": pid,
+        "title": f"R1 synthetic {pid}",
+        "status": status,
+        "dependencies": list(deps or ()),
+        "optional_dependencies": list(opts or ()),
+    }
+    if include_tier:
+        node["release_tier"] = tier
+    if status == "historically_reported_completed":
+        node["historical_completion"] = {
+            "reported_source": "synthetic historical record",
+            "evidence_verified": False,
+        }
+    return node
+
+
+def _write_r1_completed_with_valid_ev(
+    repo: Path,
+    pid: str,
+    *,
+    deps: list[str] | None = None,
+    ev_id: str,
+) -> None:
+    _write_operational_completed_phase(repo, pid, deps=deps, ev_id=ev_id, write_evidence=True)
+
+
+class TestTransitiveOperationalIntegrityK(unittest.TestCase):
+    """K01-K20: Transitive mandatory ancestry operational integrity (B2-01)."""
+
+    def test_k01_missing_evidence_on_completed_grandparent_blocks_eligibility(self) -> None:
+        rd = _load_readiness()
+        from controller import cross_refs as cr
+
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _write_operational_completed_phase(repo, "P00", ev_id="EV-9101", write_evidence=False)
+            _write_r1_completed_with_valid_ev(repo, "P01", deps=["P00"], ev_id="EV-9102")
+            _write_json(repo / ".brain/phases/P02.json", _mk_schema_phase("P02", deps=["P01"], status="planned"))
+            idx = cr.build_record_index(repo)
+            self.assertIn("MISSING_EVIDENCE_REF", _codes(cr.validate_cross_references(idx), severity="ERROR"))
+            r2 = rd.evaluate_phase_readiness("P02", idx)
+            self.assertFalse(r2["eligible_to_start"])
+            self.assertFalse(r2["dependencies_satisfied"])
+            self.assertFalse(r2["mandatory_integrity_valid"])
+            self.assertEqual(r2["mandatory_integrity_state"], "invalid")
+            self.assertEqual(r2["invalid_mandatory_ancestors"], ["P00"])
+            self.assertEqual(r2["direct_blockers"], [])
+            self.assertNotEqual(r2["ancestry_verification"], "fully_verified")
+            self.assertFalse(r2["authorized"])
+            errs = _codes(r2["findings"], severity="ERROR")
+            self.assertIn("MISSING_EVIDENCE_REF", errs)
+            self.assertIn("MANDATORY_ANCESTOR_INTEGRITY_ERROR", errs)
+
+    def test_k02_schema_invalid_evidence_on_mandatory_ancestor(self) -> None:
+        rd = _load_readiness()
+        from controller import cross_refs as cr
+
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _write_operational_completed_phase(
+                repo, "P00", ev_id="EV-9103", ev_status="verified", ev_verified_by=None
+            )
+            _write_r1_completed_with_valid_ev(repo, "P01", deps=["P00"], ev_id="EV-9104")
+            _write_json(repo / ".brain/phases/P02.json", _mk_schema_phase("P02", deps=["P01"], status="planned"))
+            idx = cr.build_record_index(repo)
+            self.assertIn("SCHEMA_INVALID_TARGET", _codes(cr.validate_cross_references(idx), severity="ERROR"))
+            r2 = rd.evaluate_phase_readiness("P02", idx)
+            self.assertFalse(r2["eligible_to_start"])
+            self.assertFalse(r2["mandatory_integrity_valid"])
+            self.assertEqual(r2["invalid_mandatory_ancestors"], ["P00"])
+            self.assertIn("SCHEMA_INVALID_TARGET", _codes(r2["findings"], severity="ERROR"))
+
+    def test_k03_unrelated_evidence_ref_on_mandatory_ancestor(self) -> None:
+        rd = _load_readiness()
+        from controller import cross_refs as cr
+
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _write_json(repo / ".brain/phases/P59.json", _mk_schema_phase("P59", status="planned"))
+            _write_operational_completed_phase(repo, "P00", ev_id="EV-9105", ev_refs=["P59"])
+            _write_r1_completed_with_valid_ev(repo, "P01", deps=["P00"], ev_id="EV-9106")
+            _write_json(repo / ".brain/phases/P02.json", _mk_schema_phase("P02", deps=["P01"], status="planned"))
+            idx = cr.build_record_index(repo)
+            xref_errs = _codes(cr.validate_cross_references(idx), severity="ERROR")
+            self.assertIn("UNRELATED_EVIDENCE_REF", xref_errs)
+            self.assertNotIn("MISSING_ASSOCIATED_REF", xref_errs)
+            r2 = rd.evaluate_phase_readiness("P02", idx)
+            self.assertFalse(r2["eligible_to_start"])
+            self.assertEqual(r2["invalid_mandatory_ancestors"], ["P00"])
+            self.assertIn("UNRELATED_EVIDENCE_REF", _codes(r2["findings"], severity="ERROR"))
+
+    def test_k04_unverified_completion_evidence_on_mandatory_ancestor(self) -> None:
+        rd = _load_readiness()
+        from controller import cross_refs as cr
+
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _write_operational_completed_phase(repo, "P00", ev_id="EV-9107", ev_status="recorded")
+            _write_r1_completed_with_valid_ev(repo, "P01", deps=["P00"], ev_id="EV-9108")
+            _write_json(repo / ".brain/phases/P02.json", _mk_schema_phase("P02", deps=["P01"], status="planned"))
+            idx = cr.build_record_index(repo)
+            self.assertIn("UNVERIFIED_COMPLETION_EVIDENCE", _codes(cr.validate_cross_references(idx), severity="ERROR"))
+            r2 = rd.evaluate_phase_readiness("P02", idx)
+            self.assertFalse(r2["eligible_to_start"])
+            self.assertEqual(r2["invalid_mandatory_ancestors"], ["P00"])
+            self.assertIn("UNVERIFIED_COMPLETION_EVIDENCE", _codes(r2["findings"], severity="ERROR"))
+
+    def test_k05_missing_required_review_on_completed_ancestor(self) -> None:
+        rd = _load_readiness()
+        from controller import cross_refs as cr
+
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _write_json(
+                repo / ".brain/evidence/EV-9109.json",
+                _mk_schema_evidence("EV-9109", associated_refs=["P00"]),
+            )
+            _write_json(
+                repo / ".brain/phases/P00.json",
+                _mk_schema_phase(
+                    "P00",
+                    status="completed",
+                    evidence_ids=["EV-9109"],
+                    review_ids=["REV-9109"],
+                    independent_review_required=True,
+                ),
+            )
+            _write_r1_completed_with_valid_ev(repo, "P01", deps=["P00"], ev_id="EV-9110")
+            _write_json(repo / ".brain/phases/P02.json", _mk_schema_phase("P02", deps=["P01"], status="planned"))
+            idx = cr.build_record_index(repo)
+            self.assertIn("MISSING_REVIEW_REF", _codes(cr.validate_cross_references(idx), severity="ERROR"))
+            r2 = rd.evaluate_phase_readiness("P02", idx)
+            self.assertFalse(r2["eligible_to_start"])
+            self.assertEqual(r2["invalid_mandatory_ancestors"], ["P00"])
+            self.assertIn("MISSING_REVIEW_REF", _codes(r2["findings"], severity="ERROR"))
+
+    def test_k06_non_passing_and_non_independent_review_on_ancestor(self) -> None:
+        rd = _load_readiness()
+        from controller import cross_refs as cr
+
+        cases = (
+            ("non_passing", "changes_requested", True, "NON_PASSING_REVIEW_REF"),
+            ("non_independent", "pass", False, "NON_INDEPENDENT_REVIEW_REF"),
+        )
+        for label, verdict, indep, expected_code in cases:
+            with self.subTest(case=label):
+                with tempfile.TemporaryDirectory() as td:
+                    repo = Path(td)
+                    _write_operational_completed_phase(
+                        repo,
+                        "P00",
+                        ev_id="EV-9111",
+                        review_id="REV-9111",
+                        review_verdict=verdict,
+                        review_independent=indep,
+                        independent_review_required=True,
+                    )
+                    _write_r1_completed_with_valid_ev(repo, "P01", deps=["P00"], ev_id="EV-9112")
+                    _write_json(repo / ".brain/phases/P02.json", _mk_schema_phase("P02", deps=["P01"], status="planned"))
+                    idx = cr.build_record_index(repo)
+                    self.assertIn(expected_code, _codes(cr.validate_cross_references(idx), severity="ERROR"))
+                    r2 = rd.evaluate_phase_readiness("P02", idx)
+                    self.assertFalse(r2["eligible_to_start"])
+                    self.assertEqual(r2["invalid_mandatory_ancestors"], ["P00"])
+                    self.assertIn(expected_code, _codes(r2["findings"], severity="ERROR"))
+
+    def test_k07_ambiguous_duplicate_operational_ancestor_identity(self) -> None:
+        rd = _load_readiness()
+        from controller import cross_refs as cr
+
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _write_json(
+                repo / ".brain/evidence/EV-9113.json",
+                _mk_schema_evidence("EV-9113", associated_refs=["P00"]),
+            )
+            _write_json(
+                repo / ".brain/phases/P00-A.json",
+                _mk_schema_phase("P00", status="completed", evidence_ids=["EV-9113"]),
+            )
+            _write_json(
+                repo / ".brain/phases/P00-B.json",
+                _mk_schema_phase("P00", status="completed", evidence_ids=["EV-9113"]),
+            )
+            _write_r1_completed_with_valid_ev(repo, "P01", deps=["P00"], ev_id="EV-9114")
+            _write_json(repo / ".brain/phases/P02.json", _mk_schema_phase("P02", deps=["P01"], status="planned"))
+            idx = cr.build_record_index(repo)
+            self.assertIn("DUPLICATE_RECORD_ID", _codes(cr.validate_cross_references(idx), severity="ERROR"))
+            r2 = rd.evaluate_phase_readiness("P02", idx)
+            self.assertFalse(r2["eligible_to_start"])
+            self.assertFalse(r2["mandatory_integrity_valid"])
+            self.assertIn("P00", r2["invalid_mandatory_ancestors"])
+
+    def test_k08_ambiguous_supporting_evidence_identity_on_ancestor(self) -> None:
+        rd = _load_readiness()
+        from controller import cross_refs as cr
+
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _write_json(
+                repo / ".brain/evidence/EV-9115-A.json",
+                _mk_schema_evidence("EV-9115", associated_refs=["P00"]),
+            )
+            _write_json(
+                repo / ".brain/evidence/EV-9115-B.json",
+                _mk_schema_evidence("EV-9115", associated_refs=["P00"]),
+            )
+            _write_operational_completed_phase(repo, "P00", ev_id="EV-9115", write_evidence=False)
+            _write_r1_completed_with_valid_ev(repo, "P01", deps=["P00"], ev_id="EV-9116")
+            _write_json(repo / ".brain/phases/P02.json", _mk_schema_phase("P02", deps=["P01"], status="planned"))
+            idx = cr.build_record_index(repo)
+            xref_errs = _codes(cr.validate_cross_references(idx), severity="ERROR")
+            self.assertIn("AMBIGUOUS_REFERENCE", xref_errs)
+            self.assertIn("DUPLICATE_RECORD_ID", xref_errs)
+            r2 = rd.evaluate_phase_readiness("P02", idx)
+            self.assertFalse(r2["eligible_to_start"])
+            self.assertEqual(r2["invalid_mandatory_ancestors"], ["P00"])
+            self.assertIn("AMBIGUOUS_REFERENCE", _codes(r2["findings"], severity="ERROR"))
+
+    def test_k09_multiple_invalid_mandatory_ancestors(self) -> None:
+        rd = _load_readiness()
+        from controller import cross_refs as cr
+
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _write_operational_completed_phase(repo, "P00", ev_id="EV-9117", write_evidence=False)
+            _write_operational_completed_phase(repo, "P01", ev_id="EV-9118", ev_status="recorded")
+            _write_r1_completed_with_valid_ev(repo, "P02", deps=["P00", "P01"], ev_id="EV-9119")
+            _write_json(repo / ".brain/phases/P03.json", _mk_schema_phase("P03", deps=["P02"], status="planned"))
+            idx = cr.build_record_index(repo)
+            r3 = rd.evaluate_phase_readiness("P03", idx)
+            self.assertFalse(r3["eligible_to_start"])
+            self.assertEqual(r3["invalid_mandatory_ancestors"], ["P00", "P01"])
+            errs = _codes(r3["findings"], severity="ERROR")
+            self.assertIn("MISSING_EVIDENCE_REF", errs)
+            self.assertIn("UNVERIFIED_COMPLETION_EVIDENCE", errs)
+
+    def test_k10_diamond_paths_to_invalid_ancestor_deduplicated(self) -> None:
+        rd = _load_readiness()
+        from controller import cross_refs as cr
+
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _write_operational_completed_phase(repo, "P00", ev_id="EV-9120", write_evidence=False)
+            _write_r1_completed_with_valid_ev(repo, "P01", deps=["P00"], ev_id="EV-9121")
+            _write_r1_completed_with_valid_ev(repo, "P02", deps=["P00"], ev_id="EV-9122")
+            _write_json(repo / ".brain/phases/P03.json", _mk_schema_phase("P03", deps=["P01", "P02"], status="planned"))
+            idx = cr.build_record_index(repo)
+            r3 = rd.evaluate_phase_readiness("P03", idx)
+            self.assertFalse(r3["eligible_to_start"])
+            self.assertEqual(r3["invalid_mandatory_ancestors"], ["P00"])
+            fkeys = [(f["severity"], f["code"], f["path"], f["message"]) for f in r3["findings"]]
+            self.assertEqual(len(fkeys), len(set(fkeys)))
+
+    def test_k11_long_chain_with_distant_invalid_mandatory_ancestor(self) -> None:
+        rd = _load_readiness()
+        from controller import cross_refs as cr
+
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _write_operational_completed_phase(repo, "P00", ev_id="EV-9130", write_evidence=False)
+            for i in range(1, 7):
+                _write_r1_completed_with_valid_ev(
+                    repo, f"P{i:02d}", deps=[f"P{i - 1:02d}"], ev_id=f"EV-{9130 + i}"
+                )
+            _write_json(repo / ".brain/phases/P07.json", _mk_schema_phase("P07", deps=["P06"], status="planned"))
+            idx = cr.build_record_index(repo)
+            r7 = rd.evaluate_phase_readiness("P07", idx)
+            self.assertFalse(r7["eligible_to_start"])
+            self.assertEqual(r7["direct_blockers"], [])
+            self.assertEqual(r7["invalid_mandatory_ancestors"], ["P00"])
+            self.assertEqual(r7["mandatory_integrity_state"], "invalid")
+            self.assertNotEqual(r7["ancestry_verification"], "fully_verified")
+
+    def test_k12_and_k13_historical_ancestors_warning_and_direct_historical_blocking(self) -> None:
+        rd = _load_readiness()
+        from controller import cross_refs as cr
+
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _write_json(repo / ".brain/phases/P00.json", _mk_schema_phase("P00", status="historically_reported_completed"))
+            _write_r1_completed_with_valid_ev(repo, "P01", deps=["P00"], ev_id="EV-9140")
+            _write_json(repo / ".brain/phases/P02.json", _mk_schema_phase("P02", deps=["P01"], status="planned"))
+            _write_json(repo / ".brain/phases/P03.json", _mk_schema_phase("P03", deps=["P00"], status="planned"))
+            idx = cr.build_record_index(repo)
+            self.assertEqual(cr.validate_cross_references(idx), [])
+            r2 = rd.evaluate_phase_readiness("P02", idx)
+            self.assertTrue(r2["eligible_to_start"])
+            self.assertTrue(r2["historical_warning"])
+            self.assertEqual(r2["invalid_mandatory_ancestors"], [])
+            self.assertEqual(r2["mandatory_integrity_state"], "historical_unverified")
+            self.assertEqual(r2["ancestry_verification"], "historical_unverified")
+            r3 = rd.evaluate_phase_readiness("P03", idx)
+            self.assertFalse(r3["eligible_to_start"])
+            self.assertEqual(r3["blocked_by_historical_direct"], ["P00"])
+            self.assertEqual(r3["invalid_mandatory_ancestors"], [])
+
+    def test_k14_unrelated_integrity_failure_does_not_block_valid_disconnected_phase(self) -> None:
+        rd = _load_readiness()
+        from controller import cross_refs as cr
+
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            # Component A: invalid P00 -> P01 -> P02
+            _write_operational_completed_phase(repo, "P00", ev_id="EV-9150", write_evidence=False)
+            _write_r1_completed_with_valid_ev(repo, "P01", deps=["P00"], ev_id="EV-9151")
+            _write_json(repo / ".brain/phases/P02.json", _mk_schema_phase("P02", deps=["P01"], status="planned"))
+            # Component B: clean P20 -> P21
+            _write_r1_completed_with_valid_ev(repo, "P20", ev_id="EV-9152")
+            _write_json(repo / ".brain/phases/P21.json", _mk_schema_phase("P21", deps=["P20"], status="planned"))
+            idx = cr.build_record_index(repo)
+            r2 = rd.evaluate_phase_readiness("P02", idx)
+            r21 = rd.evaluate_phase_readiness("P21", idx)
+            nxt = rd.list_next_phases(idx)
+            self.assertFalse(r2["eligible_to_start"])
+            self.assertEqual(r2["invalid_mandatory_ancestors"], ["P00"])
+            self.assertTrue(r21["eligible_to_start"])
+            self.assertTrue(r21["mandatory_integrity_valid"])
+            self.assertEqual(r21["mandatory_integrity_state"], "verified")
+            self.assertEqual(r21["ancestry_verification"], "fully_verified")
+            self.assertEqual([x["phase_id"] for x in nxt["eligible"]], ["P21"])
+            # Repo-wide finding remains visible in list_next_phases
+            self.assertIn("MISSING_EVIDENCE_REF", _codes(nxt["findings"], severity="ERROR"))
+
+    def test_k15_optional_only_invalid_ancestry_not_mandatory(self) -> None:
+        rd = _load_readiness()
+        from controller import cross_refs as cr
+
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _write_operational_completed_phase(repo, "P00", ev_id="EV-9160", write_evidence=False)
+            _write_json(repo / ".brain/phases/P01.json", _mk_schema_phase("P01", opts=["P00"], status="planned"))
+            idx = cr.build_record_index(repo)
+            r1 = rd.evaluate_phase_readiness("P01", idx)
+            self.assertTrue(r1["eligible_to_start"])
+            self.assertTrue(r1["mandatory_integrity_valid"])
+            self.assertEqual(r1["invalid_mandatory_ancestors"], [])
+
+    def test_k16_and_k17_repairing_evidence_restores_planned_only_eligibility(self) -> None:
+        rd = _load_readiness()
+        from controller import cross_refs as cr
+
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _write_operational_completed_phase(repo, "P00", ev_id="EV-9170", write_evidence=False)
+            _write_r1_completed_with_valid_ev(repo, "P01", deps=["P00"], ev_id="EV-9171")
+            _write_json(repo / ".brain/phases/P02.json", _mk_schema_phase("P02", deps=["P01"], status="planned"))
+            _write_json(repo / ".brain/phases/P03.json", _mk_schema_phase("P03", deps=["P01"], status="active"))
+            _write_operational_completed_phase(repo, "P04", deps=["P01"], ev_id="EV-9174")
+            idx_bad = cr.build_record_index(repo)
+            self.assertFalse(rd.evaluate_phase_readiness("P02", idx_bad)["eligible_to_start"])
+
+            # Repair EV-9170 and build a fresh RecordIndex
+            _write_json(
+                repo / ".brain/evidence/EV-9170.json",
+                _mk_schema_evidence("EV-9170", associated_refs=["P00"]),
+            )
+            idx_ok = cr.build_record_index(repo)
+            self.assertEqual(cr.validate_cross_references(idx_ok), [])
+            r2 = rd.evaluate_phase_readiness("P02", idx_ok)
+            r3 = rd.evaluate_phase_readiness("P03", idx_ok)
+            r4 = rd.evaluate_phase_readiness("P04", idx_ok)
+            self.assertTrue(r2["eligible_to_start"])
+            self.assertTrue(r2["mandatory_integrity_valid"])
+            self.assertEqual(r2["mandatory_integrity_state"], "verified")
+            self.assertEqual(r2["ancestry_verification"], "fully_verified")
+            self.assertFalse(r3["eligible_to_start"])
+            self.assertFalse(r4["eligible_to_start"])
+
+    def test_k18_missing_operational_verification_never_fully_verified(self) -> None:
+        rd = _load_readiness()
+        from controller import cross_refs as cr
+
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _write_r1_completed_with_valid_ev(repo, "P00", ev_id="EV-9180")
+            _write_r1_completed_with_valid_ev(repo, "P01", deps=["P00"], ev_id="EV-9181")
+            _write_json(repo / ".brain/phases/P02.json", _mk_schema_phase("P02", deps=["P01"], status="planned"))
+            idx = cr.build_record_index(repo, check_schema=False)
+            r2 = rd.evaluate_phase_readiness("P02", idx)
+            self.assertFalse(r2["eligible_to_start"])
+            self.assertFalse(r2["mandatory_integrity_valid"])
+            self.assertEqual(r2["mandatory_integrity_state"], "unverified")
+            self.assertNotEqual(r2["ancestry_verification"], "fully_verified")
+            self.assertIn("MANDATORY_ANCESTOR_INTEGRITY_UNVERIFIED", _codes(r2["findings"], severity="ERROR"))
+
+    def test_k19_list_next_phases_excludes_transitive_integrity_failures(self) -> None:
+        rd = _load_readiness()
+        from controller import cross_refs as cr
+
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _write_operational_completed_phase(repo, "P00", ev_id="EV-9190", write_evidence=False)
+            _write_r1_completed_with_valid_ev(repo, "P01", deps=["P00"], ev_id="EV-9191")
+            _write_json(repo / ".brain/phases/P02.json", _mk_schema_phase("P02", deps=["P01"], status="planned"))
+            idx = cr.build_record_index(repo)
+            nxt = rd.list_next_phases(idx)
+            self.assertEqual([x["phase_id"] for x in nxt["eligible"]], [])
+            self.assertIn("P02", [x["phase_id"] for x in nxt["blocked"]])
+
+    def test_k20_repeated_evaluations_deterministic_and_non_mutating(self) -> None:
+        rd = _load_readiness()
+        from controller import cross_refs as cr
+
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _write_operational_completed_phase(repo, "P00", ev_id="EV-9200", write_evidence=False)
+            _write_r1_completed_with_valid_ev(repo, "P01", deps=["P00"], ev_id="EV-9201")
+            _write_json(repo / ".brain/phases/P02.json", _mk_schema_phase("P02", deps=["P01"], status="planned"))
+            idx = cr.build_record_index(repo)
+            snap = _snapshot_record_index(idx)
+            r_first = rd.evaluate_phase_readiness("P02", idx)
+            n_first = rd.list_next_phases(idx)
+            self.assertEqual(rd.evaluate_phase_readiness("P02", idx), r_first)
+            self.assertEqual(rd.list_next_phases(idx), n_first)
+            self.assertEqual(_snapshot_record_index(idx), snap)
+
+
+# ---------------------------------------------------------------------------
+# Group L — Release-Tier Validation (TASK-003B-2-R1 / B2-02)
+# ---------------------------------------------------------------------------
+
+
+class TestReleaseTierValidationL(unittest.TestCase):
+    """L01-L20: Strict release_tier validation before recommendation eligibility."""
+
+    def test_l01_to_l10_missing_and_invalid_release_tiers_block_eligibility(self) -> None:
+        rd = _load_readiness()
+        cases: list[tuple[str, bool, Any, str]] = [
+            ("L01_missing", False, None, "MISSING_RELEASE_TIER"),
+            ("L02_none", True, None, "INVALID_RELEASE_TIER"),
+            ("L03_empty_str", True, "", "INVALID_RELEASE_TIER"),
+            ("L04_unsupported_str", True, "xxx", "INVALID_RELEASE_TIER"),
+            ("L05_lowercase", True, "core", "INVALID_RELEASE_TIER"),
+            ("L06_whitespace", True, "   ", "INVALID_RELEASE_TIER"),
+            ("L07_int", True, 123, "INVALID_RELEASE_TIER"),
+            ("L08_bool", True, True, "INVALID_RELEASE_TIER"),
+            ("L09_list", True, [], "INVALID_RELEASE_TIER"),
+            ("L10_dict", True, {}, "INVALID_RELEASE_TIER"),
+        ]
+        for label, include_tier, tier_val, expected_code in cases:
+            with self.subTest(case=label):
+                g = {"P01": _mk_r1_raw_node("P01", include_tier=include_tier, tier=tier_val)}
+                dag = rd.evaluate_dag(g)
+                r1 = rd.evaluate_phase_readiness("P01", g)
+                nxt = rd.list_next_phases(g)
+                # Pure graph acyclicity remains valid independently of tier metadata.
+                self.assertTrue(dag["valid"])
+                self.assertIsNone(r1["release_tier"])
+                self.assertFalse(r1["record_valid"])
+                self.assertFalse(r1["eligible_to_start"])
+                self.assertFalse(r1["authorized"])
+                self.assertEqual([x["phase_id"] for x in nxt["eligible"]], [])
+                self.assertIn(expected_code, _codes(r1["findings"], severity="ERROR"))
+
+    def test_l11_to_l14_valid_release_tiers_eligible_with_exact_priority(self) -> None:
+        rd = _load_readiness()
+        for tier_name, expected_prio in (("CORE", 0), ("REL", 1), ("OPT", 2), ("FUT", 3)):
+            with self.subTest(tier=tier_name):
+                g = {"P01": _mk_r1_raw_node("P01", tier=tier_name)}
+                r1 = rd.evaluate_phase_readiness("P01", g)
+                nxt = rd.list_next_phases(g)
+                self.assertTrue(r1["record_valid"])
+                self.assertTrue(r1["eligible_to_start"])
+                self.assertEqual(r1["release_tier"], tier_name)
+                self.assertEqual([x["phase_id"] for x in nxt["eligible"]], ["P01"])
+                self.assertEqual(nxt["eligible"][0]["tier_priority"], expected_prio)
+
+    def test_l15_l16_and_l19_mixed_and_multiple_invalid_tiers_excluded_from_eligible(self) -> None:
+        rd = _load_readiness()
+        g = {
+            "P01": _mk_r1_raw_node("P01", tier="REL"),
+            "P02": _mk_r1_raw_node("P02", include_tier=False),
+            "P03": _mk_r1_raw_node("P03", tier="xxx"),
+            "P04": _mk_r1_raw_node("P04", tier="CORE"),
+            "P05": _mk_r1_raw_node("P05", tier=[]),
+        }
+        nxt = rd.list_next_phases(g)
+        self.assertEqual([x["phase_id"] for x in nxt["eligible"]], ["P04", "P01"])
+        blocked_ids = {x["phase_id"] for x in nxt["blocked"]}
+        self.assertTrue({"P02", "P03", "P05"}.issubset(blocked_ids))
+        errs = _codes(nxt["findings"], severity="ERROR")
+        self.assertIn("MISSING_RELEASE_TIER", errs)
+        self.assertIn("INVALID_RELEASE_TIER", errs)
+
+    def test_l17_determinism_on_invalid_tiers(self) -> None:
+        rd = _load_readiness()
+        items = [
+            ("P01", _mk_r1_raw_node("P01", include_tier=False)),
+            ("P02", _mk_r1_raw_node("P02", tier="bad")),
+            ("P03", _mk_r1_raw_node("P03", tier="CORE")),
+        ]
+        g1 = dict(items)
+        g2 = dict(reversed(items))
+        self.assertEqual(rd.evaluate_phase_readiness("P02", g1), rd.evaluate_phase_readiness("P02", g2))
+        self.assertEqual(rd.list_next_phases(g1), rd.list_next_phases(g2))
+
+    def test_l18_invalid_tier_combined_with_historical_and_ordinary_blockers(self) -> None:
+        rd = _load_readiness()
+        g = {
+            "P00": _mk_r1_raw_node("P00", status="historically_reported_completed", tier="CORE"),
+            "P01": _mk_r1_raw_node("P01", status="planned", tier="CORE"),
+            "P02": _mk_r1_raw_node("P02", deps=["P00", "P01"], status="planned", tier="unknown"),
+        }
+        r2 = rd.evaluate_phase_readiness("P02", g)
+        self.assertFalse(r2["eligible_to_start"])
+        self.assertFalse(r2["record_valid"])
+        self.assertEqual(r2["direct_blockers"], ["P00", "P01"])
+        self.assertEqual(r2["blocked_by_historical_direct"], ["P00"])
+        self.assertIn("INVALID_RELEASE_TIER", _codes(r2["findings"], severity="ERROR"))
+        self.assertIn("HISTORICAL_DIRECT_DEPENDENCY", _codes(r2["findings"], severity="WARNING"))
+
+    def test_l20_unknown_tier_filter_still_raises_value_error(self) -> None:
+        rd = _load_readiness()
+        g = {"P01": _mk_r1_raw_node("P01", tier="CORE")}
+        with self.assertRaises(ValueError):
+            rd.list_next_phases(g, tier="UNKNOWN")
+
+
 if __name__ == "__main__":
     unittest.main()
