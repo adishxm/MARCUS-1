@@ -137,6 +137,57 @@ def _make_valid_review(
     }
 
 
+def _allocate_synthetic_ids(
+    directory: Path,
+    prefix: str,
+    count: int,
+    start: int = 9001,
+    reserved: set[str] | None = None,
+) -> list[str]:
+    """Allocate `count` deterministic, collision-free IDs unused in `directory`."""
+    used: set[str] = set(reserved or ())
+    if directory.is_dir():
+        for rec in sorted(directory.glob("*.json")):
+            used.add(rec.stem)
+            try:
+                data = _read_json(rec)
+            except (OSError, json.JSONDecodeError):
+                continue
+            if isinstance(data, dict) and isinstance(data.get("id"), str):
+                used.add(data["id"])
+    allocated: list[str] = []
+    num = start
+    while len(allocated) < count:
+        candidate = f"{prefix}-{num}"
+        if candidate not in used:
+            allocated.append(candidate)
+            used.add(candidate)
+        num += 1
+    return allocated
+
+
+def _make_active_phase_dict(
+    p: dict[str, Any],
+    ev_ids: list[str] | None = None,
+    rev_ids: list[str] | None = None,
+) -> dict[str, Any]:
+    """Normalize any copied phase record into a valid synthetic `active` phase."""
+    out = json.loads(json.dumps(p))
+    out["status"] = "active"
+    out.pop("completed_at", None)
+    out.pop("historical_completion", None)
+    if ev_ids is not None:
+        out["evidence_ids"] = list(ev_ids)
+    if rev_ids is not None:
+        out["review_ids"] = list(rev_ids)
+    else:
+        out.pop("review_ids", None)
+    for c in out.get("completion_conditions", []):
+        if isinstance(c, dict):
+            c["met"] = False
+    return out
+
+
 def _complete_phase_dict(p: dict[str, Any], ev_ids: list[str], rev_ids: list[str] | None = None) -> dict[str, Any]:
     p["status"] = "completed"
     p["started_at"] = "2027-01-01T00:00:00Z"
@@ -889,11 +940,10 @@ class TestCompletionIntegrityR1(unittest.TestCase):
     def test_r1_15_incomplete_phase_with_recorded_evidence_passes(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             root = _make_fixture(Path(td))
-            _write_json(root / ".brain/evidence/EV-9001.json", _make_valid_evidence("EV-9001", "recorded", associated_refs=["P07"]))
+            ev_id = _allocate_synthetic_ids(root / ".brain/evidence", "EV", 1)[0]
+            _write_json(root / f".brain/evidence/{ev_id}.json", _make_valid_evidence(ev_id, "recorded", associated_refs=["P07"]))
             path = root / ".brain/phases/P07.json"
-            p = _read_json(path)
-            p["status"] = "active"
-            p["evidence_ids"] = ["EV-9001"]
+            p = _make_active_phase_dict(_read_json(path), ev_ids=[ev_id])
             _write_json(path, p)
             report = _run_validator(root)
             self.assertTrue(report["passed"], report["findings"])
@@ -1208,87 +1258,112 @@ class TestFixtureIsolationR4(unittest.TestCase):
 class TestGitFixtureIsolationR5(unittest.TestCase):
     """Regression tests for TASK-007-R5 Git fixture isolation & forward compatibility."""
 
-    def _build_future_repo(self, base: Path, review_specs: list[tuple[str, str]]) -> Path:
-        """Create a simulated future live repository with verified EV-004 and review records."""
+    def _build_future_repo(
+        self,
+        base: Path,
+        commit_shas: list[str],
+        associated_refs: list[str] | None = None,
+    ) -> tuple[Path, list[str], str, int]:
+        """Create a simulated future repo with collision-free synthetic evidence & reviews.
+
+        Never overwrites inherited operational EV-* or REV-* records. Returns:
+        (fake_repo_path, created_review_ids, created_evidence_id, inherited_review_count).
+        """
         fake_repo = base / "future_repo"
         fake_repo.mkdir()
         _make_fixture(fake_repo)
+        ev_dir = fake_repo / ".brain/evidence"
+        rev_dir = fake_repo / ".brain/reviews"
+        inherited_rev_count = len(list(rev_dir.glob("*.json")))
+        ev_id = _allocate_synthetic_ids(ev_dir, "EV", 1, start=9101)[0]
+        rev_ids = _allocate_synthetic_ids(rev_dir, "REV", len(commit_shas), start=9101)
         _write_json(
-            fake_repo / ".brain/evidence/EV-004.json",
-            _make_valid_evidence("EV-004", "verified", associated_refs=["P06"]),
+            ev_dir / f"{ev_id}.json",
+            _make_valid_evidence(ev_id, "verified", associated_refs=associated_refs or ["P06"]),
         )
-        for rev_id, commit_sha in review_specs:
+        for rev_id, commit_sha in zip(rev_ids, commit_shas):
             _write_json(
-                fake_repo / f".brain/reviews/{rev_id}.json",
-                _make_valid_review(rev_id, "pass", ["EV-004"], git_commit=commit_sha),
+                rev_dir / f"{rev_id}.json",
+                _make_valid_review(rev_id, "pass", [ev_id], git_commit=commit_sha),
             )
-        return fake_repo
+        return fake_repo, rev_ids, ev_id, inherited_rev_count
 
     def test_r5_01_populated_review_dir_passes_in_temp_git(self) -> None:
         with tempfile.TemporaryDirectory() as td:
-            fake_repo = self._build_future_repo(Path(td), [("REV-001", "cbb0ad7")])
+            fake_repo, _, _, _ = self._build_future_repo(Path(td), ["cbb0ad7"])
             with mock.patch.object(sys.modules[__name__], "REPO_ROOT", fake_repo):
                 with tempfile.TemporaryDirectory() as iso_td:
                     root = _make_fixture(Path(iso_td))
                     _, head_full, _ = TestReviewRevisionIntegrityR2._init_temp_git(root)
-                    _write_json(root / ".brain/evidence/EV-9001.json", _make_valid_evidence("EV-9001", "verified", associated_refs=["P07"]))
-                    _write_json(root / ".brain/reviews/REV-9001.json", _make_valid_review("REV-9001", "pass", ["EV-9001"], git_commit=head_full[:7]))
+                    ev_id = _allocate_synthetic_ids(root / ".brain/evidence", "EV", 1)[0]
+                    rev_id = _allocate_synthetic_ids(root / ".brain/reviews", "REV", 1)[0]
+                    _write_json(root / f".brain/evidence/{ev_id}.json", _make_valid_evidence(ev_id, "verified", associated_refs=["P07"]))
+                    _write_json(root / f".brain/reviews/{rev_id}.json", _make_valid_review(rev_id, "pass", [ev_id], git_commit=head_full[:7]))
                     report = _run_validator(root, check_git=True)
                     self.assertTrue(report["passed"], report["findings"])
 
     def test_r5_02_valid_inherited_review_remapped_to_temp_commit(self) -> None:
         with tempfile.TemporaryDirectory() as td:
-            fake_repo = self._build_future_repo(Path(td), [("REV-001", "cbb0ad7")])
+            fake_repo, rev_ids, _, _ = self._build_future_repo(Path(td), ["cbb0ad7"])
             with mock.patch.object(sys.modules[__name__], "REPO_ROOT", fake_repo):
                 with tempfile.TemporaryDirectory() as iso_td:
                     root = _make_fixture(Path(iso_td))
                     TestReviewRevisionIntegrityR2._init_temp_git(root)
-                    remapped_rev = _read_json(root / ".brain/reviews/REV-001.json")
+                    remapped_rev = _read_json(root / f".brain/reviews/{rev_ids[0]}.json")
                     sha = remapped_rev["reviewed_revision"]["git_commit"]
                     self.assertNotEqual(sha, "cbb0ad7")
                     ok, _ = vg.verify_git_commit(root, sha)
                     self.assertTrue(ok, f"Remapped SHA {sha!r} should exist in temp Git repo.")
 
     def test_r5_03_multiple_inherited_reviews_pass(self) -> None:
-        specs = [("REV-001", "cbb0ad7"), ("REV-002", "cbb0ad7"), ("REV-003", "cbb0ad7")]
+        commit_shas = ["cbb0ad7", "cbb0ad7", "cbb0ad7"]
         with tempfile.TemporaryDirectory() as td:
-            fake_repo = self._build_future_repo(Path(td), specs)
+            fake_repo, rev_ids, _, inherited_count = self._build_future_repo(Path(td), commit_shas)
             with mock.patch.object(sys.modules[__name__], "REPO_ROOT", fake_repo):
                 with tempfile.TemporaryDirectory() as iso_td:
                     root = _make_fixture(Path(iso_td))
                     TestReviewRevisionIntegrityR2._init_temp_git(root)
                     report = _run_validator(root, check_git=True)
                     self.assertTrue(report["passed"], report["findings"])
-                    self.assertEqual(report["stats"]["review_commit_refs_checked"], 3)
+                    self.assertEqual(
+                        report["stats"]["review_commit_refs_checked"],
+                        inherited_count + len(rev_ids),
+                    )
 
     def test_r5_04_historical_reviews_referencing_different_commits_stay_distinct(self) -> None:
-        specs = [("REV-001", "5c88169"), ("REV-002", "1accf07"), ("REV-003", "cbb0ad7")]
+        commit_shas = ["5c88169", "1accf07", "cbb0ad7"]
         with tempfile.TemporaryDirectory() as td:
-            fake_repo = self._build_future_repo(Path(td), specs)
+            fake_repo, rev_ids, _, inherited_count = self._build_future_repo(Path(td), commit_shas)
             with mock.patch.object(sys.modules[__name__], "REPO_ROOT", fake_repo):
                 with tempfile.TemporaryDirectory() as iso_td:
                     root = _make_fixture(Path(iso_td))
                     TestReviewRevisionIntegrityR2._init_temp_git(root)
                     mapped = {
                         _read_json(root / f".brain/reviews/{rid}.json")["reviewed_revision"]["git_commit"]
-                        for rid, _ in specs
+                        for rid in rev_ids
                     }
-                    self.assertEqual(len(mapped), 3, f"Expected 3 distinct remapped SHAs, got {mapped}")
+                    self.assertEqual(len(mapped), len(commit_shas), f"Expected {len(commit_shas)} distinct remapped SHAs, got {mapped}")
                     report = _run_validator(root, check_git=True)
                     self.assertTrue(report["passed"], report["findings"])
+                    self.assertEqual(
+                        report["stats"]["review_commit_refs_checked"],
+                        inherited_count + len(rev_ids),
+                    )
 
     def test_r5_05_synthetic_git_commit_ref_isolation(self) -> None:
         with tempfile.TemporaryDirectory() as td:
-            fake_repo = self._build_future_repo(Path(td), [("REV-001", "cbb0ad7")])
+            fake_repo, _, _, _ = self._build_future_repo(Path(td), ["cbb0ad7"])
             with mock.patch.object(sys.modules[__name__], "REPO_ROOT", fake_repo):
                 with tempfile.TemporaryDirectory() as iso_td:
                     root = _make_fixture(Path(iso_td))
                     _, head_full, _ = TestReviewRevisionIntegrityR2._init_temp_git(root)
                     custom_sha = head_full
-                    _write_json(root / ".brain/evidence/EV-9001.json", _make_valid_evidence("EV-9001", "verified", associated_refs=["P07"]))
-                    _write_json(root / ".brain/reviews/REV-9001.json", _make_valid_review("REV-9001", "pass", ["EV-9001"], git_commit=custom_sha))
+                    ev_id = _allocate_synthetic_ids(root / ".brain/evidence", "EV", 1)[0]
+                    rev_id = _allocate_synthetic_ids(root / ".brain/reviews", "REV", 1)[0]
+                    _write_json(root / f".brain/evidence/{ev_id}.json", _make_valid_evidence(ev_id, "verified", associated_refs=["P07"]))
+                    _write_json(root / f".brain/reviews/{rev_id}.json", _make_valid_review(rev_id, "pass", [ev_id], git_commit=custom_sha))
                     self.assertEqual(
-                        _read_json(root / ".brain/reviews/REV-9001.json")["reviewed_revision"]["git_commit"],
+                        _read_json(root / f".brain/reviews/{rev_id}.json")["reviewed_revision"]["git_commit"],
                         custom_sha,
                     )
                     p06 = _read_json(root / ".brain/phases/P06.json")
@@ -1298,34 +1373,38 @@ class TestGitFixtureIsolationR5(unittest.TestCase):
                     self.assertTrue(_run_validator(root, check_git=True)["passed"])
 
     def test_r5_06_review_count_independence(self) -> None:
-        specs = [("REV-001", "5c88169"), ("REV-002", "cbb0ad7")]
+        commit_shas = ["5c88169", "cbb0ad7"]
         with tempfile.TemporaryDirectory() as td:
-            fake_repo = self._build_future_repo(Path(td), specs)
+            fake_repo, rev_ids, _, base_inherited_count = self._build_future_repo(Path(td), commit_shas)
             with mock.patch.object(sys.modules[__name__], "REPO_ROOT", fake_repo):
                 with tempfile.TemporaryDirectory() as iso_td:
                     root = _make_fixture(Path(iso_td))
                     _, head_full, _ = TestReviewRevisionIntegrityR2._init_temp_git(root)
-                    inherited_count = len(list((root / ".brain/reviews").glob("*.json")))
-                    self.assertEqual(inherited_count, 2)
-                    _write_json(root / ".brain/evidence/EV-9001.json", _make_valid_evidence("EV-9001", "verified", associated_refs=["P07"]))
-                    _write_json(root / ".brain/reviews/REV-9001.json", _make_valid_review("REV-9001", "pass", ["EV-9001"], git_commit=head_full[:7]))
+                    copied_count = len(list((root / ".brain/reviews").glob("*.json")))
+                    self.assertEqual(copied_count, base_inherited_count + len(rev_ids))
+                    ev_id = _allocate_synthetic_ids(root / ".brain/evidence", "EV", 1)[0]
+                    rev_id = _allocate_synthetic_ids(root / ".brain/reviews", "REV", 1)[0]
+                    _write_json(root / f".brain/evidence/{ev_id}.json", _make_valid_evidence(ev_id, "verified", associated_refs=["P07"]))
+                    _write_json(root / f".brain/reviews/{rev_id}.json", _make_valid_review(rev_id, "pass", [ev_id], git_commit=head_full[:7]))
                     report = _run_validator(root, check_git=True)
                     self.assertTrue(report["passed"], report["findings"])
-                    self.assertEqual(report["stats"]["review_commit_refs_checked"], inherited_count + 1)
+                    self.assertEqual(report["stats"]["review_commit_refs_checked"], copied_count + 1)
 
     def test_r5_07_intentional_nonexistent_commit_still_rejected_with_inherited_reviews(self) -> None:
         with tempfile.TemporaryDirectory() as td:
-            fake_repo = self._build_future_repo(Path(td), [("REV-001", "cbb0ad7")])
+            fake_repo, _, _, _ = self._build_future_repo(Path(td), ["cbb0ad7"])
             with mock.patch.object(sys.modules[__name__], "REPO_ROOT", fake_repo):
                 with tempfile.TemporaryDirectory() as iso_td:
                     root = _make_fixture(Path(iso_td))
                     TestReviewRevisionIntegrityR2._init_temp_git(root)
-                    _write_json(root / ".brain/evidence/EV-9001.json", _make_valid_evidence("EV-9001", "verified", associated_refs=["P07"]))
-                    _write_json(root / ".brain/reviews/REV-9001.json", _make_valid_review("REV-9001", "pass", ["EV-9001"], git_commit="0" * 40))
+                    ev_id = _allocate_synthetic_ids(root / ".brain/evidence", "EV", 1)[0]
+                    rev_id = _allocate_synthetic_ids(root / ".brain/reviews", "REV", 1)[0]
+                    _write_json(root / f".brain/evidence/{ev_id}.json", _make_valid_evidence(ev_id, "verified", associated_refs=["P07"]))
+                    _write_json(root / f".brain/reviews/{rev_id}.json", _make_valid_review(rev_id, "pass", [ev_id], git_commit="0" * 40))
                     report = _run_validator(root, check_git=True)
                     errs = [f for f in report["findings"] if f["code"] == "MISSING_REVIEW_GIT_COMMIT"]
                     self.assertEqual(len(errs), 1, errs)
-                    self.assertIn("REV-9001.json", errs[0]["path"])
+                    self.assertIn(f"{rev_id}.json", errs[0]["path"])
 
     def test_r5_08_live_repository_operational_records_immutable(self) -> None:
         tracked = sorted((REPO_ROOT / ".brain/evidence").glob("*.json")) + [REPO_ROOT / ".brain/phases/P06.json"]
@@ -1341,6 +1420,167 @@ class TestGitFixtureIsolationR5(unittest.TestCase):
         live_rev_after = sorted(p.name for p in (REPO_ROOT / ".brain/reviews").glob("*.json"))
         self.assertEqual(before, after)
         self.assertEqual(live_rev_before, live_rev_after)
+
+
+class TestFutureProofFixtureIsolationR6(unittest.TestCase):
+    """Future-proof fixture isolation regressions added under P07 / TASK-004D."""
+
+    def test_r6_01_completed_to_active_transition_clears_incompatible_fields(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_fixture(Path(td))
+            p07_path = root / ".brain/phases/P07.json"
+            original = _read_json(p07_path)
+            self.assertEqual(original["status"], "completed")
+            self.assertIn("completed_at", original)
+
+            ev_id = _allocate_synthetic_ids(root / ".brain/evidence", "EV", 1)[0]
+            _write_json(
+                root / f".brain/evidence/{ev_id}.json",
+                _make_valid_evidence(ev_id, "recorded", associated_refs=["P07"]),
+            )
+            active = _make_active_phase_dict(original, ev_ids=[ev_id])
+            self.assertEqual(active["status"], "active")
+            self.assertNotIn("completed_at", active)
+            self.assertNotIn("historical_completion", active)
+            self.assertNotIn("review_ids", active)
+            self.assertTrue(all(not c["met"] for c in active["completion_conditions"]))
+            _write_json(p07_path, active)
+            report = _run_validator(root)
+            self.assertTrue(report["passed"], report["findings"])
+
+    def test_r6_02_multiple_completed_operational_phases_pass(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            fake_repo = Path(td) / "multi_completed_repo"
+            fake_repo.mkdir()
+            _make_fixture(fake_repo)
+            phase_files = sorted((fake_repo / ".brain/phases").glob("P*.json"))
+            baseline_completed = sum(
+                1 for pf in phase_files if _read_json(pf).get("status") == "completed"
+            )
+            p12_path = fake_repo / ".brain/phases/P12.json"
+            target_path = p12_path
+            if _read_json(p12_path).get("status") == "completed":
+                for pf in phase_files:
+                    if _read_json(pf).get("status") not in ("completed", "historically_reported_completed"):
+                        target_path = pf
+                        break
+            target_data = _read_json(target_path)
+            target_id = target_data["id"]
+            was_completed = target_data.get("status") == "completed"
+            expected_completed = baseline_completed + (0 if was_completed else 1)
+
+            ev_id = _allocate_synthetic_ids(fake_repo / ".brain/evidence", "EV", 1, start=9201)[0]
+            rev_id = _allocate_synthetic_ids(fake_repo / ".brain/reviews", "REV", 1, start=9201)[0]
+            _write_json(
+                fake_repo / f".brain/evidence/{ev_id}.json",
+                _make_valid_evidence(ev_id, "verified", associated_refs=[target_id]),
+            )
+            _write_json(
+                fake_repo / f".brain/reviews/{rev_id}.json",
+                _make_valid_review(rev_id, "pass", [ev_id], git_commit="cbb0ad7"),
+            )
+            _write_json(target_path, _complete_phase_dict(target_data, [ev_id], [rev_id]))
+            with mock.patch.object(sys.modules[__name__], "REPO_ROOT", fake_repo):
+                with tempfile.TemporaryDirectory() as iso_td:
+                    root = _make_fixture(Path(iso_td))
+                    TestReviewRevisionIntegrityR2._init_temp_git(root)
+                    report = _run_validator(root, check_git=True)
+                    self.assertTrue(report["passed"], report["findings"])
+                    self.assertEqual(
+                        report["stats"]["status_counts"].get("completed", 0),
+                        expected_completed,
+                    )
+                    copied_target = _read_json(root / f".brain/phases/{target_id}.json")
+                    self.assertEqual(copied_target["status"], "completed")
+                    self.assertEqual(copied_target["evidence_ids"], [ev_id])
+                    self.assertEqual(copied_target["review_ids"], [rev_id])
+
+    def test_r6_03_allocator_avoids_existing_review_and_evidence_id_collisions(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_fixture(Path(td))
+            ev_dir = root / ".brain/evidence"
+            rev_dir = root / ".brain/reviews"
+            _write_json(ev_dir / "EV-9101.json", _make_valid_evidence("EV-9101", "recorded"))
+            _write_json(rev_dir / "REV-9101.json", _make_valid_review("REV-9101", "pass", ["EV-9101"]))
+            _write_json(rev_dir / "REV-9102.json", _make_valid_review("REV-9102", "pass", ["EV-9101"]))
+            # Mismatched filename carrying internal id REV-9103 must also be skipped.
+            _write_json(rev_dir / "legacy_review_alias.json", _make_valid_review("REV-9103", "pass", ["EV-9101"]))
+
+            new_evs = _allocate_synthetic_ids(ev_dir, "EV", 2, start=9101)
+            new_revs = _allocate_synthetic_ids(rev_dir, "REV", 2, start=9101)
+            self.assertEqual(new_evs, ["EV-9102", "EV-9103"])
+            self.assertEqual(new_revs, ["REV-9104", "REV-9105"])
+            self.assertEqual(_read_json(ev_dir / "EV-9101.json")["verification_status"], "recorded")
+
+    def test_r6_04_increasing_operational_review_counts_supported(self) -> None:
+        r5 = TestGitFixtureIsolationR5()
+        for shas in (["cbb0ad7"], ["5c88169", "1accf07", "cbb0ad7"], ["5c88169", "1accf07", "cbb0ad7", "8bc1fae", "f8652cc"]):
+            with tempfile.TemporaryDirectory() as td:
+                fake_repo, rev_ids, _, base_count = r5._build_future_repo(Path(td), shas)
+                with mock.patch.object(sys.modules[__name__], "REPO_ROOT", fake_repo):
+                    with tempfile.TemporaryDirectory() as iso_td:
+                        root = _make_fixture(Path(iso_td))
+                        TestReviewRevisionIntegrityR2._init_temp_git(root)
+                        report = _run_validator(root, check_git=True)
+                        self.assertTrue(report["passed"], report["findings"])
+                        self.assertEqual(report["stats"]["review_commit_refs_checked"], base_count + len(rev_ids))
+
+    def test_r6_05_inherited_evidence_associations_preserved(self) -> None:
+        live_ev_refs = {
+            p.name: _read_json(p).get("associated_refs")
+            for p in sorted((REPO_ROOT / ".brain/evidence").glob("*.json"))
+        }
+        live_rev_supp = {
+            p.name: _read_json(p).get("supporting_evidence_ids")
+            for p in sorted((REPO_ROOT / ".brain/reviews").glob("*.json"))
+        }
+        r5 = TestGitFixtureIsolationR5()
+        with tempfile.TemporaryDirectory() as td:
+            fake_repo, _, _, _ = r5._build_future_repo(Path(td), ["5c88169", "cbb0ad7"])
+            with mock.patch.object(sys.modules[__name__], "REPO_ROOT", fake_repo):
+                with tempfile.TemporaryDirectory() as iso_td:
+                    root = _make_fixture(Path(iso_td))
+                    TestReviewRevisionIntegrityR2._init_temp_git(root)
+                    for name, refs in live_ev_refs.items():
+                        self.assertEqual(_read_json(root / ".brain/evidence" / name).get("associated_refs"), refs)
+                    for name, supp in live_rev_supp.items():
+                        self.assertEqual(_read_json(root / ".brain/reviews" / name).get("supporting_evidence_ids"), supp)
+                    self.assertTrue(_run_validator(root, check_git=True)["passed"])
+
+    def test_r6_06_live_repo_strictly_immutable_under_r6_helpers(self) -> None:
+        tracked = (
+            sorted((REPO_ROOT / ".brain/phases").glob("P*.json"))
+            + sorted((REPO_ROOT / ".brain/evidence").glob("*.json"))
+            + sorted((REPO_ROOT / ".brain/reviews").glob("*.json"))
+        )
+        before = {p: hashlib.sha256(p.read_bytes()).hexdigest() for p in tracked}
+        r5 = TestGitFixtureIsolationR5()
+        with tempfile.TemporaryDirectory() as td:
+            fake_repo, _, _, _ = r5._build_future_repo(Path(td), ["cbb0ad7"])
+            p07_active = _make_active_phase_dict(_read_json(fake_repo / ".brain/phases/P07.json"), ev_ids=[])
+            _write_json(fake_repo / ".brain/phases/P07.json", p07_active)
+            _run_validator(fake_repo, check_git=False)
+        after = {p: hashlib.sha256(p.read_bytes()).hexdigest() for p in tracked}
+        self.assertEqual(before, after)
+
+    def test_r6_07_intentional_invalid_evidence_still_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_fixture(Path(td))
+            ev_rec, ev_unrel = _allocate_synthetic_ids(root / ".brain/evidence", "EV", 2)
+            _write_json(
+                root / f".brain/evidence/{ev_rec}.json",
+                _make_valid_evidence(ev_rec, "recorded", associated_refs=["P12"]),
+            )
+            _write_json(
+                root / f".brain/evidence/{ev_unrel}.json",
+                _make_valid_evidence(ev_unrel, "verified", associated_refs=["P59"]),
+            )
+            p12_path = root / ".brain/phases/P12.json"
+            _write_json(p12_path, _complete_phase_dict(_read_json(p12_path), [ev_rec, ev_unrel]))
+            codes = _error_codes(_run_validator(root))
+            self.assertIn("UNVERIFIED_COMPLETION_EVIDENCE", codes)
+            self.assertIn("UNRELATED_EVIDENCE_REF", codes)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -4,7 +4,7 @@
 **Version:** `1.0.0`  
 **Status:** `ACTIVE — RATIFIED BY PROJECT OWNER`  
 **Ratification Date:** `2027-01-01`  
-**Phase / Task:** `P06` (Research Governance Foundation — **`COMPLETED`**, owner-approved `2027-01-01`) / `TASK-001`–`TASK-007-R6` completed (`REV-001`, `PASS` at `bdf381c`; `EV-004` verified)  
+**Phase / Task:** `P07` (Repository Layout, Licensing & Packaging — **`completed`** `2027-01-01`, `REV-002` / `EV-005`, owner-approved closure); `P08`–`P59` `planned` *(separate authorization required for `P08`)*<br>
 **Repository:** `https://github.com/adishxm/MARCUS-1`  
 **Branch:** `research/brain-foundation` (tracks `origin/research/brain-foundation` — verify live)  
 **Date Established:** 2027-01-01  
@@ -68,7 +68,7 @@ MARCUS-1/
 
 Do **not** assume any of the following exist unless verified directly on disk:
 - `src/`, `marcus/`, `models/`, `tokenizer/`, `training/`, `eval/`, `scripts/`, `tests/`, `configs/`, `data/`, `checkpoints/`, `runs/`
-- `LICENSE`, `pyproject.toml`, `Makefile`, CI workflows (`.github/`)
+- `Makefile`, CI workflows (`.github/`) *(note: `LICENSE` added in `4cebb06` and `pyproject.toml` metadata spec added in `62868da`, while `src/marcus/` and installability remain deferred)*
 - Any planned controller CLI or automated validator script.
 
 ### 2.3 Critical Environment Trap (Windows PowerShell 5.1)
@@ -216,20 +216,31 @@ If a session crashes, times out, hits a power loss, or stops mid-task, the resum
 - `1accf07` (`2027-01-01`) — **`P06 / TASK-007`–`007-R1` Static Governance Validator (`IMPLEMENTED`):** Added read-only validator (`.brain/validators/validate_governance.py`), 83 regression tests, evidence association, and verified-evidence enforcement.
 - `cbb0ad7` (`2027-01-01`) — **`P06 / TASK-007-R2` Review Revision Integrity (`IMPLEMENTED`):** Enforced real Git commit verification for `reviewed_revision.git_commit` (`MISSING_REVIEW_GIT_COMMIT`) and expanded regression suite to 93 tests.
 - `bdf381c` (`2027-01-01`) — **`P06 / TASK-007-R3`–`R5` Evidence, Canonical Hashes & Git Fixture Isolation (`REVIEWED PASS`):** Reconciled `EV-001`–`EV-003` (`recorded`), `P06-ARTIFACT-MANIFEST.md`, `P06-AUDIT.md`, canonical Git blob hashes, and deterministic Git fixture isolation (`107` tests). Independently verified by **ChatGPT Codex** (`REV-001`, `EV-004`).
-- **Branch tracking (verified at `TASK-007-R6`):** `research/brain-foundation` tracks `origin/research/brain-foundation`.
+- `40652e5` (`2027-01-01`) — **`P06` Formal Closure (`COMPLETED`):** Closed `P06` with owner approval (`Aditya Kumar Sharma`), `REV-001` (`pass`), and verified `EV-004`.
+- `05ed548` (`2027-01-01`) — **Merge PR #1 (`main` & `research/repository-foundation` baseline):** Merged `P06` Governance Foundation.
+- `f8652cc` (`2027-01-01`) — **`P07 / TASK-001` Licensing ADR (`COMPLETED`):** Accepted `ADR-001` (`Apache-2.0` for original code, training engine, and `.brain/` framework; model weights deferred pending `UD-002`).
+- `fb007e8` (`2027-01-01`) — **`P07 / TASK-002` Architecture ADR (`COMPLETED`):** Accepted `ADR-002` (resolving `UD-011` with hybrid modular research architecture under `src/marcus/`).
+- `4cebb06` (`2027-01-01`) — **`P07 / TASK-003A` Official Root License (`COMPLETED`):** Added verbatim official `Apache-2.0` `LICENSE` and synchronized `P07` governance records.
+- `8f5b879` (`2027-01-01`) — **`P07 / TASK-003B` README & Visual Identity (`COMPLETED`):** Replaced placeholder `README.md`, integrated adaptive SVG wordmarks (`docs/assets/marcus-1-{dark,light}.svg`).
+- `9514699` (`2027-01-01`) — **`P07 / TASK-003` Diagram Correction (`COMPLETED`):** Refined Proposed Architecture Mermaid diagram to vertical `flowchart TD` layout.
+- `62868da` (`2027-01-01`) — **`P07 / TASK-004A` Packaging Specification (`COMPLETED`):** Added minimal PEP 517/518/621/639 `pyproject.toml` (`marcus-1` / `src/marcus`, `dependencies = []`, `namespaces = false`); `src/marcus/` and installability remain deferred.
+- `61151b1` (`2027-01-01`) — **`P07 / TASK-004B` Licensing Gate Clarification (`COMPLETED`):** Reconciled `P07` / `P18` licensing gate and documentation (owner-authorized for clarification only); independently reviewed by ChatGPT Codex in `REV-002` (`pass`) / `EV-005` (`verified`).
+- `65d6740` (`2027-01-01`) — **`P07 / TASK-004C` Independent Review Recording (`COMPLETED`):** Recorded `EV-005.json`, `REV-002.json`, and `P07-AUDIT.md` (ChatGPT Codex review of `61151b1`).
+- **Branch tracking (verified at `P07` formal closure):** Active branch `research/repository-foundation` tracks `origin/research/repository-foundation`.
 
-### 9.2 Phase `P06` Closure Status (`completed`, `2027-01-01`)
-- **`P06` — Research Governance, Hygiene, Schemas & Roadmap:** **Formally closed (`completed`)** on `2027-01-01` with explicit owner approval (**Aditya Kumar Sharma**, decision: `Approve P06 closure`), independent technical review **`REV-001` (`pass`, ChatGPT Codex at `bdf381c`)**, and verified primary completion evidence **`EV-004`**. Historical implementation-agent snapshots `EV-001`–`EV-003` remain preserved unmodified (`recorded`, `cbb0ad7`).
-- `P00`–`P05` remain **`historically_reported_completed`** (`evidence_verified: false`); `P07`–`P59` remain **`planned`**. `P06` closure does **not** authorize `P07`, training, expenditure, or publication.
+### 9.2 Closed Phases (`P06`, `P07`) & Open Phase Range
+- **`P06` — Research Governance, Hygiene, Schemas & Roadmap:** **Formally closed (`completed`)** on `2027-01-01` with explicit owner approval (**Aditya Kumar Sharma**), `REV-001` (`pass`, ChatGPT Codex at `bdf381c`), and verified `EV-004`. Historical snapshots `EV-001`–`EV-003` remain preserved unmodified (`recorded`, `cbb0ad7`).
+- **`P07` — Repository Layout, Licensing & Packaging:** **Formally closed (`completed`)** on `2027-01-01T15:41:46+05:30` with explicit owner approval (**Aditya Kumar Sharma**, `"Approve P07 closure"`), `REV-002` (`pass`, ChatGPT Codex at `61151b1`), and verified `EV-005` (`P07-AUDIT.md`). Authorization applies exclusively to `P07` closure (does **not** authorize `P08`). Package build/install remain unverified; `UD-001` remains partially resolved (model weights deferred pending `P18 / UD-002`); no dataset approved.
+- `P00`–`P05` remain **`historically_reported_completed`** (`evidence_verified: false`); `P08`–`P59` remain **`planned`**.
 
 ### 9.3 Proposed Future Capabilities & Open Work `[FUTURE]`
 - Executable controller & runtime enforcement (`brain.py`) — strictly **`P08`**, not yet implemented.
-- Repository baseline items not yet created: `LICENSE` (`UD-001`), expanded `README.md`, optional ADR mirroring ratification in `.brain/decisions/`.
+- Optional ADR mirroring ratification in `.brain/decisions/`; `src/marcus/` package implementation and editable-install verification (deferred until later phases).
 - Hardware benchmark scripts & measured RTX 4050 baselines (tokens/sec, VRAM, `bf16` vs `fp16` vs `fp32`, Windows `torch.compile`).
-- Dataset provenance/licensing (`UD-002`), downloads, splitting, and contamination tooling.
+- Dataset provenance/licensing (`UD-002` under `P18`), downloads, splitting, and contamination tooling (no dataset approved).
 - Independent tokenizer design/training/fertility evaluation (`UD-003`, `UD-014`).
 - PyTorch Transformer implementation, test suite, training/evaluation pipelines, weights, checkpoints, benchmarks, and Hugging Face releases.
 
 ### 9.4 Immediate Next Step
-1. Commit the formal **`P06`** closure records when authorized by the owner. **`P07`** (repository layout, license `UD-001`, packaging spec) is the next dependency-ready phase (`planned`, requires separate owner authorization to start). Keep `brain.py` runtime enforcement in **`P08`**.
+1. Verify and commit **`P07` formal closure** (`P07.json`, `PROJECT.md`, `START-HERE.md`, `ROADMAP.md`, `P07-AUDIT.md`, `README.md`). Do **not** begin **`P08`** without separate explicit owner authorization.
 2. **Do not** install packages, download datasets, train models, perform destructive cleanup, spend money, or publish anything without explicit task/gate authorization.

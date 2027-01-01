@@ -4,7 +4,7 @@
 **Version:** `1.0.0`  
 **Status:** `ACTIVE — RATIFIED BY PROJECT OWNER`  
 **Ratification Date:** `2027-01-01`  
-**Phase / Task:** `P06` (Research Governance Foundation — **`COMPLETED`**, owner-approved `2027-01-01`) / `TASK-001`–`TASK-007-R6` completed (`REV-001`, `PASS` at `bdf381c`; `EV-004` verified)  
+**Phase / Task:** `P07` (Repository Layout, Licensing & Packaging — **`completed`** `2027-01-01`, `REV-002` / `EV-005`, owner-approved closure); `P08`–`P59` `planned` *(separate authorization required for `P08`)*<br>
 **Owner:** Aditya Kumar Sharma  
 **Repository:** `https://github.com/adishxm/MARCUS-1`  
 **Hugging Face Namespace:** `adishxm-ai`  
@@ -28,7 +28,7 @@
 | **Source Code Host** | `https://github.com/adishxm/MARCUS-1` | `[VERIFIED FACT]` |
 | **Model / Tokenizer Host** | Hugging Face — `adishxm-ai` | `[VERIFIED FACT]` (stated target; no uploads exist yet) |
 | **Governance Root** | `.brain/` (19 structured research directories + 3 founding docs) | `[VERIFIED FACT]` |
-| **License** | **UNDECIDED** (no `LICENSE` file exists in repository root yet) | `[UNRESOLVED]` |
+| **License** | **PARTIALLY RESOLVED (`ADR-001`):** Original code, training engine & `.brain/` framework = `Apache-2.0` (verbatim official root `LICENSE` added in `P07 / TASK-003A`); model weights = **DEFERRED** pending dataset rights review (`UD-002`). | `[APPROVED REQUIREMENT]` (`ADR-001`, `2027-01-01`) |
 | **Current Phase** | `P06` — Research Governance Foundation (inspect `.brain/START-HERE.md` Sec. 9 + live `git` for task status) | `[VERIFIED FACT]` (persistent scope) |
 
 ---
@@ -243,7 +243,7 @@ MARCUS-1 succeeds in **tiers**, none of which are currently achieved (`[FUTURE]`
 - Storage tight (**historical `2027-01-01` baseline:** `26.47 GiB` free on `C:`, `.venv` `3.26 GiB`; **recheck live via `Get-PSDrive C` before heavy operations**).
 - Dual Python trap: System `PATH` resolves to Python `3.10.11`; project `.venv` is Python `3.12.16` with CUDA `13.2`.
 - ML `.gitignore` hygiene rules were added and verified in commit `e9203a5` (`TASK-002` / `002-R1`); pre-existing global `*.log` rule remains active (store committed evidence transcripts as `.md`/`.txt`/`.json`).
-- Missing root `LICENSE` file and placeholder `README.md` (`# MARCUS-1`, 10 bytes) *(verify live if changed)*.
+- Verbatim official `Apache-2.0` root `LICENSE` (`4cebb06`), expanded `README.md` with brand SVGs (`8f5b879`, diagram refined `9514699`), and minimal `pyproject.toml` packaging specification (`62868da`) exist; `src/marcus/` implementation and package installability remain unverified/deferred. `P07` is formally **`completed`** (`2027-01-01T15:41:46+05:30`, `REV-002` `pass` / `EV-005`, owner approval `"Approve P07 closure"`).
 - Key tooling packages (`pytest`, `tokenizers`/`sentencepiece`, `safetensors`, `datasets`, `ruff`) were not in the `requirements.txt` baseline — any additions require approval and `requirements.txt` updates.
 - No automated validation/controller CLI exists yet *(verify live)*.
 
@@ -253,8 +253,8 @@ The following decisions are **explicitly open** and must be resolved in future t
 
 | ID | Decision Needed | Options / Tradeoffs | Why Blocked / Needed Before |
 | :--- | :--- | :--- | :--- |
-| **UD-001** | Code & Model Weight License(s) | MIT / Apache-2.0 for code; Apache-2.0 / MIT / custom open research license for weights (verify compatibility with training dataset licenses). | Before public publication & dataset selection. |
-| **UD-002** | Dataset Sources & Exact Licenses | Candidate open English, Hinglish, story, chat, code (Python/C), math, and reasoning corpora — exact revisions and redistribution rights. | Before downloading any data or fitting tokenizer. |
+| **UD-001** | Code & Model Weight License(s) *(Partially Resolved via `ADR-001`)* | **Source-code licensing: `RESOLVED` (`Apache-2.0`)** for original source code, training engine, and original `.brain/` framework (`ADR-001`, owner-approved `2027-01-01`; verbatim official root `LICENSE` added in `P07 / TASK-003A`). **Model-weight licensing: `DEFERRED`** pending `P18 / UD-002` dataset rights review; third-party datasets retain their source licenses; publications and MARCUS branding remain separate. | Weights decided before public model release (`Policy #8`); dataset rights verified under `P18` before acquisition/tokenizer fitting. |
+| **UD-002** | Dataset Sources & Exact Licenses | Candidate open English, Hinglish, story, chat, code (Python/C), math, and reasoning corpora — exact revisions, source licenses, and redistribution rights (including derived weights/tokenized shards). No dataset approved yet. | Before downloading any data or fitting tokenizer (`P18`). |
 | **UD-003** | Exact Tokenizer Algorithm & Vocabulary Size | Byte-level BPE vs Unigram; custom implementation vs `tokenizers` library; vocab size (e.g., 4k–32k) vs embedding VRAM & Hinglish/code fertility. | Before data packing & model sizing. |
 | **UD-004** | Final Architecture Variant for `Base` (initial primary public release candidate, provisional `20M–40M`) / other tiers | `RoPE + RMSNorm + SwiGLU + GQA` vs reproducible GPT-2 baseline; tied vs untied embeddings; context length (e.g., 256 / 512 / 1024). | After hardware benchmark & `Nano` ablation. |
 | **UD-005** | Target Parameter Count & Token Budget for Main Pretraining (~5–6h target, flexible) | Larger Chinchilla-balanced vs smaller overtrained model; requires measured RTX 4050 tokens/sec under documented compute budgets (do not assume unmeasured durations). | After P0x hardware benchmark. |
@@ -263,7 +263,7 @@ The following decisions are **explicitly open** and must be resolved in future t
 | **UD-008** | Base Pretraining vs Post-Training (SFT) Scope | Whether conversation/instruction formatting belongs in base pretraining or a separate SFT stage for `MARCUS-1`. | Before designing evals & formatting datasets. |
 | **UD-009** | Weight Serialization Format for Release | `safetensors` (safer, requires adding dependency) vs PyTorch `.pt` `state_dict`. | Before release pipeline design. |
 | **UD-010** | `.brain/` Record Templates & Naming Conventions *(Schemas, Templates & Static Validator Completed)* | **Completed (`P06` closed `2027-01-01`):** 8 Draft 2020-12 schemas (`d1f9767`, `7f13c54`), 8 reusable templates + guide (`8bc1fae`), and static governance validator (`1accf07`, `cbb0ad7`, `bdf381c`, `REV-001` / `EV-004`). **Still open:** `P08` runtime controller (`brain.py`). | `P08` runtime controller. |
-| **UD-011** | Repository Directory Layout for Code & Tests | e.g., `src/marcus/`, `configs/`, `scripts/`, `tests/` vs flat layout — keep simple for owner learning. | Before writing first Python source files. |
+| **UD-011** | Repository Directory Layout for Code & Tests *(Resolved via `ADR-002`)* | **RESOLVED (`ADR-002`, owner-approved `2027-01-01`):** Hybrid modular research architecture — `src/marcus/` (`import marcus`), YAML `configs/{models,training,datasets,tokenizer,evaluation,experiments}/`, thin `scripts/`, mirrored stdlib `unittest` `tests/`, `data/`, `artifacts/`, `setuptools` backend, progressive directory creation, `.brain/` separate. Source dirs/files not created yet. | Packaging spec (`P07 / TASK-004`); progressive creation starting in later phases. |
 | **UD-012** | Cloud Compute Fallback Policy | Strictly local laptop GPU only, or optional owner-approved cloud GPU later for `Plus`, `Research`, `XL`, or `1B` long-term objectives? | Before scaling beyond RTX 4050 limits. |
 | **UD-013** | Fine-Grained Disposable Artifact Cleanup Rules *(Core Policy Items Ratified)* | **RATIFIED (`2027-01-01`):** `8 GiB` free-space reserve on `C:`, `15-minute` GPU / `1 GiB` write autonomous limits outside approved batches, best+latest checkpoint retention, and permanent preservation of failed experiment reports. **Still open (`[PROPOSED]`):** exact cleanup triggers/automation for redundant checkpoints, temp tensors, download caches, intermediate datasets, and debug artifacts. | Before automated cleanup or heavy dataset/training cycles. |
 | **UD-014** | Hinglish Evaluation & Normalization Standard | Human rubric + BPB on held-out Romanized Hinglish; whether to normalize spelling variants or preserve raw diversity. | Before tokenizer & eval benchmark freeze. |

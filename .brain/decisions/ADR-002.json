@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0.0",
+  "record_type": "decision",
+  "id": "ADR-002",
+  "title": "MARCUS-1 Repository Architecture (UD-011 — Hybrid Modular Research Layout)",
+  "status": "accepted",
+  "context": "MARCUS-1 requires a clean, scalable, educational Python repository layout before writing source code, packaging specs (P07 / TASK-004), or Transformer modules (P24-P28). Key constraints: single Windows 11 laptop with RTX 4050 Laptop GPU (6141 MiB VRAM) and 15.71 GiB physical RAM, tight C: storage (Policy #1 >=8 GiB free reserve), Windows PowerShell 5.1, project .venv Python 3.12.16 (avoiding system Python 3.10.11), owner background in C and DSA in C learning Python/ML, offline training/inference goals, existing .brain/ governance root, and Apache-2.0 source-code licensing (ADR-001). Primary references studied in TASK-002A include Karpathy nanoGPT/nanochat, Meta llama-models, Hugging Face transformers, EleutherAI gpt-neox, Lightning AI LitGPT, PyTorch torchtune, and the PyPA src-layout vs flat-layout guide. This ADR resolves UD-011 without creating source directories, config files, LICENSE, or pyproject.toml yet.",
+  "alternatives": [
+    {
+      "option": "A. Flat educational repository (nanoGPT-style root modules)",
+      "tradeoffs": "Highest initial simplicity (zero install step, model.py/train.py at root). Breaks down as soon as tokenizer, data pipelines, profiling, evaluation, memorization checks, exports, and tests grow: causes root clutter, local import shadowing risks, weaker packaging verification, and poorer agent context isolation."
+    },
+    {
+      "option": "B. Pure modular Python src-layout package only",
+      "tradeoffs": "Strong import reliability, packaging hygiene, and testability via src/marcus/. However, without dedicated top-level configs/, scripts/, data/, and artifacts/ boundaries, experimental run scripts, YAML presets, dataset prep scripts, and notebooks have no clear home separate from the installable library."
+    },
+    {
+      "option": "C. Research-oriented monorepo (multiple independent packages)",
+      "tradeoffs": "Scales across large multi-team platforms with separate release cadences, but introduces premature workspace complexity, extra editable-install friction on Windows PowerShell 5.1, cross-package version drift, and high cognitive overhead for a single researcher."
+    },
+    {
+      "option": "D. Hybrid modular research architecture (src/marcus/ + configs/ + scripts/ + tests/ + data/ + artifacts/ + .brain/)",
+      "tradeoffs": "Combines PyPA src/ import safety, LitGPT-style config-driven single model family, and torchtune/nanochat separation of reusable library code vs thin runnable scripts and YAML configs while preserving .brain/ outside the installable package. Slightly more initial packaging setup (pyproject.toml with setuptools editable install) than a flat repo, and requires strict discipline not to create empty directories prematurely."
+    }
+  ],
+  "chosen_approach": "Adopt Option D — Hybrid modular research architecture with Python import name 'marcus' under 'src/marcus/', YAML configuration format under future 'configs/{models,training,datasets,tokenizer,evaluation,experiments}/', thin runnable entry points in future 'scripts/', mirrored stdlib 'unittest' test suites in future 'tests/{unit,math,integration,fixtures}/' (CPU offline unit/math separate from GPU-dependent tests), dataset storage root 'data/' (tracked manifests/ and scripts/; gitignored raw/processed/tokenized/), generated artifact root 'artifacts/' (gitignored checkpoints/runs/profiles/exports/), 'setuptools' build backend for future pyproject.toml, and existing '.brain/' kept strictly outside the installable Python package. Create directories progressively only when their corresponding implementation phase requires them.",
+  "rationale": "Option D best satisfies all 18 owner-approved criteria: (1) One shared parameterized model implementation driven by separate model and training YAML configs supports Pico, Nano, Micro, Mini, Base, Plus, Research, Instruct, Code, Math, XL, 1B, and future variants without duplicating architecture code; (2) src/marcus/ eliminates flat-layout shadowing bugs and keeps imports cleanly acyclic (DAG layering analogous to C modules/headers without circular #include); (3) Using stdlib unittest, pyyaml, and setuptools minimizes new dependencies (all already available in requirements.txt / stdlib); (4) Isolating optional deps (export, quantization, UI/MARCUS Studio) and separating offline CPU unit/math tests from GPU tests preserves fast deterministic verification; (5) Separating data/ and artifacts/ aligns directly with root .gitignore rules and Policy #1 (>=8 GiB reserve); and (6) Keeping .brain/ outside src/marcus/ prevents governance coupling to model implementation.",
+  "consequences": [
+    "Approved Decisions Recorded (18/18): (1) Hybrid modular research architecture; (2) Python import name 'marcus'; (3) Source directory 'src/marcus/'; (4) Configuration format YAML; (5) Initial testing framework stdlib 'unittest'; (6) Build backend 'setuptools'; (7) Generated artifact root 'artifacts/'; (8) Dataset storage root 'data/'; (9) Progressive directory creation; (10) Shared parameterized model implementation; (11) Configuration-driven model variants; (12) Separate model and training configurations; (13) Offline CPU unit and mathematical tests; (14) Separate GPU-dependent tests; (15) No circular imports; (16) No implicit pretrained-weight downloads; (17) Governance (.brain/) separated from model implementation; (18) Maintain the ratified 8 GiB free-storage reserve (Policy #1).",
+    "Approved Future Configuration Hierarchy: configs/models/, configs/training/, configs/datasets/, configs/tokenizer/, configs/evaluation/, configs/experiments/ (created progressively only when needed).",
+    "Module Dependency Boundaries (strict acyclic DAG): core -> (stdlib/minimal deps); tokenizer -> core; data -> core, tokenizer; model -> core (independent of data, training, eval, inference, CLI, and dashboards/UI); profiling -> core; training -> core, model, data, profiling; eval -> core, model, tokenizer, data; inference -> core, model, tokenizer; export -> core, model, tokenizer (optional deps isolated); cli/scripts -> orchestration layers; outer studio/notebooks/docs -> never imported by src/marcus/.",
+    "Configuration Validation & Model-Family Extensibility: ModelConfig dataclasses in src/marcus/core/ validate invariants (e.g., d_model % n_heads == 0, n_heads % n_kv_heads == 0, positive lengths/dims, explicit random-init seed, no hidden pretrained downloads) and are loaded from YAML presets separate from training configs. Pico..Research and future XL/1B/Instruct/Code/Math reuse the same Transformer implementation via config and post-training/data presets; resolved configs are snapshotted alongside checkpoints for reproducibility.",
+    "Development Workflow & Build Caveat: Future development uses editable installation of src/marcus/ (documented in P07 / TASK-004 pyproject.toml spec). Do NOT assume isolated PEP 517 builds require zero additional dependency downloads on offline machines (e.g., pip build isolation may fetch setuptools/wheel unless --no-build-isolation is used with preinstalled tools).",
+    "Testing Separation: Offline CPU unit and mathematical correctness tests (shapes, causal mask non-leak, finite-diff grads, RoPE norm, softmax stability, BPB invariance) run without network or GPU; GPU-dependent tests (CUDA, AMP, VRAM, thermal) live separately and require explicit hardware availability.",
+    "Storage & Hygiene: Generated heavy artifacts live under gitignored artifacts/ (checkpoints, runs, profiles, exports) and raw/processed/tokenized data under gitignored data/ subtrees, keeping data/manifests/ and data/scripts/ trackable while enforcing Policy #1 (>=8 GiB free on C:), Policy #5 (best+latest checkpoints), and Policy #6 (permanent failure reports).",
+    "No premature abstractions, microservices, or empty placeholder directories: directories are created only when their implementation phase begins.",
+    "UD-011 is RESOLVED by ADR-002. UD-001 remains PARTIALLY RESOLVED (ADR-001: Apache-2.0 code, weights deferred). All other unresolved decisions (UD-002..UD-010, UD-012..UD-014) remain unchanged.",
+    "Limitations: This ADR defines architecture only — no src/, configs/, tests/, LICENSE, or pyproject.toml files exist yet. Editable-install behavior on Windows PowerShell 5.1 with .venv Python 3.12.16 must be verified empirically when packaging is implemented."
+  ],
+  "approval_status": "owner_approved",
+  "approved_by": "Aditya Kumar Sharma",
+  "approved_at": "2027-01-01T14:28:35+05:30",
+  "superseded_decisions": [],
+  "superseded_by": null,
+  "related_policies": [
+    "Policy #1",
+    "Policy #5",
+    "Policy #6",
+    "Policy #8"
+  ],
+  "evidence_ids": [],
+  "notes": "Owner explicitly approved ADR-002 on 2027-01-01 (Aditya Kumar Sharma; decision: 'Approve ADR-002'; approved_at records task authorization receipt timestamp 2027-01-01T14:28:35+05:30). Resolves UD-011. Follows TASK-002A read-only research and design proposal. No source directories, config files, LICENSE (TASK-003), or pyproject.toml (TASK-004) are created by TASK-002B. Does NOT authorize dependency installs, dataset downloads, training (Policy #7), public releases (Policy #8), or expenditure (Policy #9). Pending independent verification and commit of TASK-002."
+}

@@ -5,43 +5,50 @@
   "title": "Repository Layout, License (UD-001) & Packaging Spec",
   "release_tier": "CORE",
   "objectives": [
-    "Select repository code and model-weight license(s) resolving UD-001.",
+    "Document original source-code licensing (Apache-2.0, ADR-001) and preserve model-weight licensing deferral under UD-001 pending P18/UD-002 dataset rights verification.",
     "Freeze Python source/test/config layout (UD-011), replace placeholder README.md, and specify pyproject.toml."
   ],
   "dependencies": [
     "P06"
   ],
   "optional_dependencies": [],
-  "status": "planned",
+  "status": "completed",
+  "completed_at": "2027-01-01T15:41:46+05:30",
   "tasks": [
     {
       "task_id": "TASK-001",
       "title": "Draft and decide ADR for code and weight licensing (UD-001)",
-      "status": "planned"
+      "status": "completed",
+      "commit_sha": "f8652cc"
     },
     {
       "task_id": "TASK-002",
       "title": "Draft and decide ADR for src/tests/configs directory layout (UD-011)",
-      "status": "planned"
+      "status": "completed",
+      "commit_sha": "fb007e8"
     },
     {
       "task_id": "TASK-003",
       "title": "Add root LICENSE file and expand README.md with verified project facts",
-      "status": "planned"
+      "status": "completed",
+      "commit_sha": "9514699"
     },
     {
       "task_id": "TASK-004",
       "title": "Write packaging specification avoiding unapproved dependency additions",
-      "status": "planned"
+      "status": "completed",
+      "commit_sha": "62868da"
     }
   ],
   "acceptance_criteria": [
     "Accepted owner-signed ADRs exist for UD-001 and UD-011.",
     "Root LICENSE matches chosen SPDX identifier.",
-    "README.md states real status and honest limitations without fabricated claims."
+    "README.md states real status and honest limitations without fabricated claims.",
+    "Minimal standards-compliant pyproject.toml (PEP 517/518/621/639, marcus-1 / src/marcus, zero new runtime deps, namespaces=false) parses cleanly and passes setuptools metadata checks without modifying requirements.txt."
   ],
   "required_evidence": [
-    "Accepted ADRs in .brain/decisions/, root LICENSE file, README diff check."
+    "Accepted ADRs in .brain/decisions/, root LICENSE file, README diff check.",
+    "TOML parse check (Python 3.12 tomllib), setuptools config validation output, privacy check, and static governance validator PASS for pyproject.toml (actual build/install deferred until src/marcus/ exists)."
   ],
   "learning_objectives": [
     "Understand open-source SPDX licenses (MIT/Apache-2.0) and Python package layout vs C Makefile/src/include layout."
@@ -91,17 +98,32 @@
     "independent_review_required": true,
     "owner_approval_required": true,
     "criteria": [
-      "Confirm license compatibility with planned training dataset redistribution."
+      "Original source-code licensing is documented (Apache-2.0 in ADR-001 and root LICENSE).",
+      "Apache-2.0 licensing boundaries are preserved (no automatic relicensing of third-party code, data, weights, publications, or branding).",
+      "Third-party datasets retain their respective source licenses.",
+      "Model-weight licensing remains deferred under UD-001 pending UD-002.",
+      "Dataset-specific licensing and redistribution rights must be verified before acquisition or tokenizer fitting under P18."
     ]
   },
   "completion_conditions": [
     {
       "description": "UD-001 and UD-011 ADRs accepted",
-      "met": false
+      "met": true
     },
     {
       "description": "LICENSE and README.md verified and reviewed",
-      "met": false
+      "met": true
+    },
+    {
+      "description": "pyproject.toml packaging specification verified and reviewed (build/install deferred until src/marcus/ exists)",
+      "met": true
     }
-  ]
+  ],
+  "evidence_ids": [
+    "EV-005"
+  ],
+  "review_ids": [
+    "REV-002"
+  ],
+  "notes": "P07 formally closed (completed) on 2027-01-01T15:41:46+05:30 on branch research/repository-foundation (baseline HEAD 65d6740). Explicit owner closure approval: Aditya Kumar Sharma, 2027-01-01, decision: 'Approve P07 closure' (applies exclusively to P07 closure; does NOT authorize P08, package installs, dataset downloads, training, expenditure, or public releases). TASK-001 (ADR-001, UD-001 partial) completed at f8652cc. TASK-002 (ADR-002, resolving UD-011) completed at fb007e8. TASK-003 (Apache-2.0 LICENSE at 4cebb06, README/SVGs at 8f5b879, architecture diagram fix at 9514699) completed at 9514699. TASK-004 (TASK-004A minimal pyproject.toml packaging specification; src/marcus/ and installability deferred) completed at 62868da. TASK-004B licensing gate clarification committed at 61151b1 (owner-authorized 2027-01-01 for clarification only). TASK-004C recorded external independent technical review REV-002 (verdict: pass, ChatGPT Codex at 61151b17b3a0ef115ebe8cd5c67908d6efcef1af) supported by verified evidence EV-005 (committed at 65d6740). All four tasks completed and all three technical completion conditions met. Package build/installation remain unverified. UD-001 remains partially resolved (model weights deferred pending UD-002 dataset rights review under P18; no dataset approved)."
 }

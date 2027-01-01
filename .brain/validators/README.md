@@ -2,7 +2,7 @@
 
 **Phase / Task:** `P06 / TASK-007` (rev. `TASK-007-R1`, `TASK-007-R2`, `TASK-007-R4`/`R5` fixtures)  
 **Validator:** [validate_governance.py](validate_governance.py) (`v1.0.0`)  
-**Regression Tests:** [test_validate_governance.py](test_validate_governance.py) (`107` isolated `unittest` tests)  
+**Regression Tests:** [test_validate_governance.py](test_validate_governance.py) (`114` isolated `unittest` tests)<br>
 **Scope:** Strictly **read-only static validation** — never repairs, modifies, or deletes repository files. Distinct from the future **`P08` `brain.py`** runtime orchestration controller.
 
 ---
@@ -113,7 +113,7 @@ python .brain/validators/validate_governance.py --json
 # CLI help
 python .brain/validators/validate_governance.py --help
 
-# Run full isolated regression suite (107 tests)
+# Run full isolated regression suite (114 tests)
 python -m unittest discover -s .brain/validators -p "test_*.py" -v
 ```
 

@@ -40,6 +40,7 @@
   ],
   "acceptance_criteria": [
     "Zero datasets downloaded before provenance and SPDX license are verified.",
+    "Dataset-specific licensing and redistribution rights (including derived model weights and tokenized shards) are verified before acquisition or tokenizer fitting, preserving respective third-party dataset licenses and keeping UD-001 model-weight licensing deferred until UD-002 dataset rights review completes.",
     "All shortlisted manifests pass brain.py schema validation.",
     "Projected total disk use keeps C: well above ratified 8 GiB reserve (Policy #1)."
   ],
@@ -105,7 +106,11 @@
     {
       "description": "Shortlisted manifests validated and reviewed",
       "met": false
+    },
+    {
+      "description": "Dataset-specific licensing, redistribution rights, and deferred UD-001 model-weight licensing compatibility review documented prior to acquisition or tokenizer fitting (no dataset pre-approved)",
+      "met": false
     }
   ],
-  "notes": "No downloads happen until P18 approval gate passes."
+  "notes": "No downloads happen until P18 approval gate passes. Per P07 / TASK-004B licensing gate clarification (ADR-001, owner-authorized 2027-01-01), third-party datasets retain their respective licenses, model-weight licensing remains deferred under UD-001 pending UD-002, and dataset-specific licensing and redistribution rights must be verified before acquisition or tokenizer fitting under P18. No dataset has been approved."
 }
