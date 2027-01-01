@@ -4,9 +4,9 @@
 **Version:** `1.0.0`  
 **Status:** `ACTIVE — RATIFIED BY PROJECT OWNER`  
 **Ratification Date:** `2027-01-01`  
-**Phase / Task:** `P08` (`Brain Controller & Record Validator (brain.py)` — **`active`**) / `TASK-001` (`SPEC-001` `v1.0.0`, `49d293f`) completed; dev deps (`9059287`); `TASK-002` **`active`** (TDD RED phase); `TASK-003`–`TASK-005` `planned`<br>
+**Phase / Task:** `P08` (`Brain Controller & Record Validator (brain.py)` — **`active`**) / `TASK-001` (`SPEC-001` `v1.0.0`, `49d293f`) completed; dev deps (`9059287`); `TASK-002` **completed** (`568f490`; static validator `v1.0.1`, controller foundation `0.1.0`); `TASK-003`–`TASK-005` `planned`<br>
 **Repository:** `https://github.com/adishxm/MARCUS-1`  
-**Branch:** `research/brain-foundation` (tracks `origin/research/brain-foundation` — verify live)  
+**Branch:** `research/brain-controller` (tracks `origin/research/brain-controller` — verify live)<br>
 **Date Established:** 2027-01-01  
 
 > **Ratification & Scope Notice:** Ratification on `2027-01-01` (`v1.0.0`, committed in `5c88169`) applies **strictly to the nine explicitly approved governance policies** (`Policy #1`–`Policy #9` in `CONSTITUTION.md`) and **independently established owner requirements** (`[APPROVED REQUIREMENT]`). Additional agent-authored governance procedures/checklists, unresolved research decisions (`UD-001`–`UD-014`), candidate architectures, dataset choices, and experimental hypotheses remain **`[PROPOSED]`** or **`[UNRESOLVED]`**. Ratification does **not** authorize training, publication, expenditure, destructive cleanup, package installation, dataset downloads, or unrelated implementation tasks.  
@@ -39,7 +39,7 @@ To keep context small and prevent stale facts from masquerading as live truth, k
 | **Persistent project knowledge** | Stable charter, ratified policies, core objectives, methodology, and environment traps. | `CONSTITUTION.md`, `PROJECT.md`, `AGENTS.md`, `START-HERE.md` | Changes only via explicit task/amendment. |
 | **Historical evidence** | Dated point-in-time records, verified milestone commits, and past measurements. | Commits `cc42408`–`bdf381c`; `2027-01-01` hardware/disk measurements; `EV-001`–`EV-003` (`recorded`), `EV-004` (`verified`), `REV-001` (`pass`) | Immutable snapshot; never presented as live telemetry. |
 | **Live repository state** | Volatile runtime/repo facts that change across sessions. | Current `HEAD`, `git status`, free disk (`C:`), free VRAM, populated vs empty `.brain/*/` dirs | **Never** treat docs as authoritative — inspect live. |
-| **Pending tasks** | Drafted or planned work not yet committed/closed. | Commit of `P06` formal closure changes; `P07`–`P59` remain `planned` (not yet authorized) | Cleared once committed/verified. |
+| **Pending tasks** | Drafted or planned work not yet committed/closed. | `P08 / TASK-003`–`TASK-005` (full `brain.py` CLI & remaining runtime gates, 10-part lesson, final `P08` review); `P09`–`P59` remain `planned` | Cleared once committed/verified. |
 | **Proposed future capabilities** | Unbuilt code, tools, datasets, architectures, schemas, and open decisions. | `src/`, tests, controller CLI, tokenizer, models, `UD-001`–`UD-014` | `[PROPOSED]` / `[FUTURE]` until verified on disk. |
 
 ---
@@ -52,16 +52,22 @@ To keep context small and prevent stale facts from masquerading as live truth, k
 MARCUS-1/
 ├── .brain/                     # Research governance & memory root
 │   ├── CONSTITUTION.md         # [ACTIVE v1.0.0 — 9 policies ratified; commit 5c88169]
-│   ├── PROJECT.md              # [ACTIVE v1.0.0 — charter & UD-001..014; synced 005D]
-│   ├── ROADMAP.md              # [60-phase DAG roadmap; commit 09d3c79, synced 005D]
-│   ├── START-HERE.md           # [ACTIVE v1.0.0 — onboarding & workflow; synced 005D]
-│   └── <19 subdirectories>/    # Listed in Sec. 3 — inspect live (schemas/ & phases/ populated)
+│   ├── PROJECT.md              # [ACTIVE v1.0.0 — charter & UD-001..014; synced TASK-002E]
+│   ├── ROADMAP.md              # [60-phase DAG roadmap; commit 09d3c79, synced TASK-002E]
+│   ├── START-HERE.md           # [ACTIVE v1.0.0 — onboarding & workflow; synced TASK-002E]
+│   ├── controller/             # [Foundation v0.1.0: __init__.py, paths.py, schema_loading.py, cross_refs.py]
+│   ├── specifications/         # [Frozen SPEC-001 v1.0.0: brain-controller-spec.md]
+│   ├── validators/             # [Static governance validator v1.0.1 + 156 regression tests]
+│   └── <other subdirectories>/ # Listed in Sec. 3 — inspect live (schemas/, templates/, phases/, decisions/, evidence/, reviews/ populated)
 ├── .git/                       # Git history (inspect live HEAD with git log)
-├── .venv/                      # Gitignored project Python env (historical: 3.26 GiB)
+├── .venv/                      # Gitignored project Python env (historical: 3.26 GiB; includes jsonschema 4.26.0)
 ├── .gitignore                  # Python + ML research hygiene rules (commit e9203a5)
 ├── AGENTS.md                   # Initial agent entry point (commit 13d88d7)
-├── README.md                   # Minimal placeholder ("# MARCUS-1", 10 bytes)
-└── requirements.txt            # 38 pinned packages (CUDA 13.2 / PyTorch 2.16.0+cu132)
+├── LICENSE                     # Official Apache License 2.0 (commit 4cebb06)
+├── pyproject.toml              # Minimal PEP 517/518/621/639 metadata spec (commit 62868da; no src/ yet)
+├── README.md                   # Project homepage with adaptive SVG wordmarks
+├── requirements-dev.txt        # Approved dev dependency (jsonschema[format]==4.26.0, commit 9059287)
+└── requirements.txt            # 38 pinned runtime packages (CUDA 13.2 / PyTorch 2.16.0+cu132)
 ```
 
 ### 2.2 Proposed Future Capabilities *(Not Present at `2027-01-01` Baseline — Verify Live)*
@@ -69,7 +75,7 @@ MARCUS-1/
 Do **not** assume any of the following exist unless verified directly on disk:
 - `src/`, `marcus/`, `models/`, `tokenizer/`, `training/`, `eval/`, `scripts/`, `tests/`, `configs/`, `data/`, `checkpoints/`, `runs/`
 - `Makefile`, CI workflows (`.github/`) *(note: `LICENSE` added in `4cebb06` and `pyproject.toml` metadata spec added in `62868da`, while `src/marcus/` and installability remain deferred)*
-- Any planned controller CLI or automated validator script.
+- Full `brain.py` CLI (runtime policy gates, DAG readiness, SHA-256 verification, approval-artifact checks — static validator `v1.0.1` and `.brain/controller/` foundation `0.1.0` *do* exist).
 
 ### 2.3 Critical Environment Trap (Windows PowerShell 5.1)
 
@@ -228,22 +234,40 @@ If a session crashes, times out, hits a power loss, or stops mid-task, the resum
 - `65d6740` (`2027-01-01`) — **`P07 / TASK-004C` Independent Review Recording (`COMPLETED`):** Recorded `EV-005.json`, `REV-002.json`, and `P07-AUDIT.md` (ChatGPT Codex review of `61151b1`).
 - `49d293f` (`2027-01-01`) — **`P08 / TASK-001` Specification Freeze (`COMPLETED`):** Froze `SPEC-001` `v1.0.0` (`.brain/specifications/brain-controller-spec.md`).
 - `9059287` (`2027-01-01`) — **`P08` Dev Dependencies (`COMPLETED`):** Added `jsonschema[format]==4.26.0` in `requirements-dev.txt` for `.venv` Python `3.12.16`.
-- **Branch tracking (verified at `P08 / TASK-002A`):** Active branch `research/brain-controller` tracks `origin/research/brain-controller`.
+- `247332d` (`2027-01-01`) — **`P08 / TASK-002A` Foundation TDD RED Baseline (`COMPLETED`):** Added 41 controller path, schema, and timestamp RED tests.
+- `3b6bbca` (`2027-01-01`) — **`P08 / TASK-002B` Controller Foundation (`COMPLETED`):** Implemented `.brain/controller/{__init__.py, paths.py, schema_loading.py}` (`0.1.0`) with safe path resolution, offline schema validation, and exact RFC 3339 chronological ordering.
+- `1c84fe9` (`2027-01-01`) — **`P08 / TASK-002C` Cross-Reference TDD RED (`COMPLETED`):** Added 69 cross-record referential integrity tests.
+- `f8a49d4` (`2027-01-01`) — **`P08 / TASK-002C` Cross-Reference Engine (`COMPLETED`):** Implemented `.brain/controller/cross_refs.py`, authoritative schema verification, and fail-closed operational eligibility.
+- `378330e` (`2027-01-02`) — **`P08 / TASK-002D` Maintenance RED Tests (`COMPLETED`):** Added 44 regression tests covering duplicate record ambiguity, review integrity, malformed identifiers, non-finite JSON constants, and floating-point overflow.
+- `568f490` (`2027-01-02`) — **`P08 / TASK-002D` Static Validator `v1.0.1` (`COMPLETED`):** Released static governance validator `v1.0.1` and shared strict finite numeric parsing in `controller/schema_loading.py`.
+- **Branch tracking (verified at `P08 / TASK-002E`):** Active branch `research/brain-controller` tracks `origin/research/brain-controller`.
 
 ### 9.2 Active Phase `P08` & Closed Phases (`P06`, `P07`)
 - **`P06` — Research Governance, Hygiene, Schemas & Roadmap:** **Formally closed (`completed`)** on `2027-01-01` with explicit owner approval (**Aditya Kumar Sharma**), `REV-001` (`pass`, ChatGPT Codex at `bdf381c`), and verified `EV-004`. Historical snapshots `EV-001`–`EV-003` remain preserved unmodified (`recorded`, `cbb0ad7`).
 - **`P07` — Repository Layout, Licensing & Packaging:** **Formally closed (`completed`)** on `2027-01-01T15:41:46+05:30` with explicit owner approval (**Aditya Kumar Sharma**, `"Approve P07 closure"`), `REV-002` (`pass`, ChatGPT Codex at `61151b1`), and verified `EV-005` (`P07-AUDIT.md`). Package build/install remain unverified; `UD-001` remains partially resolved (model weights deferred pending `P18 / UD-002`); no dataset approved.
-- **`P08` — Brain Controller & Record Validator (`active`):** **`TASK-001`** (`SPEC-001` `v1.0.0`) completed (`49d293f`); dev deps prepared (`9059287`); **`TASK-002`** `active` (`TASK-002A` TDD RED tests in `.brain/controller/tests/`; no production modules yet); `TASK-003`–`TASK-005` `planned`.
+- **`P08` — Brain Controller & Record Validator (`active`):** **`TASK-001`** (`SPEC-001` `v1.0.0`) completed (`49d293f`); dev deps installed in `.venv` (`9059287`); **`TASK-002`** **completed** (`568f490`, owner-approved `2027-01-02`). Available today: `.brain/controller/` foundation (`0.1.0`: `paths.py`, `schema_loading.py`, `cross_refs.py`) and static governance validator **`v1.0.1`**. Test inventory: `329` total (`156` static governance + `173` controller: `27` paths, `31` schema loading, `115` cross-refs); latest recorded integration result prior to `TASK-002E`: `327` passed, `2` Windows `WinError 1314` symlink skips, `0` failures, `0` errors. **`TASK-003`–`TASK-005`** remain `planned`; full `brain.py` CLI is **not** executable yet.
 - `P00`–`P05` remain **`historically_reported_completed`** (`evidence_verified: false`); `P09`–`P59` remain **`planned`**.
 
-### 9.3 Proposed Future Capabilities & Open Work `[FUTURE]`
-- Executable controller & runtime enforcement (`brain.py`) — strictly **`P08`**, not yet implemented.
-- Optional ADR mirroring ratification in `.brain/decisions/`; `src/marcus/` package implementation and editable-install verification (deferred until later phases).
+### 9.3 Verified Commands Available Today & Remaining `P08` Work `[FUTURE]`
+
+```powershell
+# Static governance validator v1.0.1 (uses project .venv with jsonschema 4.26.0)
+.\.venv\Scripts\python.exe -B .brain/validators/validate_governance.py --verbose
+.\.venv\Scripts\python.exe -B .brain/validators/validate_governance.py --json
+
+# Regression suites (156 static governance + 173 controller tests)
+.\.venv\Scripts\python.exe -B -m unittest discover -s .brain/validators -p "test_*.py" -v
+.\.venv\Scripts\python.exe -B -m unittest discover -s .brain/controller/tests -p "test_*.py" -v
+```
+
+Remaining unimplemented capabilities (`[FUTURE]` — do **not** claim `brain.py` CLI is executable yet):
+- `brain.py` CLI entry point, DAG readiness & phase eligibility, live disk reserve checks, resource/budget accounting, runtime policy gates, artifact SHA-256 verification, approval-artifact verification, structured output integration, end-to-end acceptance tests, 10-part `P08` owner lesson, and final independent `P08` phase review.
+- `src/marcus/` package implementation and editable-install verification (deferred until later phases).
 - Hardware benchmark scripts & measured RTX 4050 baselines (tokens/sec, VRAM, `bf16` vs `fp16` vs `fp32`, Windows `torch.compile`).
 - Dataset provenance/licensing (`UD-002` under `P18`), downloads, splitting, and contamination tooling (no dataset approved).
 - Independent tokenizer design/training/fertility evaluation (`UD-003`, `UD-014`).
 - PyTorch Transformer implementation, test suite, training/evaluation pipelines, weights, checkpoints, benchmarks, and Hugging Face releases.
 
 ### 9.4 Immediate Next Step
-1. Review and commit **`P08 / TASK-002A`** TDD RED tests + governance sync, then proceed to **`P08 / TASK-002B`** (minimal GREEN implementation of `.brain/controller/paths.py` and `.brain/controller/schema_loading.py`).
-2. **Do not** install packages, download datasets, train models, perform destructive cleanup, spend money, or publish anything without explicit task/gate authorization.
+1. **`P08 / TASK-003` read-only requirements and scope reconciliation audit** requires separate explicit owner authorization before execution.
+2. **Do not** begin `TASK-003`, close `P08`, install packages, download datasets, train models, perform destructive cleanup, spend money, or publish anything without explicit task/gate authorization.

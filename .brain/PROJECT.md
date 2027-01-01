@@ -4,7 +4,7 @@
 **Version:** `1.0.0`  
 **Status:** `ACTIVE — RATIFIED BY PROJECT OWNER`  
 **Ratification Date:** `2027-01-01`  
-**Phase / Task:** `P08` (`Brain Controller & Record Validator (brain.py)` — **`active`**) / `TASK-001` (`SPEC-001` `v1.0.0`, `49d293f`) completed; dev deps (`9059287`); `TASK-002` **`active`** (TDD RED phase); `TASK-003`–`TASK-005` `planned`<br>
+**Phase / Task:** `P08` (`Brain Controller & Record Validator (brain.py)` — **`active`**) / `TASK-001` (`SPEC-001` `v1.0.0`, `49d293f`) completed; dev deps (`9059287`); `TASK-002` **completed** (`568f490`; static validator `v1.0.1`, controller foundation `0.1.0`); `TASK-003`–`TASK-005` `planned`<br>
 **Owner:** Aditya Kumar Sharma  
 **Repository:** `https://github.com/adishxm/MARCUS-1`  
 **Hugging Face Namespace:** `adishxm-ai`  
@@ -29,7 +29,7 @@
 | **Model / Tokenizer Host** | Hugging Face — `adishxm-ai` | `[VERIFIED FACT]` (stated target; no uploads exist yet) |
 | **Governance Root** | `.brain/` (19 structured research directories + 3 founding docs) | `[VERIFIED FACT]` |
 | **License** | **PARTIALLY RESOLVED (`ADR-001`):** Original code, training engine & `.brain/` framework = `Apache-2.0` (verbatim official root `LICENSE` added in `P07 / TASK-003A`); model weights = **DEFERRED** pending dataset rights review (`UD-002`). | `[APPROVED REQUIREMENT]` (`ADR-001`, `2027-01-01`) |
-| **Current Phase** | `P06` — Research Governance Foundation (inspect `.brain/START-HERE.md` Sec. 9 + live `git` for task status) | `[VERIFIED FACT]` (persistent scope) |
+| **Current Phase** | `P08` — Brain Controller & Record Validator (`active`; `P06`/`P07` completed; `TASK-001`/`TASK-002` completed; inspect `.brain/START-HERE.md` Sec. 9 + live `git`) | `[VERIFIED FACT]` (persistent scope) |
 
 ---
 
@@ -127,7 +127,8 @@ Beyond the initial `Pico`–`Research` pretraining lineage, the following specia
 | **CUDA Runtime (PyTorch)** | `13.2` | `[VERIFIED FACT]` |
 | **NumPy** | `2.6.0` | `[VERIFIED FACT]` |
 | **Hugging Face Hub** | `2.9.0` | `[VERIFIED FACT]` |
-| **Pinned Dependencies** | 38 packages recorded in `requirements.txt` (includes `pyyaml`, `tqdm`, `sympy`, `networkx`, `jinja2`, `fsspec`, `hf-xet`) | `[VERIFIED FACT]` |
+| **Pinned Dependencies** | 38 runtime packages recorded in `requirements.txt` (includes `pyyaml`, `tqdm`, `sympy`, `networkx`, `jinja2`, `fsspec`, `hf-xet`) | `[VERIFIED FACT]` |
+| **Development Dependencies (`.venv`)** | `requirements-dev.txt` (`9059287`): `jsonschema[format]==4.26.0`, `referencing 0.37.0`, RFC 3339 `'date-time'` format checker enabled | `[VERIFIED FACT]` |
 | **Notable Missing Packages** | **Not currently installed:** `tokenizers` / `sentencepiece`, `pytest`, `ruff`, `datasets`, `safetensors`, `tensorboard` / `wandb`, `tiktoken` | `[VERIFIED FACT]` (checked against `requirements.txt` — do not install without task approval) |
 
 > **Hardware Compute Implication:** Exact achievable throughput (tokens/sec), mixed-precision behavior (`bf16` vs `fp16` on Ada Lovelace / RTX 4050 Laptop), `torch.compile` compatibility on Windows 11, and optimal micro-batch size are all **UNMEASURED** right now and must be benchmarked empirically before freezing architecture or training configs.
@@ -244,8 +245,8 @@ MARCUS-1 succeeds in **tiers**, none of which are currently achieved (`[FUTURE]`
 - Dual Python trap: System `PATH` resolves to Python `3.10.11`; project `.venv` is Python `3.12.16` with CUDA `13.2`.
 - ML `.gitignore` hygiene rules were added and verified in commit `e9203a5` (`TASK-002` / `002-R1`); pre-existing global `*.log` rule remains active (store committed evidence transcripts as `.md`/`.txt`/`.json`).
 - Verbatim official `Apache-2.0` root `LICENSE` (`4cebb06`), expanded `README.md` with brand SVGs (`8f5b879`, diagram refined `9514699`), and minimal `pyproject.toml` packaging specification (`62868da`) exist; `src/marcus/` implementation and package installability remain unverified/deferred. `P07` is formally **`completed`** (`2027-01-01T15:41:46+05:30`, `REV-002` `pass` / `EV-005`, owner approval `"Approve P07 closure"`).
-- `jsonschema[format]==4.26.0` is prepared in `requirements-dev.txt` (`9059287`) for project `.venv` (`Python 3.12.16`, `'date-time'` format checker enabled); other optional packages (`pytest`, `tokenizers`/`sentencepiece`, `safetensors`, `datasets`, `ruff`) remain absent from baseline.
-- `SPEC-001` `v1.0.0` (`.brain/specifications/brain-controller-spec.md`) is frozen (`49d293f`); `P08 / TASK-002A` TDD RED tests exist, while `brain.py` and production `.brain/controller/` modules are not implemented yet.
+- `jsonschema[format]==4.26.0` is installed in project `.venv` (`Python 3.12.16`, `referencing 0.37.0`, `'date-time'` format checker enabled) via `requirements-dev.txt` (`9059287`); other optional packages (`pytest`, `tokenizers`/`sentencepiece`, `safetensors`, `datasets`, `ruff`) remain absent from baseline.
+- `SPEC-001` `v1.0.0` (`.brain/specifications/brain-controller-spec.md`) is frozen (`49d293f`). `P08 / TASK-002` is **completed** (`568f490`): `.brain/controller/` foundation (`0.1.0`: `paths.py`, `schema_loading.py`, `cross_refs.py`) provides safe path resolution, strict finite JSON parsing, offline eight-schema loading with authoritative comparison, RFC 3339 chronological ordering, and cross-record referential integrity; static governance validator is **`v1.0.1`**. Full `brain.py` CLI and remaining runtime enforcement (`TASK-003`–`TASK-005`) are **not** implemented yet.
 
 ### 12.2 Unresolved Research & Governance Decisions Register
 
@@ -262,7 +263,7 @@ The following decisions are **explicitly open** and must be resolved in future t
 | **UD-007** | Multi-Domain Mixture Ratios & Curriculum | Fixed mixture vs staged curriculum (e.g., general English/Hinglish → code/math/reasoning annealing). | Before main pretraining run. |
 | **UD-008** | Base Pretraining vs Post-Training (SFT) Scope | Whether conversation/instruction formatting belongs in base pretraining or a separate SFT stage for `MARCUS-1`. | Before designing evals & formatting datasets. |
 | **UD-009** | Weight Serialization Format for Release | `safetensors` (safer, requires adding dependency) vs PyTorch `.pt` `state_dict`. | Before release pipeline design. |
-| **UD-010** | `.brain/` Record Templates & Naming Conventions *(Schemas, Templates & Static Validator Completed)* | **Completed (`P06` closed `2027-01-01`):** 8 Draft 2020-12 schemas (`d1f9767`, `7f13c54`), 8 reusable templates + guide (`8bc1fae`), and static governance validator (`1accf07`, `cbb0ad7`, `bdf381c`, `REV-001` / `EV-004`). **Still open:** `P08` runtime controller (`brain.py`). | `P08` runtime controller. |
+| **UD-010** | `.brain/` Record Templates & Naming Conventions *(Schemas, Templates, Static Validator `v1.0.1` & Controller Foundation `0.1.0` Completed)* | **Completed (`P06` closed `2027-01-01`; `P08 / TASK-002` completed `568f490`):** 8 Draft 2020-12 schemas (`d1f9767`, `7f13c54`), 8 reusable templates + guide (`8bc1fae`), static governance validator `v1.0.1` (`1accf07`–`568f490`), and `.brain/controller/` foundation `0.1.0` (`paths.py`, `schema_loading.py`, `cross_refs.py`). **Still open:** `P08` runtime controller (`brain.py` CLI, DAG readiness, live disk/budget gates, SHA-256 verification, approval-artifact checks). | `P08` runtime controller (`TASK-003`–`TASK-005`). |
 | **UD-011** | Repository Directory Layout for Code & Tests *(Resolved via `ADR-002`)* | **RESOLVED (`ADR-002`, owner-approved `2027-01-01`):** Hybrid modular research architecture — `src/marcus/` (`import marcus`), YAML `configs/{models,training,datasets,tokenizer,evaluation,experiments}/`, thin `scripts/`, mirrored stdlib `unittest` `tests/`, `data/`, `artifacts/`, `setuptools` backend, progressive directory creation, `.brain/` separate. Source dirs/files not created yet. | Packaging spec (`P07 / TASK-004`); progressive creation starting in later phases. |
 | **UD-012** | Cloud Compute Fallback Policy | Strictly local laptop GPU only, or optional owner-approved cloud GPU later for `Plus`, `Research`, `XL`, or `1B` long-term objectives? | Before scaling beyond RTX 4050 limits. |
 | **UD-013** | Fine-Grained Disposable Artifact Cleanup Rules *(Core Policy Items Ratified)* | **RATIFIED (`2027-01-01`):** `8 GiB` free-space reserve on `C:`, `15-minute` GPU / `1 GiB` write autonomous limits outside approved batches, best+latest checkpoint retention, and permanent preservation of failed experiment reports. **Still open (`[PROPOSED]`):** exact cleanup triggers/automation for redundant checkpoints, temp tensors, download caches, intermediate datasets, and debug artifacts. | Before automated cleanup or heavy dataset/training cycles. |

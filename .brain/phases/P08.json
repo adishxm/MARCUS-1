@@ -24,7 +24,8 @@
     {
       "task_id": "TASK-002",
       "title": "Implement schema loading, cross-reference checks, and RFC 3339 calendar/order checks",
-      "status": "active"
+      "status": "completed",
+      "commit_sha": "568f490"
     },
     {
       "task_id": "TASK-003",
@@ -117,5 +118,5 @@
       "met": false
     }
   ],
-  "notes": "P08 active on branch research/brain-controller under owner authorization ('Approve P08 development dependencies and TASK-002'). TASK-001 (frozen SPEC-001 v1.0.0) completed at 49d293f. Development dependency preparation (requirements-dev.txt: jsonschema[format]==4.26.0 in .venv Python 3.12.16) committed at 9059287. TASK-002 active (TASK-002A TDD RED phase tests in .brain/controller/tests/; no production modules implemented yet). TASK-003 through TASK-005 remain planned."
+  "notes": "P08 remains active on branch research/brain-controller. TASK-001 (frozen SPEC-001 v1.0.0) completed at 49d293f. Approved development dependencies (requirements-dev.txt: jsonschema[format]==4.26.0 in .venv Python 3.12.16) committed at 9059287. TASK-002 completed at 568f490 (history: TASK-002A RED 247332d, TASK-002B foundation 3b6bbca, TASK-002C RED 1c84fe9, TASK-002C cross-ref engine f8a49d4, TASK-002D maintenance RED 378330e, TASK-002D static validator v1.0.1 GREEN 568f490). Static governance validator is v1.0.1; controller foundation package (.brain/controller/) is 0.1.0. Owner approval dated 2027-01-02: \"Approve TASK-002 completion and P08 governance reconciliation\". Technical review of TASK-002 by ChatGPT Codex does not constitute final P08 independent phase review. TASK-003 through TASK-005 remain planned; full brain.py CLI, runtime policy gates, artifact SHA-256 verification, approval-artifact verification, 10-part owner lesson, and final independent P08 phase review remain outstanding."
 }

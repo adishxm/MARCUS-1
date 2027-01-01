@@ -9,7 +9,7 @@
 <p><strong>Building a language model from first principles.</strong></p>
 
 <p>
-  <a href="#current-research-status"><img alt="Research status: P07 completed" src="https://img.shields.io/badge/status-P07%20completed-FF5C35?style=flat-square&labelColor=0A0A0A"></a>
+  <a href="#current-research-status"><img alt="Research status: P08 active" src="https://img.shields.io/badge/status-P08%20active-FF5C35?style=flat-square&labelColor=0A0A0A"></a>
   <a href="requirements.txt"><img alt="Python 3.12.16" src="https://img.shields.io/badge/python-3.12.16-333333?style=flat-square&labelColor=0A0A0A"></a>
   <a href="requirements.txt"><img alt="PyTorch 2.16.0+cu132" src="https://img.shields.io/badge/pytorch-2.16.0%2Bcu132-333333?style=flat-square&labelColor=0A0A0A"></a>
   <a href="LICENSE"><img alt="Code license: Apache-2.0" src="https://img.shields.io/badge/code%20license-Apache--2.0-333333?style=flat-square&labelColor=0A0A0A"></a>
@@ -35,7 +35,7 @@
 
 The project explores seven capability domains under consumer laptop hardware constraints: English, Romanized Hinglish, storytelling, conversation, programming (Python and C), elementary mathematics, and constrained reasoning. Full charter and open decisions live in [`.brain/PROJECT.md`](.brain/PROJECT.md).
 
-> **Research Stage Notice:** Model implementation, tokenizer training, dataset acquisition, and training have **not** started. **No trained weights, checkpoints, inference CLIs, or benchmark results exist.** Minimal packaging metadata exists in [`pyproject.toml`](pyproject.toml), but the `src/marcus/` implementation and package installability remain **unverified and deferred**.
+> **Research Stage Notice:** Model implementation, tokenizer training, dataset acquisition, and training have **not** started. **No trained weights, checkpoints, `brain.py` CLI, inference CLIs, or benchmark results exist.** Minimal packaging metadata exists in [`pyproject.toml`](pyproject.toml), but the `src/marcus/` implementation and package installability remain **unverified and deferred**.
 
 ---
 
@@ -43,10 +43,10 @@ The project explores seven capability domains under consumer laptop hardware con
 
 | Area | State | Verification / Reference |
 | :--- | :--- | :--- |
-| Research governance (`P06`) | **Implemented & closed** | 9 owner-ratified policies, 8 Draft 2020-12 schemas, 8 templates, 60 phase records, static validator (`7/7` pass, `107/107` tests); independent review [`REV-001`](.brain/reviews/REV-001.json) & verified [`EV-004`](.brain/evidence/EV-004.json) |
+| Research governance (`P06`) | **Implemented & closed** | 9 owner-ratified policies, 8 Draft 2020-12 schemas, 8 templates, 60 phase records, static validator (historical `P06` closure: `7/7` pass, `107/107` tests; current: `v1.0.1`, `156` tests); independent review [`REV-001`](.brain/reviews/REV-001.json) & verified [`EV-004`](.brain/evidence/EV-004.json) |
 | Repository foundation (`P07`) | **Implemented & closed** | `TASK-001`–`TASK-004` completed ([`ADR-001`](.brain/decisions/ADR-001.json), [`ADR-002`](.brain/decisions/ADR-002.json), root [`LICENSE`](LICENSE), README + SVGs, [`pyproject.toml`](pyproject.toml); build/install unverified); independent review [`REV-002`](.brain/reviews/REV-002.json) & verified [`EV-005`](.brain/evidence/EV-005.json); owner-approved closure (`2027-01-01`) |
 | Environment foundation (`P00`–`P05`) | **Historically reported** | Recorded in phase metadata with `evidence_verified: false`; distinct from independently verified completion |
-| Runtime controller (`P08` `brain.py`) | **Planned** | Not implemented |
+| Runtime controller (`P08` `brain.py`) | **Active (foundation done)** | `TASK-001` ([`SPEC-001`](.brain/specifications/brain-controller-spec.md) `v1.0.0`, `49d293f`) & `TASK-002` (`568f490`, `.brain/controller/` `0.1.0` + static validator `v1.0.1`) completed; `329` tests (`327` passed, `2` Windows `WinError 1314` skips at latest recorded audit). `TASK-003`–`TASK-005` & full `brain.py` CLI remain planned |
 | Datasets & independent tokenizer (`P18`–`P23`) | **Planned** | Not downloaded or trained; dataset licenses & redistribution rights must be verified before acquisition or tokenizer fitting under `P18` (`UD-002`; no dataset approved) |
 | Transformer & training engine (`P24`–`P35`) | **Planned** | Not implemented; no `src/marcus/` directory exists yet |
 | Model weights, evals & Hugging Face releases | **Not available** | No training runs executed; no public weights published |
@@ -155,7 +155,8 @@ MARCUS-1 follows a 60-phase dependency-driven acyclic graph (`P00`–`P59`). Ful
 | `P00`–`P05` | Project, hardware, `.venv`, PyTorch/CUDA, storage & `.brain/` scaffold | Historically reported (`evidence_verified: false`) |
 | `P06` | Research governance, hygiene, schemas, templates & static validator | **Completed** (`2027-01-01`, `REV-001` / `EV-004`) |
 | `P07` | Repository layout (`ADR-002`), licensing (`ADR-001`, `LICENSE`), README & packaging spec | **Completed** (`2027-01-01`, `REV-002` / `EV-005`) |
-| `P08`–`P11` | Runtime `brain.py`, optional CI, hardware profiler, tracking/lineage | Planned |
+| `P08` | Brain controller (`brain.py`), frozen `SPEC-001` & `.brain/controller/` foundation (`0.1.0`) | **Active** (`TASK-001`, `TASK-002` completed; `TASK-003`–`TASK-005` planned) |
+| `P09`–`P11` | Optional CI, hardware profiler, tracking/lineage | Planned |
 | `P12`–`P17` | Python, NumPy, linear algebra, probability, calculus, PyTorch & CUDA lessons | Planned |
 | `P18`–`P23` | Dataset provenance, splitting/dedup, cleaning, custom tokenizer & shards | Planned |
 | `P24`–`P29` | Transformer modules, full model & optional architecture visualization | Planned |
@@ -172,12 +173,14 @@ MARCUS-1 follows a 60-phase dependency-driven acyclic graph (`P00`–`P59`). Ful
 ```text
 MARCUS-1/
 ├── .brain/                  # Governance, policies, schemas, templates, phases, ADRs, evidence, reviews, validators
+│   └── controller/          # Foundation v0.1.0: __init__.py, paths.py, schema_loading.py, cross_refs.py (no brain.py CLI yet)
 ├── docs/assets/             # Brand SVG wordmarks (marcus-1-dark.svg, marcus-1-light.svg)
 ├── AGENTS.md                # Concise operating instructions for AI coding agents
 ├── LICENSE                  # Official Apache License 2.0 (original code & .brain/ framework)
 ├── pyproject.toml           # Minimal PEP 517/518/621/639 packaging spec (marcus-1; no src/ yet)
 ├── README.md                # Project homepage
-├── requirements.txt         # 38 pinned packages (Python 3.12.16 / PyTorch 2.16.0+cu132)
+├── requirements.txt         # 38 pinned runtime packages (Python 3.12.16 / PyTorch 2.16.0+cu132)
+├── requirements-dev.txt     # Approved dev dependency (jsonschema[format]==4.26.0)
 └── .gitignore               # Python + ML research hygiene rules (weights, data, caches, secrets)
 ```
 
@@ -203,8 +206,9 @@ Governance (`.brain/`) remains strictly separate from the installable `marcus` p
 Recorded project environment in [`requirements.txt`](requirements.txt) (38 pinned packages, including `torch==2.16.0+cu132`, `numpy==2.6.0`, `huggingface-hub==2.9.0`, `pyyaml==6.0.5`, `setuptools==84.2.1`):
 
 - **Project Python (`.venv`):** `Python 3.12.16` — always invoke explicitly on Windows PowerShell 5.1: `.\.venv\Scripts\python.exe`
-- **System Python note:** Plain `python` on this machine's `PATH` resolves to `Python 3.10.11`, which carries `jsonschema 4.26.0` (used read-only for static governance validation because `.venv` does not include `jsonschema`).
-- **Not installed in `.venv`:** `pytest`, `ruff`, `tokenizers`, `sentencepiece`, `datasets`, `safetensors`, `jsonschema`.
+- **Dev dependencies (`.venv`):** [`requirements-dev.txt`](requirements-dev.txt) adds `jsonschema[format]==4.26.0` (with `referencing 0.37.0` and the RFC 3339 `'date-time'` format checker enabled) for static governance validation and controller tests.
+- **System Python note:** Plain `python` on this machine's `PATH` resolves to `Python 3.10.11`; avoid using it for MARCUS-1 commands.
+- **Not installed in `.venv`:** `pytest`, `ruff`, `tokenizers`, `sentencepiece`, `datasets`, `safetensors`.
 - **Packaging metadata vs installability:** [`pyproject.toml`](pyproject.toml) defines minimal packaging metadata (`marcus-1`, `src/marcus`, `dependencies = []`), separate from the environment reproducibility pins in [`requirements.txt`](requirements.txt); actual package build and installation remain **unverified and deferred** until `src/marcus/` exists.
 
 ### Verified Commands Available Today
@@ -216,16 +220,16 @@ git status -sb; git log --oneline -n 10; Get-PSDrive C
 # Verify project virtual environment
 .\.venv\Scripts\python.exe --version
 
-# Static governance validator (requires `jsonschema` with Draft 2020-12 support;
-# `.venv` does not include `jsonschema`, so use an interpreter that provides it).
-# Windows PowerShell (works even when `.venv` is active):
-& "$env:LOCALAPPDATA\Programs\Python\Python310\python.exe" -B .brain/validators/validate_governance.py --verbose
+# Static governance validator v1.0.1 (read-only)
+.\.venv\Scripts\python.exe -B .brain/validators/validate_governance.py --verbose
+.\.venv\Scripts\python.exe -B .brain/validators/validate_governance.py --json
 
-# Isolated governance regression suite (114 stdlib unittest tests):
-& "$env:LOCALAPPDATA\Programs\Python\Python310\python.exe" -B -m unittest discover -s .brain/validators -p "test_*.py" -v
+# Regression suites (156 static governance + 173 controller tests = 329 total)
+.\.venv\Scripts\python.exe -B -m unittest discover -s .brain/validators -p "test_*.py" -v
+.\.venv\Scripts\python.exe -B -m unittest discover -s .brain/controller/tests -p "test_*.py" -v
 ```
 
-*Portable note for other contributors:* Substitute the path to any Python 3.10+ interpreter with `jsonschema` installed (for example, `python3 -B .brain/validators/validate_governance.py --verbose` on POSIX or `python -B ...` outside `.venv`). Running the validator with `.venv` exits cleanly with code `2` and does not install packages. *No training, evaluation, or inference commands exist yet.*
+*Latest recorded pre-reconciliation integration result (`TASK-002D-3`):* `327` passed, `2` Windows real-filesystem symlink tests skipped (`WinError 1314`), `0` failures, `0` errors. *No `brain.py` CLI, training, evaluation, or inference commands exist yet.*
 
 ---
 
@@ -260,12 +264,12 @@ Planned evaluation and reproducibility standards (documented in [`.brain/CONSTIT
 
 ## Limitations
 
-- **Pre-implementation stage:** No neural network code, tokenizer, dataset pipeline, training engine, inference CLI, or GitHub CI workflow exists today.
+- **Pre-implementation stage:** No neural network code, tokenizer, dataset pipeline, training engine, `brain.py` CLI, inference CLI, or GitHub CI workflow exists today.
 - **Compute & VRAM ceiling:** A single `6141 MiB` laptop GPU limits model size, context length, batch size, and total tokens seen relative to frontier models.
 - **Disk & thermal constraints:** Tight `C:` disk space restricts large raw datasets and multiple full optimizer checkpoints; sustained laptop GPU loads risk thermal throttling.
 - **Multi-domain & Hinglish tradeoffs:** Splitting a small token budget across seven domains risks dilution; clean, permissively licensed Romanized Hinglish corpora are scarce.
 - **Small-model fragility:** Small dense autoregressive models frequently hallucinate and struggle with exact multi-digit arithmetic and open-ended reasoning.
-- **Validator environment split:** Static governance checks currently run via global Python `3.10.11` (`jsonschema 4.26.0`, no `'date-time'` plugin, compensated by built-in calendar checks) rather than project `.venv`.
+- **Windows symlink test skips:** Two real-filesystem symlink escape tests in `.brain/controller/tests/test_paths.py` skip under standard Windows privileges (`WinError 1314`).
 
 ---
 
