@@ -99,20 +99,32 @@ Long-term research objectives preserved beyond the initial lineage: `Instruct`, 
 The leading candidate (`[PROPOSED]`, **not implemented**) is a clean decoder-only causal Transformer written directly in PyTorch (with an explicit naive attention reference path alongside PyTorch SDPA for correctness checks and learning):
 
 ```mermaid
-flowchart LR
-    IDS["Token IDs"] --> EMB["Token Embedding"]
-    EMB --> N1["RMSNorm"]
-    N1 --> ATTN["Causal MHA / GQA + RoPE"]
-    EMB --> R1["+ Residual"]
-    ATTN --> R1
-    R1 --> N2["RMSNorm"]
-    N2 --> MLP["SwiGLU FFN"]
-    R1 --> R2["+ Residual"]
-    MLP --> R2
-    R2 --> LOOP["Repeat x N Layers"]
-    LOOP --> NF["Final RMSNorm"]
-    NF --> HEAD["LM Head (optional tying)"]
-    HEAD --> LOGITS["Next-Token Logits"]
+flowchart TD
+    subgraph IN["Input and Embedding"]
+        IDS["Token IDs"] --> EMB["Token Embedding"]
+    end
+
+    subgraph BLK["Transformer Decoder Block × N"]
+        X["Block Input (x)"] --> N1["RMSNorm"]
+        N1 --> ATTN["Causal MHA / GQA + RoPE"]
+        X --> R1["+ Residual"]
+        ATTN --> R1
+        R1 --> N2["RMSNorm"]
+        N2 --> MLP["SwiGLU FFN"]
+        R1 --> R2["+ Residual"]
+        MLP --> R2
+    end
+
+    subgraph OUT["Output Projection"]
+        NF["Final RMSNorm"] --> HEAD["LM Head (optional weight tying)"]
+        HEAD --> LOGITS["Next-Token Logits"]
+    end
+
+    EMB --> X
+    R2 --> NF
+
+    classDef accent stroke:#FF5C35,stroke-width:2px
+    class ATTN,MLP,LOGITS accent
 ```
 
 *Text summary:* Input token IDs pass through token embeddings, `N` pre-norm residual blocks (each applying `RMSNorm`, causal MHA/GQA with rotary positional embeddings, residual addition, `RMSNorm`, and `SwiGLU` feed-forward network), a final `RMSNorm`, and a linear language-model head producing next-token logits. Alternative baseline components (`LayerNorm`, learned positional embeddings, `GELU`) remain configurable for controlled `RQ5` comparisons.
