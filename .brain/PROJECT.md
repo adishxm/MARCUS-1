@@ -4,7 +4,7 @@
 **Version:** `1.0.0`  
 **Status:** `ACTIVE — RATIFIED BY PROJECT OWNER`  
 **Ratification Date:** `2027-01-01`  
-**Phase / Task:** `P07` (Repository Layout, Licensing & Packaging — **`in_review`**) / `TASK-001`–`TASK-004` completed (`f8652cc`, `fb007e8`, `9514699`, `62868da`), `TASK-004B` (`61151b1`), independent review **`REV-002` `PASS`** (`EV-005`, ChatGPT Codex); **explicit owner closure approval pending**<br>
+**Phase / Task:** `P07` (Repository Layout, Licensing & Packaging — **`completed`** `2027-01-01`, `REV-002` / `EV-005`, owner-approved closure); `P08`–`P59` `planned` *(separate authorization required for `P08`)*<br>
 **Owner:** Aditya Kumar Sharma  
 **Repository:** `https://github.com/adishxm/MARCUS-1`  
 **Hugging Face Namespace:** `adishxm-ai`  
@@ -243,7 +243,7 @@ MARCUS-1 succeeds in **tiers**, none of which are currently achieved (`[FUTURE]`
 - Storage tight (**historical `2027-01-01` baseline:** `26.47 GiB` free on `C:`, `.venv` `3.26 GiB`; **recheck live via `Get-PSDrive C` before heavy operations**).
 - Dual Python trap: System `PATH` resolves to Python `3.10.11`; project `.venv` is Python `3.12.16` with CUDA `13.2`.
 - ML `.gitignore` hygiene rules were added and verified in commit `e9203a5` (`TASK-002` / `002-R1`); pre-existing global `*.log` rule remains active (store committed evidence transcripts as `.md`/`.txt`/`.json`).
-- Verbatim official `Apache-2.0` root `LICENSE` (`4cebb06`), expanded `README.md` with brand SVGs (`8f5b879`, diagram refined `9514699`), and minimal `pyproject.toml` packaging specification (`62868da`) exist; `src/marcus/` implementation and package installability remain unverified/deferred. `P07` is `in_review` after `TASK-004B` (`61151b1`) and independent review `REV-002` (`pass`, `EV-005`, ChatGPT Codex); explicit owner closure approval remains pending.
+- Verbatim official `Apache-2.0` root `LICENSE` (`4cebb06`), expanded `README.md` with brand SVGs (`8f5b879`, diagram refined `9514699`), and minimal `pyproject.toml` packaging specification (`62868da`) exist; `src/marcus/` implementation and package installability remain unverified/deferred. `P07` is formally **`completed`** (`2027-01-01T15:41:46+05:30`, `REV-002` `pass` / `EV-005`, owner approval `"Approve P07 closure"`).
 - Key tooling packages (`pytest`, `tokenizers`/`sentencepiece`, `safetensors`, `datasets`, `ruff`) were not in the `requirements.txt` baseline — any additions require approval and `requirements.txt` updates.
 - No automated validation/controller CLI exists yet *(verify live)*.
 
