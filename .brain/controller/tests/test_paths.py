@@ -293,5 +293,111 @@ class TestSafePathContainment(unittest.TestCase):
                     subprocess.run(["cmd", "/c", "rmdir", str(junction)], capture_output=True)
 
 
+class TestOperationalRecordDiscoveryContainment(unittest.TestCase):
+    """TASK-002B-R1: Explicit directory- and file-level containment in list_record_files()."""
+
+    def test_23_list_record_files_valid_sorted_and_excludes_templates(self) -> None:
+        cp = _load_paths()
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_minimal_repo(Path(td))
+            ev_dir = repo / ".brain" / "evidence"
+            ev_dir.mkdir(parents=True)
+            for name in ("EV-9003.json", "EV-9001.json", "EV-9002.json", "notes.md"):
+                (ev_dir / name).write_text("{}", encoding="utf-8")
+            (repo / ".brain" / "templates" / "EV-9000.json").write_text("{}", encoding="utf-8")
+
+            found = cp.list_record_files(repo, "evidence")
+            self.assertEqual([p.name for p in found], ["EV-9001.json", "EV-9002.json", "EV-9003.json"])
+
+    def test_24_list_record_files_rejects_directory_escape_mocked(self) -> None:
+        cp = _load_paths()
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            repo = _make_minimal_repo(base)
+            ev_dir = repo / ".brain" / "evidence"
+            ev_dir.mkdir(parents=True)
+            (ev_dir / "EV-9001.json").write_text("{}", encoding="utf-8")
+            outside_dir = (base / "outside_evidence").resolve()
+            outside_dir.mkdir()
+            real_resolve = Path.resolve
+            repo_resolved = real_resolve(repo)
+
+            def fake_resolve(self: Path, strict: bool = False) -> Path:
+                if self.name == "evidence" and self.parent.name == ".brain":
+                    return outside_dir
+                if self == repo:
+                    return repo_resolved
+                return real_resolve(self, strict=strict)
+
+            with mock.patch.object(Path, "resolve", fake_resolve):
+                with self.assertRaises(cp.PathSafetyError):
+                    cp.list_record_files(repo, "evidence")
+
+    def test_25_list_record_files_rejects_file_escape_mocked(self) -> None:
+        cp = _load_paths()
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            repo = _make_minimal_repo(base)
+            ev_dir = repo / ".brain" / "evidence"
+            ev_dir.mkdir(parents=True)
+            (ev_dir / "escape_ev.json").write_text("{}", encoding="utf-8")
+            outside_file = (base / "outside.json").resolve()
+            real_resolve = Path.resolve
+            repo_resolved = real_resolve(repo)
+
+            def fake_resolve(self: Path, strict: bool = False) -> Path:
+                if self.name == "escape_ev.json":
+                    return outside_file
+                if self == repo:
+                    return repo_resolved
+                return real_resolve(self, strict=strict)
+
+            with mock.patch.object(Path, "resolve", fake_resolve):
+                with self.assertRaises(cp.PathSafetyError):
+                    cp.list_record_files(repo, "evidence")
+
+    def test_26_list_record_files_rejects_windows_junction_directory_escape(self) -> None:
+        cp = _load_paths()
+        if sys.platform != "win32":
+            self.skipTest("Windows NTFS junction test applies only on win32.")
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            repo = _make_minimal_repo(base)
+            outside_dir = base / "outside_models"
+            outside_dir.mkdir()
+            (outside_dir / "MDL-9001.json").write_text("{}", encoding="utf-8")
+            models_dir = repo / ".brain" / "models"
+            proc = subprocess.run(
+                ["cmd", "/c", "mklink", "/J", str(models_dir), str(outside_dir)],
+                capture_output=True,
+                text=True,
+            )
+            if proc.returncode != 0:
+                self.skipTest(f"Windows junction creation unavailable: {proc.stderr.strip() or proc.stdout.strip()}")
+            try:
+                with self.assertRaises(cp.PathSafetyError):
+                    cp.list_record_files(repo, "model")
+            finally:
+                if models_dir.exists():
+                    subprocess.run(["cmd", "/c", "rmdir", str(models_dir)], capture_output=True)
+
+    def test_27_list_record_files_rejects_symlink_file_escape_real_fs(self) -> None:
+        cp = _load_paths()
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            repo = _make_minimal_repo(base)
+            outside = base / "outside_ev.json"
+            outside.write_text("{}", encoding="utf-8")
+            ev_dir = repo / ".brain" / "evidence"
+            ev_dir.mkdir(parents=True)
+            link = ev_dir / "EV-9099.json"
+            try:
+                os.symlink(outside, link)
+            except (OSError, NotImplementedError) as exc:
+                self.skipTest(f"OS symlink privilege unavailable on this environment: {exc}")
+            with self.assertRaises(cp.PathSafetyError):
+                cp.list_record_files(repo, "evidence")
+
+
 if __name__ == "__main__":
     unittest.main()

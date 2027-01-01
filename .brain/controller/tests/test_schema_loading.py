@@ -277,5 +277,208 @@ class TestTimestampValidation(unittest.TestCase):
         self.assertFalse(sl.check_chronological_order("2027-02-30T00:00:00Z", "2027-03-01T00:00:00Z"))
 
 
+class TestDefensiveValidationR1(unittest.TestCase):
+    """TASK-002B-R1: Malformed field types, sub-microsecond order, and $dynamicRef."""
+
+    def test_20_unhashable_and_malformed_top_level_fields_do_not_crash(self) -> None:
+        sl = _load_schema_loading()
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_schema_repo(Path(td))
+            schemas = sl.load_schemas(repo)
+            bad_values: list[object] = [[], {}, None, 123, True, False, ""]
+            for field in ("schema_version", "id", "record_type"):
+                for val in bad_values:
+                    with self.subTest(field=field, val=val):
+                        rec = _load_template(repo, "phase")
+                        rec[field] = val
+                        findings = sl.validate_record(rec, "phase", schemas, allow_template=False)
+                        self.assertTrue(
+                            any(f["severity"] == "ERROR" for f in findings),
+                            f"Expected ERROR finding for {field}={val!r}, got {findings}",
+                        )
+
+    def test_21_malformed_nested_task_records_do_not_crash(self) -> None:
+        sl = _load_schema_loading()
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_schema_repo(Path(td))
+            schemas = sl.load_schemas(repo)
+            bad_tasks: list[object] = [
+                [{"task_id": [], "title": "x", "status": "planned"}],
+                [{"task_id": {}, "title": "x", "status": "planned"}],
+                [{"task_id": None, "title": "x", "status": "planned"}],
+                [{"task_id": 123, "title": "x", "status": "planned"}],
+                [{"task_id": True, "title": "x", "status": "planned"}],
+                [{"task_id": "", "title": "x", "status": "planned"}],
+                [{"title": "missing task_id", "status": "planned"}],
+                ["not-a-dict"],
+            ]
+            for tasks in bad_tasks:
+                with self.subTest(tasks=tasks):
+                    rec = _load_template(repo, "phase")
+                    rec["id"] = "P08"
+                    rec["tasks"] = tasks
+                    findings = sl.validate_record(rec, "phase", schemas, allow_template=False)
+                    self.assertTrue(
+                        any(f["severity"] == "ERROR" for f in findings),
+                        f"Expected ERROR finding for tasks={tasks!r}, got {findings}",
+                    )
+
+    def test_22_sub_microsecond_chronological_ordering_exact(self) -> None:
+        sl = _load_schema_loading()
+        # Exact reproduced bug: 7th fractional digit truncated by datetime.fromisoformat
+        self.assertFalse(
+            sl.check_chronological_order(
+                "2027-01-01T00:00:00.1234569Z",
+                "2027-01-01T00:00:00.1234561Z",
+            )
+        )
+        self.assertTrue(
+            sl.check_chronological_order(
+                "2027-01-01T00:00:00.1234561Z",
+                "2027-01-01T00:00:00.1234569Z",
+            )
+        )
+        # 9 fractional digits (nanoseconds)
+        self.assertFalse(
+            sl.check_chronological_order(
+                "2027-01-01T00:00:00.000000002Z",
+                "2027-01-01T00:00:00.000000001Z",
+            )
+        )
+        # Longer than float64 precision (18 fractional digits)
+        self.assertFalse(
+            sl.check_chronological_order(
+                "2027-01-01T00:00:00.123456789012345679Z",
+                "2027-01-01T00:00:00.123456789012345678Z",
+            )
+        )
+        # Equal values with differing trailing zeroes
+        self.assertTrue(
+            sl.check_chronological_order(
+                "2027-01-01T00:00:00.5Z",
+                "2027-01-01T00:00:00.500000000Z",
+            )
+        )
+        self.assertTrue(
+            sl.check_chronological_order(
+                "2027-01-01T00:00:00.0000000Z",
+                "2027-01-01T00:00:00Z",
+            )
+        )
+        # Different timezone offsets representing equal or reversed sub-microsecond instants
+        self.assertTrue(
+            sl.check_chronological_order(
+                "2027-01-01T12:30:00.1234567Z",
+                "2027-01-01T18:00:00.123456700+05:30",
+            )
+        )
+        self.assertFalse(
+            sl.check_chronological_order(
+                "2027-01-01T12:30:00.12345671Z",
+                "2027-01-01T18:00:00.12345670+05:30",
+            )
+        )
+        # Second, minute, hour, and date/year boundaries
+        self.assertTrue(
+            sl.check_chronological_order(
+                "2026-12-31T23:59:59.999999999Z",
+                "2027-01-01T00:00:00.000000000Z",
+            )
+        )
+        self.assertFalse(
+            sl.check_chronological_order(
+                "2027-01-01T00:00:00.000000000Z",
+                "2026-12-31T23:59:59.999999999Z",
+            )
+        )
+
+    def test_23_external_dynamic_ref_rejected_without_network(self) -> None:
+        sl = _load_schema_loading()
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_schema_repo(Path(td))
+            target = repo / ".brain" / "schemas" / "model.schema.json"
+            s = json.loads(target.read_text(encoding="utf-8"))
+            s["properties"]["id"] = {"$dynamicRef": "https://example.invalid/dyn.schema.json"}
+            target.write_text(json.dumps(s), encoding="utf-8")
+            with (
+                mock.patch("urllib.request.urlopen", side_effect=AssertionError("Network access forbidden")) as m_url,
+                mock.patch.object(socket, "create_connection", side_effect=AssertionError("Socket connection forbidden")) as m_conn,
+                mock.patch.object(socket.socket, "connect", side_effect=AssertionError("Socket connect forbidden")) as m_sconn,
+            ):
+                with self.assertRaises(sl.SchemaValidationError):
+                    sl.load_schemas(repo)
+            m_url.assert_not_called()
+            m_conn.assert_not_called()
+            m_sconn.assert_not_called()
+
+    def test_24_invalid_local_dynamic_ref_and_malformed_schema_rejected(self) -> None:
+        sl = _load_schema_loading()
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_schema_repo(Path(td))
+            target = repo / ".brain" / "schemas" / "model.schema.json"
+            s = json.loads(target.read_text(encoding="utf-8"))
+            s["properties"]["id"] = {"$dynamicRef": "#/$defs/missing_dyn"}
+            target.write_text(json.dumps(s), encoding="utf-8")
+            with self.assertRaises(sl.SchemaValidationError):
+                sl.load_schemas(repo)
+
+            # Non-object schema root rejected cleanly
+            target.write_text("[]", encoding="utf-8")
+            with self.assertRaises(sl.SchemaValidationError):
+                sl.load_schemas(repo)
+
+    def test_25_leap_second_chronological_ordering_exact(self) -> None:
+        sl = _load_schema_loading()
+        # Both independently reproduced failures:
+        self.assertTrue(
+            sl.check_chronological_order(
+                "2016-12-31T23:59:60.9Z",
+                "2017-01-01T00:00:00Z",
+            )
+        )
+        self.assertFalse(
+            sl.check_chronological_order(
+                "2017-01-01T00:00:00Z",
+                "2016-12-31T23:59:60Z",
+            )
+        )
+        # Strict chain: ordinary second < leap second < fractional leap < following midnight
+        chain = [
+            "2016-12-31T23:59:59.999999999Z",
+            "2016-12-31T23:59:60Z",
+            "2016-12-31T23:59:60.000000001Z",
+            "2016-12-31T23:59:60.9Z",
+            "2016-12-31T23:59:60.999999999Z",
+            "2017-01-01T00:00:00Z",
+            "2017-01-01T00:00:00.000000001Z",
+        ]
+        for i in range(len(chain)):
+            self.assertTrue(sl.check_chronological_order(chain[i], chain[i]), chain[i])
+            for j in range(i + 1, len(chain)):
+                with self.subTest(earlier=chain[i], later=chain[j]):
+                    self.assertTrue(sl.check_chronological_order(chain[i], chain[j]))
+                    self.assertFalse(sl.check_chronological_order(chain[j], chain[i]))
+
+        # Equivalent timezone offsets and trailing zeroes on leap seconds
+        self.assertTrue(
+            sl.check_chronological_order(
+                "2016-12-31T23:59:60.5Z",
+                "2017-01-01T05:29:60.5000000+05:30",
+            )
+        )
+        self.assertTrue(
+            sl.check_chronological_order(
+                "2017-01-01T05:29:60.5000000+05:30",
+                "2016-12-31T23:59:60.5Z",
+            )
+        )
+        self.assertFalse(
+            sl.check_chronological_order(
+                "2017-01-01T05:29:60.5000001+05:30",
+                "2016-12-31T23:59:60.5000000Z",
+            )
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
