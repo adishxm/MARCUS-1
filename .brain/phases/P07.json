@@ -107,16 +107,22 @@
   "completion_conditions": [
     {
       "description": "UD-001 and UD-011 ADRs accepted",
-      "met": false
+      "met": true
     },
     {
       "description": "LICENSE and README.md verified and reviewed",
-      "met": false
+      "met": true
     },
     {
       "description": "pyproject.toml packaging specification verified and reviewed (build/install deferred until src/marcus/ exists)",
-      "met": false
+      "met": true
     }
   ],
-  "notes": "P07 in_review on branch research/repository-foundation (not completed; pending independent review and explicit owner closure approval). TASK-001 (ADR-001, UD-001 partial) completed at f8652cc. TASK-002 (ADR-002, resolving UD-011) completed at fb007e8. TASK-003 (Apache-2.0 LICENSE at 4cebb06, README/SVGs at 8f5b879, architecture diagram fix at 9514699) completed at 9514699. TASK-004 (TASK-004A minimal pyproject.toml packaging specification; src/marcus/ and installability deferred) completed at 62868da. TASK-004B licensing gate clarification authorized by owner Aditya Kumar Sharma on 2027-01-01 ('Approve P07 licensing gate clarification'): approval covers the licensing gate clarification only and does NOT authorize P07 closure or P08 execution. UD-001 remains partially resolved (original code/framework Apache-2.0; model weights deferred pending UD-002 dataset rights review under P18; no dataset approved)."
+  "evidence_ids": [
+    "EV-005"
+  ],
+  "review_ids": [
+    "REV-002"
+  ],
+  "notes": "P07 in_review on branch research/repository-foundation (NOT completed; explicit owner closure approval remains pending, completed_at omitted). TASK-001 (ADR-001, UD-001 partial) completed at f8652cc. TASK-002 (ADR-002, resolving UD-011) completed at fb007e8. TASK-003 (Apache-2.0 LICENSE at 4cebb06, README/SVGs at 8f5b879, architecture diagram fix at 9514699) completed at 9514699. TASK-004 (TASK-004A minimal pyproject.toml packaging specification; src/marcus/ and installability deferred) completed at 62868da. TASK-004B licensing gate clarification committed at 61151b1 (owner-authorized 2027-01-01 for clarification only). TASK-004C recorded external independent technical review REV-002 (verdict: pass, ChatGPT Codex at 61151b17b3a0ef115ebe8cd5c67908d6efcef1af) supported by verified evidence EV-005; all three technical completion conditions are satisfied. Explicit owner approval to close P07 has NOT been granted and P08 is NOT authorized. Package build/installation remain unverified. UD-001 remains partially resolved (model weights deferred pending UD-002 dataset rights review under P18; no dataset approved)."
 }

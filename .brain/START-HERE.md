@@ -4,7 +4,7 @@
 **Version:** `1.0.0`  
 **Status:** `ACTIVE — RATIFIED BY PROJECT OWNER`  
 **Ratification Date:** `2027-01-01`  
-**Phase / Task:** `P07` (Repository Layout, Licensing & Packaging — **`in_review`**) / `TASK-001` (`f8652cc`), `TASK-002` (`fb007e8`), `TASK-003` (`4cebb06`, `8f5b879`, `9514699`), & `TASK-004` (`62868da`) completed; `TASK-004B` licensing gate clarified (`2027-01-01`, pending `P07` review & owner closure approval)<br>
+**Phase / Task:** `P07` (Repository Layout, Licensing & Packaging — **`in_review`**) / `TASK-001`–`TASK-004` completed (`f8652cc`, `fb007e8`, `9514699`, `62868da`), `TASK-004B` (`61151b1`), independent review **`REV-002` `PASS`** (`EV-005`, ChatGPT Codex); **explicit owner closure approval pending**<br>
 **Repository:** `https://github.com/adishxm/MARCUS-1`  
 **Branch:** `research/brain-foundation` (tracks `origin/research/brain-foundation` — verify live)  
 **Date Established:** 2027-01-01  
@@ -224,11 +224,12 @@ If a session crashes, times out, hits a power loss, or stops mid-task, the resum
 - `8f5b879` (`2027-01-01`) — **`P07 / TASK-003B` README & Visual Identity (`COMPLETED`):** Replaced placeholder `README.md`, integrated adaptive SVG wordmarks (`docs/assets/marcus-1-{dark,light}.svg`).
 - `9514699` (`2027-01-01`) — **`P07 / TASK-003` Diagram Correction (`COMPLETED`):** Refined Proposed Architecture Mermaid diagram to vertical `flowchart TD` layout.
 - `62868da` (`2027-01-01`) — **`P07 / TASK-004A` Packaging Specification (`COMPLETED`):** Added minimal PEP 517/518/621/639 `pyproject.toml` (`marcus-1` / `src/marcus`, `dependencies = []`, `namespaces = false`); `src/marcus/` and installability remain deferred.
-- **Branch tracking (verified at `P07 / TASK-004B`):** Active branch `research/repository-foundation` tracks `origin/research/repository-foundation`.
+- `61151b1` (`2027-01-01`) — **`P07 / TASK-004B` Licensing Gate Clarification (`COMPLETED`):** Reconciled `P07` / `P18` licensing gate and documentation (owner-authorized for clarification only); independently reviewed by ChatGPT Codex in `REV-002` (`pass`) / `EV-005` (`verified`).
+- **Branch tracking (verified at `P07 / TASK-004C`):** Active branch `research/repository-foundation` tracks `origin/research/repository-foundation`.
 
 ### 9.2 In-Review Phase `P07` & Closed Phase `P06`
 - **`P06` — Research Governance, Hygiene, Schemas & Roadmap:** **Formally closed (`completed`)** on `2027-01-01` with explicit owner approval (**Aditya Kumar Sharma**), `REV-001` (`pass`, ChatGPT Codex at `bdf381c`), and verified `EV-004`. Historical snapshots `EV-001`–`EV-003` remain preserved unmodified (`recorded`, `cbb0ad7`).
-- **`P07` — Repository Layout, Licensing & Packaging (`in_review`):** **`TASK-001` (`ADR-001`)** completed (`f8652cc`). **`TASK-002` (`ADR-002`, `UD-011`)** completed (`fb007e8`). **`TASK-003` (`LICENSE` + `README.md` + SVGs)** completed (`4cebb06`, `8f5b879`, `9514699`). **`TASK-004` (`pyproject.toml` spec)** completed (`62868da`; `src/marcus/` & installability deferred). **`TASK-004B`** clarified the licensing review gate (`2027-01-01`, owner-authorized for clarification only — not `P07` closure or `P08` execution), keeping `UD-001` model-weight licensing deferred until `P18 / UD-002` dataset rights verification (no dataset approved).
+- **`P07` — Repository Layout, Licensing & Packaging (`in_review`):** **`TASK-001`–`TASK-004`** completed (`f8652cc`, `fb007e8`, `9514699`, `62868da`); **`TASK-004B`** committed at `61151b1`. External independent technical review **`REV-002` (`pass`, ChatGPT Codex)** and verified evidence **`EV-005`** recorded under **`TASK-004C`** (`.brain/reviews/P07-AUDIT.md`); all 3 technical completion conditions satisfied. **Explicit owner closure approval remains pending** (`P07` NOT closed; `P08` NOT authorized; package build/install unverified; `UD-001` model weights deferred pending `P18 / UD-002`).
 - `P00`–`P05` remain **`historically_reported_completed`** (`evidence_verified: false`); `P08`–`P59` remain **`planned`**.
 
 ### 9.3 Proposed Future Capabilities & Open Work `[FUTURE]`
@@ -240,5 +241,5 @@ If a session crashes, times out, hits a power loss, or stops mid-task, the resum
 - PyTorch Transformer implementation, test suite, training/evaluation pipelines, weights, checkpoints, benchmarks, and Hugging Face releases.
 
 ### 9.4 Immediate Next Step
-1. Verify and commit **`P07 / TASK-004B`** (`P07.json`, `P18.json`, `PROJECT.md`, `START-HERE.md`, `ROADMAP.md`, `README.md`), then complete independent `P07` review and explicit owner closure approval. Do **not** start `P08` without separate authorization.
+1. Verify and commit **`P07 / TASK-004C`** (`EV-005.json`, `REV-002.json`, `P07-AUDIT.md`, `P07.json`, `PROJECT.md`, `START-HERE.md`), then request **explicit owner approval to close `P07`**. Do **not** close `P07` or start `P08` without separate authorization.
 2. **Do not** install packages, download datasets, train models, perform destructive cleanup, spend money, or publish anything without explicit task/gate authorization.

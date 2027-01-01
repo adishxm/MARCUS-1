@@ -1,0 +1,112 @@
+{
+  "schema_version": "1.0.0",
+  "record_type": "evidence",
+  "id": "EV-005",
+  "title": "Independent Technical Verification of P07 Repository Foundation at 61151b1",
+  "associated_refs": [
+    "P07"
+  ],
+  "evidence_type": "review_artifact",
+  "execution_command": "python -B .brain/validators/validate_governance.py --verbose; python -B -m unittest discover -s .brain/validators -p \"test_*.py\"; git diff --check 05ed548 61151b17b3a0ef115ebe8cd5c67908d6efcef1af; TOML parsing and setuptools metadata checks (Python 3.12.16)",
+  "git_commit": "61151b17b3a0ef115ebe8cd5c67908d6efcef1af",
+  "working_tree_clean": true,
+  "environment": {
+    "os": "not supplied by external reviewer",
+    "python_executable": "global Python 3.10.11 and project Python 3.12.16 (exact executable paths not supplied by external reviewer)",
+    "python_version": "3.10.11 (governance validation and unittest); 3.12.16 (TOML and setuptools validation)",
+    "torch_version": null,
+    "cuda_version": null,
+    "gpu_model": null,
+    "driver_version": null,
+    "free_disk_gib": null,
+    "packages": {
+      "jsonschema": "4.26.0",
+      "setuptools": "84.2.1"
+    }
+  },
+  "timestamp": "2027-01-01T15:25:00.4797341+05:30",
+  "result": {
+    "outcome": "pass",
+    "exit_code": 0,
+    "summary": "Independent external reviewer (ChatGPT Codex, separate_agent) verified committed revision 61151b17b3a0ef115ebe8cd5c67908d6efcef1af on branch research/repository-foundation: static governance validator passed 7/7 checks (0 errors, 0 warnings, 2.3641s, exit 0); full isolated regression suite passed 107/107 tests (228.718s, exit 0, 2027-01-01T15:25:00.4797341+05:30 to 2027-01-01T15:28:50.2239142+05:30); final clean-tree verification at 2027-01-01T15:28:55.0715060+05:30; TOML parsing and setuptools 84.2.1 validation passed with zero declared runtime dependencies; git diff --check against 05ed548 passed; local HEAD matched upstream tracking revision; ADR-001 and ADR-002 approval records inspected; Apache-2.0 LICENSE canonical SHA-256 verified (cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30); P18 dataset licensing safeguards preserved; model-weight licensing remains deferred; package build and installation remain unverified. Not owner closure approval.",
+    "excerpt": "validate_governance.py --verbose: 7/7 PASS, 0 errors, 0 warnings, 2.3641s, exit_code=0 | unittest discover: 107/107 PASS, 228.718s, exit_code=0 | Python 3.10.11 / jsonschema 4.26.0 | Python 3.12.16 / setuptools 84.2.1 | TOML & setuptools validation PASS | runtime deps: 0 | git diff --check vs 05ed548 PASS | HEAD == upstream | clean tree at 2027-01-01T15:28:55.0715060+05:30 | LICENSE SHA-256 cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30 | P18 safeguards preserved | model-weight licensing deferred | build/install unverified"
+  },
+  "artifacts": [
+    {
+      "path": ".brain/decisions/ADR-001.json",
+      "sha256": "55e8f5b982a8c935f296fbba453e475ccaf403fc17f44f0c1e34864088950738",
+      "size_bytes": 8539,
+      "description": "ADR-001 licensing architecture decision record at 61151b1 (UD-001 partial)"
+    },
+    {
+      "path": ".brain/decisions/ADR-002.json",
+      "sha256": "6d9064193ca2c3178d07d98ec0c17424885369291fecc0027e36283584899ff5",
+      "size_bytes": 9455,
+      "description": "ADR-002 hybrid modular repository architecture decision record at 61151b1 (UD-011 resolved)"
+    },
+    {
+      "path": ".brain/phases/P07.json",
+      "sha256": "c17d9730e000036fbadb902fe83a68254a62adbc468148f7196b7dd0aa011061",
+      "size_bytes": 5418,
+      "description": "P07 phase record snapshot at 61151b1"
+    },
+    {
+      "path": ".brain/phases/P18.json",
+      "sha256": "e304fddf522c2bf06c2e472a9c11d4e1d618e951049b46fc7b7a71e75b46d57b",
+      "size_bytes": 4448,
+      "description": "P18 phase record snapshot at 61151b1 showing deferred dataset licensing gate"
+    },
+    {
+      "path": ".brain/PROJECT.md",
+      "sha256": "ed6f03543896517a6cecc160cc55950b3ef602c86bda43b980b40eea58a50bbf",
+      "size_bytes": 33280,
+      "description": "Project charter and UD-001..UD-014 register snapshot at 61151b1"
+    },
+    {
+      "path": ".brain/START-HERE.md",
+      "sha256": "2fe41fb05261ae5fb0a3bc239ec476eaa452fb3a2501160deba04c342592a6a3",
+      "size_bytes": 27381,
+      "description": "Agent and contributor onboarding guide snapshot at 61151b1"
+    },
+    {
+      "path": ".brain/ROADMAP.md",
+      "sha256": "7d3b4a8e5de627aa727f1d5b10e8e7f3e34201164a8679313bb36db3b85676e0",
+      "size_bytes": 49559,
+      "description": "60-phase development roadmap snapshot at 61151b1"
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "size_bytes": 11358,
+      "description": "Official verbatim Apache License 2.0 text at 61151b1"
+    },
+    {
+      "path": "README.md",
+      "sha256": "7cdbcc05928f64747bcbdc2307d8163a3d79312bb4260da1403f28daede3b9ea",
+      "size_bytes": 20120,
+      "description": "Project homepage and research documentation at 61151b1"
+    },
+    {
+      "path": "docs/assets/marcus-1-dark.svg",
+      "sha256": "0b5f35398968e19c13f59b78c6993c124836f81eb42b6a36241e082e2b569c21",
+      "size_bytes": 1105,
+      "description": "Dark-theme MARCUS-1 SVG wordmark canonical Git blob at 61151b1"
+    },
+    {
+      "path": "docs/assets/marcus-1-light.svg",
+      "sha256": "8ef015d5eb4601853662ca9333e081ac0a5b3bf4e3afea9eeb96ced5bcb0615e",
+      "size_bytes": 1105,
+      "description": "Light-theme MARCUS-1 SVG wordmark canonical Git blob at 61151b1"
+    },
+    {
+      "path": "pyproject.toml",
+      "sha256": "c0390a12c4a479e79141acfa753b7dd8d151b71381d22aa7c78aa7466fe32278",
+      "size_bytes": 1174,
+      "description": "Minimal PEP 517/518/621/639 packaging metadata specification at 61151b1 (build/install unverified)"
+    }
+  ],
+  "verification_status": "verified",
+  "verified_by": "ChatGPT Codex (external independent technical reviewer)",
+  "verified_at": "2027-01-01T15:28:55.0715060+05:30",
+  "notes": "Recorded by Antigravity from owner-supplied external independent technical review evidence performed by ChatGPT Codex on commit 61151b17b3a0ef115ebe8cd5c67908d6efcef1af. Antigravity did NOT independently review its own implementation. Canonical artifact digests and byte sizes were computed directly from raw binary Git blobs via git show 61151b17b3a0ef115ebe8cd5c67908d6efcef1af:<path>. Does NOT constitute owner approval to close P07, does NOT authorize P08, and does NOT verify package build or installation."
+}
