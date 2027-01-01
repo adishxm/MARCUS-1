@@ -4,7 +4,7 @@
 **Version:** `1.0.0`  
 **Status:** `ACTIVE — RATIFIED BY PROJECT OWNER`  
 **Ratification Date:** `2027-01-01`  
-**Phase / Task:** `P07` (Repository Layout, Licensing & Packaging — **`active`**) / `TASK-001` (`f8652cc`) & `TASK-002` (`fb007e8`) completed; `TASK-003` **`active`** (root `LICENSE` added, `README.md` pending); `TASK-004` `planned`  
+**Phase / Task:** `P07` (Repository Layout, Licensing & Packaging — **`active`**) / `TASK-001` (`f8652cc`) & `TASK-002` (`fb007e8`) completed; `TASK-003` **`in_review`** (`LICENSE` committed `4cebb06`; `README.md` + brand SVGs updated); `TASK-004` `planned`<br>
 **Owner:** Aditya Kumar Sharma  
 **Repository:** `https://github.com/adishxm/MARCUS-1`  
 **Hugging Face Namespace:** `adishxm-ai`  
@@ -243,7 +243,7 @@ MARCUS-1 succeeds in **tiers**, none of which are currently achieved (`[FUTURE]`
 - Storage tight (**historical `2027-01-01` baseline:** `26.47 GiB` free on `C:`, `.venv` `3.26 GiB`; **recheck live via `Get-PSDrive C` before heavy operations**).
 - Dual Python trap: System `PATH` resolves to Python `3.10.11`; project `.venv` is Python `3.12.16` with CUDA `13.2`.
 - ML `.gitignore` hygiene rules were added and verified in commit `e9203a5` (`TASK-002` / `002-R1`); pre-existing global `*.log` rule remains active (store committed evidence transcripts as `.md`/`.txt`/`.json`).
-- Verbatim official `Apache-2.0` root `LICENSE` added in `P07 / TASK-003A`; placeholder `README.md` (`# MARCUS-1`, 10 bytes) still pending `P07 / TASK-003B` *(verify live if changed)*.
+- Verbatim official `Apache-2.0` root `LICENSE` committed (`4cebb06`, `TASK-003A`); expanded `README.md` and brand SVGs (`docs/assets/marcus-1-{dark,light}.svg`) updated under `P07 / TASK-003B` (`in_review`, pending verification & commit).
 - Key tooling packages (`pytest`, `tokenizers`/`sentencepiece`, `safetensors`, `datasets`, `ruff`) were not in the `requirements.txt` baseline — any additions require approval and `requirements.txt` updates.
 - No automated validation/controller CLI exists yet *(verify live)*.
 

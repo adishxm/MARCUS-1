@@ -29,7 +29,7 @@
     {
       "task_id": "TASK-003",
       "title": "Add root LICENSE file and expand README.md with verified project facts",
-      "status": "active"
+      "status": "in_review"
     },
     {
       "task_id": "TASK-004",
@@ -106,5 +106,5 @@
       "met": false
     }
   ],
-  "notes": "P07 active on branch research/repository-foundation. TASK-001 (ADR-001, UD-001 partial) completed at f8652cc. TASK-002 (ADR-002, resolving UD-011) completed at fb007e8. TASK-003 is active: verbatim official Apache-2.0 root LICENSE added (TASK-003A); README.md expansion remains pending (TASK-003B). TASK-004 (packaging spec) remains planned."
+  "notes": "P07 active on branch research/repository-foundation. TASK-001 (ADR-001, UD-001 partial) completed at f8652cc. TASK-002 (ADR-002, resolving UD-011) completed at fb007e8. TASK-003 is in_review pending independent verification: root Apache-2.0 LICENSE committed at 4cebb06 (TASK-003A) and README.md with brand SVGs integrated under TASK-003B. TASK-004 (packaging spec) remains planned."
 }

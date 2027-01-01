@@ -4,7 +4,7 @@
 **Version:** `1.0.0`  
 **Status:** `ACTIVE — RATIFIED BY PROJECT OWNER`  
 **Ratification Date:** `2027-01-01`  
-**Phase / Task:** `P07` (Repository Layout, Licensing & Packaging — **`active`**) / `TASK-001` (`f8652cc`) & `TASK-002` (`fb007e8`) completed; `TASK-003` **`active`** (root `LICENSE` added, `README.md` pending); `TASK-004` `planned`  
+**Phase / Task:** `P07` (Repository Layout, Licensing & Packaging — **`active`**) / `TASK-001` (`f8652cc`) & `TASK-002` (`fb007e8`) completed; `TASK-003` **`in_review`** (`LICENSE` committed `4cebb06`; `README.md` + brand SVGs updated); `TASK-004` `planned`<br>
 **Repository:** `https://github.com/adishxm/MARCUS-1`  
 **Branch:** `research/brain-foundation` (tracks `origin/research/brain-foundation` — verify live)  
 **Date Established:** 2027-01-01  
@@ -220,21 +220,22 @@ If a session crashes, times out, hits a power loss, or stops mid-task, the resum
 - `05ed548` (`2027-01-01`) — **Merge PR #1 (`main` & `research/repository-foundation` baseline):** Merged `P06` Governance Foundation.
 - `f8652cc` (`2027-01-01`) — **`P07 / TASK-001` Licensing ADR (`COMPLETED`):** Accepted `ADR-001` (`Apache-2.0` for original code, training engine, and `.brain/` framework; model weights deferred pending `UD-002`).
 - `fb007e8` (`2027-01-01`) — **`P07 / TASK-002` Architecture ADR (`COMPLETED`):** Accepted `ADR-002` (resolving `UD-011` with hybrid modular research architecture under `src/marcus/`).
-- **Branch tracking (verified at `P07 / TASK-003A`):** Active branch `research/repository-foundation` tracks `origin/research/repository-foundation`.
+- `4cebb06` (`2027-01-01`) — **`P07 / TASK-003A` Official Root License (`COMMITTED`):** Added verbatim official `Apache-2.0` `LICENSE` and synchronized `P07` governance records.
+- **Branch tracking (verified at `P07 / TASK-003B`):** Active branch `research/repository-foundation` tracks `origin/research/repository-foundation`.
 
 ### 9.2 Active Phase `P07` & Closed Phase `P06`
 - **`P06` — Research Governance, Hygiene, Schemas & Roadmap:** **Formally closed (`completed`)** on `2027-01-01` with explicit owner approval (**Aditya Kumar Sharma**), `REV-001` (`pass`, ChatGPT Codex at `bdf381c`), and verified `EV-004`. Historical snapshots `EV-001`–`EV-003` remain preserved unmodified (`recorded`, `cbb0ad7`).
-- **`P07` — Repository Layout, Licensing & Packaging (`active`):** **`TASK-001` (`ADR-001`)** completed (`f8652cc`). **`TASK-002` (`ADR-002`, `UD-011`)** completed (`fb007e8`). **`TASK-003` (`active`):** Verbatim official `Apache-2.0` root `LICENSE` added (`TASK-003A`); `README.md` expansion pending (`TASK-003B`). `TASK-004` (packaging spec) remains `planned`.
+- **`P07` — Repository Layout, Licensing & Packaging (`active`):** **`TASK-001` (`ADR-001`)** completed (`f8652cc`). **`TASK-002` (`ADR-002`, `UD-011`)** completed (`fb007e8`). **`TASK-003` (`in_review`):** Verbatim official `Apache-2.0` root `LICENSE` committed (`4cebb06`); `README.md` and brand SVGs (`docs/assets/marcus-1-{dark,light}.svg`) updated (`TASK-003B`, pending independent verification & commit). `TASK-004` (packaging spec) remains `planned`.
 - `P00`–`P05` remain **`historically_reported_completed`** (`evidence_verified: false`); `P08`–`P59` remain **`planned`**.
 
 ### 9.3 Proposed Future Capabilities & Open Work `[FUTURE]`
 - Executable controller & runtime enforcement (`brain.py`) — strictly **`P08`**, not yet implemented.
-- Repository baseline items not yet created: `LICENSE` (`UD-001`), expanded `README.md`, optional ADR mirroring ratification in `.brain/decisions/`.
+- Repository baseline items pending: `pyproject.toml` packaging spec (`P07 / TASK-004`), optional ADR mirroring ratification in `.brain/decisions/`.
 - Hardware benchmark scripts & measured RTX 4050 baselines (tokens/sec, VRAM, `bf16` vs `fp16` vs `fp32`, Windows `torch.compile`).
 - Dataset provenance/licensing (`UD-002`), downloads, splitting, and contamination tooling.
 - Independent tokenizer design/training/fertility evaluation (`UD-003`, `UD-014`).
 - PyTorch Transformer implementation, test suite, training/evaluation pipelines, weights, checkpoints, benchmarks, and Hugging Face releases.
 
 ### 9.4 Immediate Next Step
-1. Verify and commit **`P07 / TASK-003A`** (`LICENSE`, `P07.json`, `PROJECT.md`, `START-HERE.md`), then expand `README.md` with verified project facts and licensing boundaries (`P07 / TASK-003B`), followed by `P07 / TASK-004` (`pyproject.toml` packaging spec). Keep `brain.py` runtime enforcement in **`P08`**.
+1. Independently verify and commit **`P07 / TASK-003B`** (`README.md`, `docs/assets/marcus-1-{dark,light}.svg`, `P07.json`, `PROJECT.md`, `START-HERE.md`), then proceed to **`P07 / TASK-004`** (`pyproject.toml` packaging spec) when authorized. Keep `brain.py` runtime enforcement in **`P08`**.
 2. **Do not** install packages, download datasets, train models, perform destructive cleanup, spend money, or publish anything without explicit task/gate authorization.
