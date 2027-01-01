@@ -1459,7 +1459,12 @@ class TestReviewReferences(unittest.TestCase):
             _assert_has_finding(self, findings, severity="ERROR", code="AMBIGUOUS_REFERENCE", path_contains="REV-900.json", msg_contains="EV-900")
 
     def test_g05_completed_phase_review_independence_enforced(self) -> None:
-        """Intentional schema-bypass defense-in-depth: pass review w/ is_independent=False."""
+        """Dual-layer validation: semantic independence + structural target eligibility.
+
+        A `pass` review with `is_independent=False` violates both:
+        1. Semantic independence validation (`NON_INDEPENDENT_REVIEW_REF`).
+        2. Structural target eligibility (`SCHEMA_INVALID_TARGET`, review.schema.json allOf).
+        """
         cr = _load_cross_refs()
         with tempfile.TemporaryDirectory() as td:
             repo = _make_repo(Path(td))
@@ -1468,8 +1473,16 @@ class TestReviewReferences(unittest.TestCase):
             _write_record(repo, "phase", "P10.json", _mk_phase("P10", status="completed", evidence_ids=["EV-900"], review_ids=["REV-900"]))
             idx = cr.build_record_index(repo)
             findings = cr.validate_cross_references(idx, repo_root=repo)
-            _assert_code_counts(self, findings, {"NON_INDEPENDENT_REVIEW_REF": 1})
+            _assert_code_counts(
+                self,
+                findings,
+                {
+                    "NON_INDEPENDENT_REVIEW_REF": 1,
+                    "SCHEMA_INVALID_TARGET": 1,
+                },
+            )
             _assert_has_finding(self, findings, severity="ERROR", code="NON_INDEPENDENT_REVIEW_REF", path_contains="P10.json", msg_contains="REV-900")
+            _assert_has_finding(self, findings, severity="ERROR", code="SCHEMA_INVALID_TARGET", path_contains="P10.json", msg_contains="REV-900")
 
 
 # ---------------------------------------------------------------------------
@@ -1710,6 +1723,951 @@ class TestFixtureIsolationAndScalability(unittest.TestCase):
             self.assertEqual(r1, [])
             self.assertEqual(r1, r2)
             self.assertEqual(idx.by_type, snap)
+
+
+# ---------------------------------------------------------------------------
+# TASK-002C-2-R1 — Fail-Closed Failure Reports (Defect A) & Schema Eligibility (Defect B)
+# ---------------------------------------------------------------------------
+
+
+class TestFailureReportRootFailClosedR1(unittest.TestCase):
+    """Defect A: Failure-report validation must never silently skip when repo_root omitted."""
+
+    def test_r1_a01_missing_failure_report_failed_exp_without_explicit_root(self) -> None:
+        cr = _load_cross_refs()
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_repo(Path(td))
+            _write_record(repo, "dataset", "DS-TEST-01.json", _mk_dataset("DS-TEST-01"))
+            _write_record(
+                repo,
+                "experiment",
+                "EXP-900.json",
+                _mk_experiment("EXP-900", status="failed", dataset_ids=["DS-TEST-01"], failure_report_ref=".brain/failures/missing.md"),
+            )
+            idx = cr.build_record_index(repo)
+            findings = cr.validate_cross_references(idx)  # repo_root intentionally omitted
+            _assert_code_counts(self, findings, {"FAILURE_REPORT_MISSING": 1})
+            _assert_has_finding(self, findings, severity="ERROR", code="FAILURE_REPORT_MISSING", path_contains="EXP-900.json")
+
+    def test_r1_a02_existing_failure_report_failed_exp_without_explicit_root(self) -> None:
+        cr = _load_cross_refs()
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_repo(Path(td))
+            _write_record(repo, "dataset", "DS-TEST-01.json", _mk_dataset("DS-TEST-01"))
+            _write_raw(repo, ".brain/failures/FAIL-900.md", "# Failure\n")
+            _write_record(
+                repo,
+                "experiment",
+                "EXP-900.json",
+                _mk_experiment("EXP-900", status="failed", dataset_ids=["DS-TEST-01"], failure_report_ref=".brain/failures/FAIL-900.md"),
+            )
+            idx = cr.build_record_index(repo)
+            self.assertEqual(cr.validate_cross_references(idx), [])
+
+    def test_r1_a03_invalid_experiment_missing_failure_report_without_explicit_root(self) -> None:
+        cr = _load_cross_refs()
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_repo(Path(td))
+            _write_record(repo, "dataset", "DS-TEST-01.json", _mk_dataset("DS-TEST-01"))
+            _write_record(
+                repo,
+                "experiment",
+                "EXP-900.json",
+                _mk_experiment("EXP-900", status="invalid", dataset_ids=["DS-TEST-01"], failure_report_ref=".brain/failures/missing_inv.md"),
+            )
+            idx = cr.build_record_index(repo)
+            findings = cr.validate_cross_references(idx)
+            _assert_code_counts(self, findings, {"FAILURE_REPORT_MISSING": 1})
+            _assert_has_finding(self, findings, severity="ERROR", code="FAILURE_REPORT_MISSING", path_contains="EXP-900.json")
+
+    def test_r1_a04_corrupt_checkpoint_missing_failure_report_without_explicit_root(self) -> None:
+        cr = _load_cross_refs()
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_repo(Path(td))
+            _write_record(repo, "dataset", "DS-TEST-01.json", _mk_dataset("DS-TEST-01"))
+            _write_record(repo, "model", "MDL-TEST-01.json", _mk_model("MDL-TEST-01"))
+            _write_record(repo, "experiment", "EXP-900.json", _mk_experiment("EXP-900", dataset_ids=["DS-TEST-01"]))
+            _write_record(
+                repo,
+                "checkpoint",
+                "CKPT-CORRUPT.json",
+                _mk_checkpoint("CKPT-CORRUPT", status="corrupt", failure_report_ref=".brain/failures/missing_ckpt.md"),
+            )
+            idx = cr.build_record_index(repo)
+            findings = cr.validate_cross_references(idx)
+            _assert_code_counts(self, findings, {"FAILURE_REPORT_MISSING": 1})
+            _assert_has_finding(self, findings, severity="ERROR", code="FAILURE_REPORT_MISSING", path_contains="CKPT-CORRUPT.json")
+
+    def test_r1_a05_explicit_root_vs_indexed_root_mismatch_rejected(self) -> None:
+        cr = _load_cross_refs()
+        with tempfile.TemporaryDirectory() as td1, tempfile.TemporaryDirectory() as td2:
+            repo_a = _make_repo(Path(td1))
+            repo_b = _make_repo(Path(td2))
+            _write_record(repo_a, "dataset", "DS-TEST-01.json", _mk_dataset("DS-TEST-01"))
+            _write_raw(repo_a, ".brain/failures/FAIL-A.md", "# A\n")
+            _write_record(
+                repo_a,
+                "experiment",
+                "EXP-900.json",
+                _mk_experiment("EXP-900", status="failed", dataset_ids=["DS-TEST-01"], failure_report_ref=".brain/failures/FAIL-A.md"),
+            )
+            idx = cr.build_record_index(repo_a)
+            findings = cr.validate_cross_references(idx, repo_root=repo_b)
+            _assert_code_counts(self, findings, {"REPO_ROOT_MISMATCH": 1})
+
+    def test_r1_a06_root_unavailable_for_required_failure_check_fails_closed(self) -> None:
+        cr = _load_cross_refs()
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_repo(Path(td))
+            _write_record(repo, "dataset", "DS-TEST-01.json", _mk_dataset("DS-TEST-01"))
+            _write_record(
+                repo,
+                "experiment",
+                "EXP-900.json",
+                _mk_experiment("EXP-900", status="failed", dataset_ids=["DS-TEST-01"], failure_report_ref=".brain/failures/missing.md"),
+            )
+            idx = cr.build_record_index(repo)
+            idx.repo_root = None  # Simulate unrooted / manually built index
+            findings = cr.validate_cross_references(idx)
+            _assert_code_counts(self, findings, {"FAILURE_REPORT_UNVERIFIABLE": 1})
+            _assert_has_finding(self, findings, severity="ERROR", code="FAILURE_REPORT_UNVERIFIABLE", path_contains="EXP-900.json")
+
+    def test_r1_a07_no_applicable_failure_check_does_not_error_without_root(self) -> None:
+        cr = _load_cross_refs()
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_repo(Path(td))
+            _write_record(repo, "phase", "P10.json", _mk_phase("P10"))
+            idx = cr.build_record_index(repo)
+            idx.repo_root = None
+            self.assertEqual(cr.validate_cross_references(idx), [])
+
+    def test_r1_a08_validation_from_different_cwd_uses_indexed_root(self) -> None:
+        import os
+
+        cr = _load_cross_refs()
+        with tempfile.TemporaryDirectory() as td1, tempfile.TemporaryDirectory() as td2:
+            repo = _make_repo(Path(td1))
+            _write_record(repo, "dataset", "DS-TEST-01.json", _mk_dataset("DS-TEST-01"))
+            _write_raw(repo, ".brain/failures/FAIL-900.md", "# ok\n")
+            _write_record(
+                repo,
+                "experiment",
+                "EXP-900.json",
+                _mk_experiment("EXP-900", status="failed", dataset_ids=["DS-TEST-01"], failure_report_ref=".brain/failures/FAIL-900.md"),
+            )
+            idx = cr.build_record_index(repo)
+            old_cwd = os.getcwd()
+            try:
+                os.chdir(td2)
+                self.assertEqual(cr.validate_cross_references(idx), [])
+            finally:
+                os.chdir(old_cwd)
+
+    def test_r1_a09_failure_report_containment_without_explicit_root(self) -> None:
+        cr = _load_cross_refs()
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_repo(Path(td))
+            _write_record(repo, "dataset", "DS-TEST-01.json", _mk_dataset("DS-TEST-01"))
+            _write_raw(repo, "OUTSIDE_FAILURES.md", "# wrong dir\n")
+            _write_record(
+                repo,
+                "experiment",
+                "EXP-900.json",
+                _mk_experiment("EXP-900", status="failed", dataset_ids=["DS-TEST-01"], failure_report_ref="OUTSIDE_FAILURES.md"),
+            )
+            idx = cr.build_record_index(repo)
+            findings = cr.validate_cross_references(idx)
+            _assert_code_counts(self, findings, {"PATH_TRAVERSAL_BLOCKED": 1})
+            _assert_has_finding(self, findings, severity="ERROR", code="PATH_TRAVERSAL_BLOCKED", path_contains="EXP-900.json")
+
+
+class TestSchemaEligibilityR1(unittest.TestCase):
+    """Defect B: Schema-invalid targets must never satisfy completion/review/eval/verification."""
+
+    def test_r1_b01_completed_phase_rejects_schema_invalid_verified_evidence(self) -> None:
+        cr = _load_cross_refs()
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_repo(Path(td))
+            # Exact Codex reproduction: missing 10 required schema fields.
+            bad_ev = {
+                "record_type": "evidence",
+                "id": "EV-900",
+                "verification_status": "verified",
+                "associated_refs": ["P10"],
+            }
+            _write_record(repo, "evidence", "EV-900.json", bad_ev)
+            _write_record(
+                repo,
+                "phase",
+                "P10.json",
+                _mk_phase("P10", status="completed", evidence_ids=["EV-900"], independent_review_required=False),
+            )
+            idx = cr.build_record_index(repo)
+            findings = cr.validate_cross_references(idx, repo_root=repo)
+            _assert_code_counts(self, findings, {"SCHEMA_INVALID_TARGET": 1})
+            _assert_has_finding(self, findings, severity="ERROR", code="SCHEMA_INVALID_TARGET", path_contains="P10.json", msg_contains="EV-900")
+
+    def test_r1_b02_passing_review_rejects_schema_invalid_evidence(self) -> None:
+        cr = _load_cross_refs()
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_repo(Path(td))
+            _write_record(repo, "phase", "P10.json", _mk_phase("P10"))
+            _write_record(
+                repo,
+                "evidence",
+                "EV-900.json",
+                {"record_type": "evidence", "id": "EV-900", "verification_status": "verified", "associated_refs": ["P10"]},
+            )
+            _write_record(repo, "review", "REV-900.json", _mk_review("REV-900", verdict="pass", supporting_evidence_ids=["EV-900"]))
+            idx = cr.build_record_index(repo)
+            findings = cr.validate_cross_references(idx, repo_root=repo)
+            _assert_code_counts(self, findings, {"SCHEMA_INVALID_TARGET": 1})
+            _assert_has_finding(self, findings, severity="ERROR", code="SCHEMA_INVALID_TARGET", path_contains="REV-900.json", msg_contains="EV-900")
+
+    def test_r1_b03_completed_experiment_rejects_schema_invalid_evidence(self) -> None:
+        cr = _load_cross_refs()
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_repo(Path(td))
+            _write_record(repo, "dataset", "DS-TEST-01.json", _mk_dataset("DS-TEST-01"))
+            _write_record(
+                repo,
+                "evidence",
+                "EV-900.json",
+                {"record_type": "evidence", "id": "EV-900", "verification_status": "verified", "associated_refs": ["EXP-900"]},
+            )
+            _write_record(
+                repo,
+                "experiment",
+                "EXP-900.json",
+                _mk_experiment("EXP-900", status="completed", dataset_ids=["DS-TEST-01"], evidence_ids=["EV-900"]),
+            )
+            idx = cr.build_record_index(repo)
+            findings = cr.validate_cross_references(idx, repo_root=repo)
+            _assert_code_counts(self, findings, {"SCHEMA_INVALID_TARGET": 1})
+            _assert_has_finding(self, findings, severity="ERROR", code="SCHEMA_INVALID_TARGET", path_contains="EXP-900.json", msg_contains="EV-900")
+
+    def test_r1_b04_completed_phase_rejects_schema_invalid_mandatory_review(self) -> None:
+        cr = _load_cross_refs()
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_repo(Path(td))
+            _write_record(repo, "evidence", "EV-900.json", _mk_evidence("EV-900", associated_refs=["P10"]))
+            bad_rev = {
+                "record_type": "review",
+                "id": "REV-900",
+                "verdict": "pass",
+                "independent_review": {"is_independent": True, "declaration": "x"},
+                "supporting_evidence_ids": ["EV-900"],
+            }
+            _write_record(repo, "review", "REV-900.json", bad_rev)
+            _write_record(
+                repo,
+                "phase",
+                "P10.json",
+                _mk_phase("P10", status="completed", evidence_ids=["EV-900"], review_ids=["REV-900"]),
+            )
+            idx = cr.build_record_index(repo)
+            findings = cr.validate_cross_references(idx, repo_root=repo)
+            _assert_code_counts(self, findings, {"SCHEMA_INVALID_TARGET": 1})
+            _assert_has_finding(self, findings, severity="ERROR", code="SCHEMA_INVALID_TARGET", path_contains="P10.json", msg_contains="REV-900")
+
+    def test_r1_b05_model_rejects_schema_invalid_evaluation_target(self) -> None:
+        cr = _load_cross_refs()
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_repo(Path(td))
+            _write_record(
+                repo,
+                "evidence",
+                "EV-900.json",
+                {"record_type": "evidence", "id": "EV-900", "verification_status": "verified", "associated_refs": ["MDL-TEST-01"]},
+            )
+            _write_record(repo, "model", "MDL-TEST-01.json", _mk_model("MDL-TEST-01", evaluation_refs=["EV-900"]))
+            idx = cr.build_record_index(repo)
+            findings = cr.validate_cross_references(idx, repo_root=repo)
+            _assert_code_counts(self, findings, {"SCHEMA_INVALID_TARGET": 1})
+            _assert_has_finding(self, findings, severity="ERROR", code="SCHEMA_INVALID_TARGET", path_contains="MDL-TEST-01.json", msg_contains="EV-900")
+
+    def test_r1_b06_missing_structural_validation_info_fails_closed(self) -> None:
+        """Fail closed with two distinct ERRORs when check_schema=False.
+
+        Emits SCHEMA_ELIGIBILITY_UNVERIFIED because EV-900 lacks structural and
+        operational validation metadata for P10.json, and INCOMPLETE_SCHEMA_SET
+        because schema validation was not completed across the required set.
+        """
+        cr = _load_cross_refs()
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_repo(Path(td))
+            _write_record(repo, "evidence", "EV-900.json", _mk_evidence("EV-900", associated_refs=["P10"]))
+            _write_record(
+                repo,
+                "phase",
+                "P10.json",
+                _mk_phase("P10", status="completed", evidence_ids=["EV-900"], independent_review_required=False),
+            )
+            idx = cr.build_record_index(repo, check_schema=False)
+            findings = cr.validate_cross_references(idx, repo_root=repo)
+            _assert_code_counts(self, findings, {"SCHEMA_ELIGIBILITY_UNVERIFIED": 1, "INCOMPLETE_SCHEMA_SET": 1})
+            _assert_has_finding(self, findings, severity="ERROR", code="SCHEMA_ELIGIBILITY_UNVERIFIED", path_contains="P10.json", msg_contains="EV-900")
+            _assert_has_finding(self, findings, severity="ERROR", code="INCOMPLETE_SCHEMA_SET", path_contains=".brain/schemas")
+
+    def test_r1_b07_valid_schema_conforming_mandatory_targets_pass(self) -> None:
+        cr = _load_cross_refs()
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_repo(Path(td))
+            _write_record(repo, "dataset", "DS-TEST-01.json", _mk_dataset("DS-TEST-01"))
+            _write_record(repo, "model", "MDL-TEST-01.json", _mk_model("MDL-TEST-01", evaluation_refs=["EV-900"]))
+            _write_record(repo, "experiment", "EXP-900.json", _mk_experiment("EXP-900", status="completed", phase_id="P10", dataset_ids=["DS-TEST-01"], evidence_ids=["EV-900"]))
+            _write_record(repo, "evidence", "EV-900.json", _mk_evidence("EV-900", associated_refs=["P10", "EXP-900", "MDL-TEST-01"]))
+            _write_record(repo, "review", "REV-900.json", _mk_review("REV-900", verdict="pass", supporting_evidence_ids=["EV-900"]))
+            _write_record(repo, "phase", "P10.json", _mk_phase("P10", status="completed", evidence_ids=["EV-900"], review_ids=["REV-900"]))
+            idx = cr.build_record_index(repo)
+            self.assertTrue(idx.schema_checked)
+            self.assertEqual(cr.validate_cross_references(idx, repo_root=repo), [])
+
+    def test_r1_b08_mixed_valid_and_schema_invalid_evidence(self) -> None:
+        cr = _load_cross_refs()
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_repo(Path(td))
+            _write_record(repo, "evidence", "EV-900.json", _mk_evidence("EV-900", associated_refs=["P10"]))
+            _write_record(
+                repo,
+                "evidence",
+                "EV-901.json",
+                {"record_type": "evidence", "id": "EV-901", "verification_status": "verified", "associated_refs": ["P10"]},
+            )
+            _write_record(
+                repo,
+                "phase",
+                "P10.json",
+                _mk_phase("P10", status="completed", evidence_ids=["EV-900", "EV-901"], independent_review_required=False),
+            )
+            idx = cr.build_record_index(repo)
+            findings = cr.validate_cross_references(idx, repo_root=repo)
+            _assert_code_counts(self, findings, {"SCHEMA_INVALID_TARGET": 1})
+            _assert_has_finding(self, findings, severity="ERROR", code="SCHEMA_INVALID_TARGET", path_contains="P10.json", msg_contains="EV-901")
+
+    def test_r1_b09_duplicate_id_valid_and_invalid_tracked_separately(self) -> None:
+        cr = _load_cross_refs()
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_repo(Path(td))
+            _write_record(repo, "evidence", "EV-900.json", _mk_evidence("EV-900", associated_refs=["P10"]))
+            _write_record(
+                repo,
+                "evidence",
+                "EV-900-BAD.json",
+                {"record_type": "evidence", "id": "EV-900", "verification_status": "verified", "associated_refs": ["P10"]},
+            )
+            _write_record(
+                repo,
+                "phase",
+                "P10.json",
+                _mk_phase("P10", status="completed", evidence_ids=["EV-900"], independent_review_required=False),
+            )
+            idx = cr.build_record_index(repo)
+            self.assertTrue(idx.schema_validity[".brain/evidence/EV-900.json"])
+            self.assertFalse(idx.schema_validity[".brain/evidence/EV-900-BAD.json"])
+            findings = cr.validate_cross_references(idx, repo_root=repo)
+            _assert_code_counts(self, findings, {"DUPLICATE_RECORD_ID": 1, "AMBIGUOUS_REFERENCE": 1})
+
+    def test_r1_b10_historical_evidence_preserved_without_false_positive(self) -> None:
+        cr = _load_cross_refs()
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_repo(Path(td))
+            _write_record(repo, "phase", "P00.json", _mk_phase("P00", status="historically_reported_completed"))
+            _write_record(repo, "evidence", "EV-900.json", _mk_evidence("EV-900", associated_refs=["P00"], verification_status="recorded"))
+            idx = cr.build_record_index(repo)
+            self.assertEqual(cr.validate_cross_references(idx, repo_root=repo), [])
+
+    def test_r1_b11_no_mutation_of_input_records_during_schema_eligibility_check(self) -> None:
+        cr = _load_cross_refs()
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_repo(Path(td))
+            _write_record(
+                repo,
+                "evidence",
+                "EV-900.json",
+                {"record_type": "evidence", "id": "EV-900", "verification_status": "verified", "associated_refs": ["P10"]},
+            )
+            _write_record(
+                repo,
+                "phase",
+                "P10.json",
+                _mk_phase("P10", status="completed", evidence_ids=["EV-900"], independent_review_required=False),
+            )
+            idx = cr.build_record_index(repo)
+            snap = copy.deepcopy(idx.by_type)
+            _ = cr.validate_cross_references(idx, repo_root=repo)
+            self.assertEqual(idx.by_type, snap)
+
+    def test_r1_b12_checkpoint_recovery_verification_rejects_schema_invalid_evidence(self) -> None:
+        cr = _load_cross_refs()
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_repo(Path(td))
+            _write_record(repo, "dataset", "DS-TEST-01.json", _mk_dataset("DS-TEST-01"))
+            _write_record(repo, "model", "MDL-TEST-01.json", _mk_model("MDL-TEST-01"))
+            _write_record(repo, "experiment", "EXP-900.json", _mk_experiment("EXP-900", dataset_ids=["DS-TEST-01"]))
+            _write_record(
+                repo,
+                "evidence",
+                "EV-900.json",
+                {"record_type": "evidence", "id": "EV-900", "verification_status": "verified", "associated_refs": ["CKPT-TEST-01"]},
+            )
+            _write_record(repo, "checkpoint", "CKPT-TEST-01.json", _mk_checkpoint("CKPT-TEST-01", recovery_evidence_id="EV-900"))
+            idx = cr.build_record_index(repo)
+            findings = cr.validate_cross_references(idx, repo_root=repo)
+            _assert_code_counts(self, findings, {"SCHEMA_INVALID_TARGET": 1})
+            _assert_has_finding(self, findings, severity="ERROR", code="SCHEMA_INVALID_TARGET", path_contains="CKPT-TEST-01.json", msg_contains="EV-900")
+
+
+# ---------------------------------------------------------------------------
+# TASK-002C-3-R1 — Operational Consistency, Schema Completeness, Identity & Graph
+# ---------------------------------------------------------------------------
+
+
+class TestOperationalEligibilityC3R1(unittest.TestCase):
+    """AUDIT-01: Shared operational validation consistency across mandatory sites."""
+
+    def test_c3r1_01_example_id_ev000_rejected_for_completed_phase(self) -> None:
+        cr = _load_cross_refs()
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_repo(Path(td))
+            _write_record(repo, "evidence", "EV-000.json", _mk_evidence("EV-000", associated_refs=["P10"]))
+            _write_record(repo, "phase", "P10.json", _mk_phase("P10", status="completed", evidence_ids=["EV-000"], independent_review_required=False))
+            idx = cr.build_record_index(repo)
+            self.assertFalse(idx.operational_validity[".brain/evidence/EV-000.json"])
+            self.assertTrue(idx.structural_validity[".brain/evidence/EV-000.json"])
+            findings = cr.validate_cross_references(idx, repo_root=repo)
+            _assert_code_counts(self, findings, {"INELIGIBLE_OPERATIONAL_TARGET": 1})
+            _assert_has_finding(self, findings, severity="ERROR", code="INELIGIBLE_OPERATIONAL_TARGET", path_contains="P10.json", msg_contains="EV-000")
+
+    def test_c3r1_02_reserved_example_ids_rejected_across_applicable_types(self) -> None:
+        cr = _load_cross_refs()
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_repo(Path(td))
+            _write_record(repo, "evidence", "EV-000.json", _mk_evidence("EV-000", associated_refs=["P10"]))
+            _write_record(repo, "review", "REV-000.json", _mk_review("REV-000", supporting_evidence_ids=["EV-900"]))
+            _write_record(repo, "evidence", "EV-900.json", _mk_evidence("EV-900", associated_refs=["P10"]))
+            _write_record(repo, "experiment", "EXP-000.json", _mk_experiment("EXP-000", status="completed", dataset_ids=["DS-EXAMPLE-01"], evidence_ids=["EV-900"]))
+            _write_record(repo, "dataset", "DS-EXAMPLE-01.json", _mk_dataset("DS-EXAMPLE-01"))
+            _write_record(repo, "model", "MDL-EXAMPLE-001.json", _mk_model("MDL-EXAMPLE-001", evaluation_refs=["EXP-000"]))
+            _write_record(repo, "checkpoint", "CKPT-EXAMPLE-000.json", _mk_checkpoint("CKPT-EXAMPLE-000", model_id="MDL-EXAMPLE-001", experiment_id="EXP-000"))
+            _write_record(repo, "decision", "ADR-000.json", _mk_decision("ADR-000"))
+            _write_record(repo, "phase", "P99.json", _mk_phase("P99", task_ids=["TASK-000"]))
+            idx = cr.build_record_index(repo)
+            for rel in (
+                ".brain/evidence/EV-000.json",
+                ".brain/reviews/REV-000.json",
+                ".brain/experiments/EXP-000.json",
+                ".brain/datasets/DS-EXAMPLE-01.json",
+                ".brain/models/MDL-EXAMPLE-001.json",
+                ".brain/checkpoints/CKPT-EXAMPLE-000.json",
+                ".brain/decisions/ADR-000.json",
+                ".brain/phases/P99.json",
+            ):
+                with self.subTest(rel=rel):
+                    self.assertFalse(idx.operational_validity[rel])
+            # Valid EV-900 remains operationally valid.
+            self.assertTrue(idx.operational_validity[".brain/evidence/EV-900.json"])
+
+    def test_c3r1_03_placeholder_markers_nested_list_and_utf8(self) -> None:
+        cr = _load_cross_refs()
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_repo(Path(td))
+            ev_colon = _mk_evidence("EV-901", associated_refs=["P10"])
+            ev_colon["execution_command"] = "REPLACE: command"
+            ev_angle = _mk_evidence("EV-902", associated_refs=["P10"])
+            ev_angle["notes"] = "<REPLACE_NOTE>"
+            ev_nested = _mk_evidence("EV-903", associated_refs=["P10"])
+            ev_nested["result"] = {"outcome": "pass", "summary": "ok", "excerpt": "nested REPLACE: inside"}
+            ev_list = _mk_evidence("EV-904", associated_refs=["P10"])
+            ev_list["artifacts"] = [{"path": "a.txt", "sha256": "a" * 64, "description": "<REPLACE_DESC>"}]
+            ev_utf8 = _mk_evidence("EV-905", associated_refs=["P10"])
+            ev_utf8["notes"] = "हिंदी अनुसंधान — valid UTF-8 text"
+            for eid, rec in (("EV-901", ev_colon), ("EV-902", ev_angle), ("EV-903", ev_nested), ("EV-904", ev_list), ("EV-905", ev_utf8)):
+                _write_record(repo, "evidence", f"{eid}.json", rec)
+            _write_record(
+                repo,
+                "phase",
+                "P10.json",
+                _mk_phase("P10", status="completed", evidence_ids=["EV-901", "EV-902", "EV-903", "EV-904", "EV-905"], independent_review_required=False),
+            )
+            idx = cr.build_record_index(repo)
+            self.assertTrue(idx.operational_validity[".brain/evidence/EV-905.json"])
+            for eid in ("EV-901", "EV-902", "EV-903", "EV-904"):
+                self.assertFalse(idx.operational_validity[f".brain/evidence/{eid}.json"])
+            findings = cr.validate_cross_references(idx, repo_root=repo)
+            _assert_code_counts(self, findings, {"INELIGIBLE_OPERATIONAL_TARGET": 4})
+
+    def test_c3r1_04_placeholder_ineligible_across_all_mandatory_sites(self) -> None:
+        cr = _load_cross_refs()
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_repo(Path(td))
+            ev_bad = _mk_evidence("EV-901", associated_refs=["P10", "EXP-900", "MDL-REL", "CKPT-TEST-01"])
+            ev_bad["execution_command"] = "REPLACE: real command"
+            rv_bad = _mk_review("REV-901", verdict="pass", supporting_evidence_ids=["EV-901"])
+            rv_bad["notes"] = "<REPLACE_REVIEW>"
+            _write_record(repo, "evidence", "EV-901.json", ev_bad)
+            _write_record(repo, "review", "REV-901.json", rv_bad)
+            _write_record(repo, "dataset", "DS-TEST-01.json", _mk_dataset("DS-TEST-01"))
+            _write_record(repo, "experiment", "EXP-900.json", _mk_experiment("EXP-900", status="completed", phase_id="P10", dataset_ids=["DS-TEST-01"], evidence_ids=["EV-901"]))
+            _write_record(
+                repo,
+                "model",
+                "MDL-REL.json",
+                _mk_model("MDL-REL", status="released", training_history=[{"experiment_id": "EXP-900", "stage": "pretrain"}], evaluation_refs=["EV-901"], independent_review_id="REV-901"),
+            )
+            _write_record(repo, "checkpoint", "CKPT-TEST-01.json", _mk_checkpoint("CKPT-TEST-01", model_id="MDL-REL", experiment_id="EXP-900", recovery_evidence_id="EV-901"))
+            _write_record(repo, "phase", "P10.json", _mk_phase("P10", status="completed", evidence_ids=["EV-901"], review_ids=["REV-901"]))
+            idx = cr.build_record_index(repo)
+            findings = cr.validate_cross_references(idx, repo_root=repo)
+            # Sites: P10->EV-901, P10->REV-901, REV-901->EV-901, EXP-900->EV-901, MDL-REL->EV-901, MDL-REL->REV-901, CKPT->EV-901 (7 sites)
+            _assert_code_counts(self, findings, {"INELIGIBLE_OPERATIONAL_TARGET": 7})
+
+    def test_c3r1_05_mixed_valid_and_placeholder_targets_plus_unchecked_index(self) -> None:
+        cr = _load_cross_refs()
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_repo(Path(td))
+            _write_record(repo, "evidence", "EV-900.json", _mk_evidence("EV-900", associated_refs=["P10"]))
+            ev_bad = _mk_evidence("EV-901", associated_refs=["P10"])
+            ev_bad["notes"] = "REPLACE: note"
+            _write_record(repo, "evidence", "EV-901.json", ev_bad)
+            _write_record(repo, "phase", "P10.json", _mk_phase("P10", status="completed", evidence_ids=["EV-900", "EV-901"], independent_review_required=False))
+            idx = cr.build_record_index(repo)
+            findings = cr.validate_cross_references(idx, repo_root=repo)
+            _assert_code_counts(self, findings, {"INELIGIBLE_OPERATIONAL_TARGET": 1})
+            _assert_has_finding(self, findings, severity="ERROR", code="INELIGIBLE_OPERATIONAL_TARGET", path_contains="P10.json", msg_contains="EV-901")
+
+            idx_un = cr.build_record_index(repo, check_schema=False)
+            self.assertFalse(idx_un.schema_set_complete)
+            f_un = cr.validate_cross_references(idx_un, repo_root=repo)
+            _assert_has_finding(self, f_un, severity="ERROR", code="INCOMPLETE_SCHEMA_SET")
+            _assert_has_finding(self, f_un, severity="ERROR", code="SCHEMA_ELIGIBILITY_UNVERIFIED", path_contains="P10.json", msg_contains="EV-900")
+
+
+class TestSchemaSetCompletenessC3R1(unittest.TestCase):
+    """AUDIT-03: Required schema-set completeness independent of populated dirs."""
+
+    def test_c3r1_06_seven_schemas_omitted_unpopulated_dataset_fails_closed(self) -> None:
+        from controller import schema_loading as sl
+
+        cr = _load_cross_refs()
+        schemas = sl.load_schemas(REPO_ROOT)
+        seven = {k: v for k, v in schemas.items() if k != "dataset"}
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_repo(Path(td))
+            idx = cr.build_record_index(repo, schemas=seven)
+            self.assertFalse(idx.schema_set_complete)
+            self.assertFalse(idx.schema_checked)
+            _assert_has_finding(self, idx.load_errors, severity="ERROR", code="MISSING_SCHEMA", msg_contains="dataset")
+            findings = cr.validate_cross_references(idx, repo_root=repo)
+            _assert_code_counts(self, findings, {"INCOMPLETE_SCHEMA_SET": 1})
+
+    def test_c3r1_07_empty_schema_dict_and_missing_populated_type(self) -> None:
+        from controller import schema_loading as sl
+
+        cr = _load_cross_refs()
+        schemas = sl.load_schemas(REPO_ROOT)
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_repo(Path(td))
+            _write_record(repo, "phase", "P10.json", _mk_phase("P10"))
+            idx_empty = cr.build_record_index(repo, schemas={})
+            self.assertFalse(idx_empty.schema_set_complete)
+            self.assertEqual(len([f for f in idx_empty.load_errors if f["code"] == "MISSING_SCHEMA"]), 8)
+            _assert_code_counts(self, cr.validate_cross_references(idx_empty, repo_root=repo), {"INCOMPLETE_SCHEMA_SET": 1})
+
+            seven = {k: v for k, v in schemas.items() if k != "phase"}
+            idx_part = cr.build_record_index(repo, schemas=seven)
+            self.assertFalse(idx_part.schema_set_complete)
+            _assert_has_finding(self, idx_part.load_errors, severity="ERROR", code="MISSING_SCHEMA", msg_contains="phase")
+            _assert_has_finding(self, cr.validate_cross_references(idx_part, repo_root=repo), severity="ERROR", code="INCOMPLETE_SCHEMA_SET")
+
+    def test_c3r1_08_invalid_schema_and_external_ref_in_supplied_schemas(self) -> None:
+        from unittest import mock
+        import socket
+        from controller import schema_loading as sl
+
+        cr = _load_cross_refs()
+        schemas = sl.load_schemas(REPO_ROOT)
+        bad_root = dict(schemas)
+        bad_root["dataset"] = []  # type: ignore[assignment]
+        ext = json.loads(json.dumps(schemas))
+        ext["model"]["properties"]["id"] = {"$ref": "https://example.invalid/remote.json"}
+
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_repo(Path(td))
+            idx_br = cr.build_record_index(repo, schemas=bad_root)
+            self.assertFalse(idx_br.schema_set_complete)
+            _assert_has_finding(self, idx_br.load_errors, severity="ERROR", code="INVALID_SCHEMA_TYPE")
+
+            with (
+                mock.patch("urllib.request.urlopen", side_effect=AssertionError("Network forbidden")),
+                mock.patch.object(socket, "create_connection", side_effect=AssertionError("Socket forbidden")),
+                mock.patch.object(socket.socket, "connect", side_effect=AssertionError("Socket forbidden")),
+            ):
+                idx_ext = cr.build_record_index(repo, schemas=ext)
+            self.assertFalse(idx_ext.schema_set_complete)
+            _assert_has_finding(self, idx_ext.load_errors, severity="ERROR", code="EXTERNAL_SCHEMA_REF")
+
+    def test_c3r1_09_complete_supplied_schema_set_passes(self) -> None:
+        from controller import schema_loading as sl
+
+        cr = _load_cross_refs()
+        schemas = sl.load_schemas(REPO_ROOT)
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_repo(Path(td))
+            _write_record(repo, "phase", "P10.json", _mk_phase("P10"))
+            idx = cr.build_record_index(repo, schemas=schemas)
+            self.assertTrue(idx.schema_set_complete)
+            self.assertTrue(idx.schema_checked)
+            self.assertEqual(idx.load_errors, [])
+            self.assertEqual(cr.validate_cross_references(idx, repo_root=repo), [])
+
+
+class TestFilenameIdentityEligibilityC3R1(unittest.TestCase):
+    """AUDIT-04: FILENAME_ID_MISMATCH disqualifies mandatory target eligibility."""
+
+    def test_c3r1_10_filename_mismatch_evidence_disqualified_for_phase_and_review(self) -> None:
+        cr = _load_cross_refs()
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_repo(Path(td))
+            _write_record(repo, "evidence", "EV-902.json", _mk_evidence("EV-901", associated_refs=["P10"]))
+            _write_record(repo, "review", "REV-900.json", _mk_review("REV-900", verdict="pass", supporting_evidence_ids=["EV-901"]))
+            _write_record(repo, "phase", "P10.json", _mk_phase("P10", status="completed", evidence_ids=["EV-901"], review_ids=["REV-900"]))
+            idx = cr.build_record_index(repo)
+            self.assertTrue(idx.structural_validity[".brain/evidence/EV-902.json"])
+            self.assertFalse(idx.identity_validity[".brain/evidence/EV-902.json"])
+            self.assertFalse(idx.operational_validity[".brain/evidence/EV-902.json"])
+            _assert_has_finding(self, idx.load_errors, severity="ERROR", code="FILENAME_ID_MISMATCH", path_contains="EV-902.json")
+            findings = cr.validate_cross_references(idx, repo_root=repo)
+            _assert_code_counts(self, findings, {"INELIGIBLE_TARGET_IDENTITY": 2})
+            _assert_has_finding(self, findings, severity="ERROR", code="INELIGIBLE_TARGET_IDENTITY", path_contains="P10.json", msg_contains="EV-901")
+            _assert_has_finding(self, findings, severity="ERROR", code="INELIGIBLE_TARGET_IDENTITY", path_contains="REV-900.json", msg_contains="EV-901")
+
+    def test_c3r1_11_filename_mismatch_review_and_experiment_eval_disqualified(self) -> None:
+        cr = _load_cross_refs()
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_repo(Path(td))
+            _write_record(repo, "evidence", "EV-900.json", _mk_evidence("EV-900", associated_refs=["P10", "MDL-REL"]))
+            _write_record(repo, "dataset", "DS-TEST-01.json", _mk_dataset("DS-TEST-01"))
+            _write_record(repo, "experiment", "EXP-999-WRONG.json", _mk_experiment("EXP-900", status="completed", dataset_ids=["DS-TEST-01"], evidence_ids=["EV-900"]))
+            _write_record(repo, "review", "REV-999-WRONG.json", _mk_review("REV-900", verdict="pass", supporting_evidence_ids=["EV-900"]))
+            _write_record(
+                repo,
+                "model",
+                "MDL-REL.json",
+                _mk_model("MDL-REL", status="released", training_history=[{"experiment_id": "EXP-900", "stage": "pretrain"}], evaluation_refs=["EXP-900"], independent_review_id="REV-900"),
+            )
+            _write_record(repo, "phase", "P10.json", _mk_phase("P10", status="completed", evidence_ids=["EV-900"], review_ids=["REV-900"]))
+            idx = cr.build_record_index(repo)
+            findings = cr.validate_cross_references(idx, repo_root=repo)
+            # P10->REV-900, MDL-REL->EXP-900, MDL-REL->REV-900
+            _assert_code_counts(self, findings, {"INELIGIBLE_TARGET_IDENTITY": 3})
+            _assert_has_finding(self, findings, severity="ERROR", code="INELIGIBLE_TARGET_IDENTITY", path_contains="P10.json", msg_contains="REV-900")
+            _assert_has_finding(self, findings, severity="ERROR", code="INELIGIBLE_TARGET_IDENTITY", path_contains="MDL-REL.json", msg_contains="EXP-900")
+            _assert_has_finding(self, findings, severity="ERROR", code="INELIGIBLE_TARGET_IDENTITY", path_contains="MDL-REL.json", msg_contains="REV-900")
+
+    def test_c3r1_12_filename_mismatch_checkpoint_recovery_and_dup_preserved(self) -> None:
+        cr = _load_cross_refs()
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_repo(Path(td))
+            _write_record(repo, "evidence", "EV-900.json", _mk_evidence("EV-900", associated_refs=["P10"]))
+            _write_record(repo, "evidence", "EV-900-COPY.json", _mk_evidence("EV-900", associated_refs=["P10"]))
+            _write_record(repo, "phase", "P10.json", _mk_phase("P10", status="completed", evidence_ids=["EV-900"], independent_review_required=False))
+            idx = cr.build_record_index(repo)
+            self.assertEqual(len(idx.by_type["evidence"]["EV-900"]), 2)
+            self.assertTrue(idx.identity_validity[".brain/evidence/EV-900.json"])
+            self.assertFalse(idx.identity_validity[".brain/evidence/EV-900-COPY.json"])
+            findings = cr.validate_cross_references(idx, repo_root=repo)
+            _assert_code_counts(self, findings, {"DUPLICATE_RECORD_ID": 1, "AMBIGUOUS_REFERENCE": 1})
+
+
+class TestGraphWitnessPropertiesC3R1(unittest.TestCase):
+    """AUDIT-02: Genuine deterministic witnesses & no acyclic false positives."""
+
+    def test_c3r1_13_overlapping_cycles_witness_validity_and_determinism(self) -> None:
+        cr = _load_cross_refs()
+        adj = {
+            "IN": {"A"},
+            "A": {"B", "C"},
+            "B": {"A", "OUT"},
+            "C": {"B"},
+            "OUT": set(),
+            "X": {"Y"},
+            "Y": {"Z"},
+            "Z": set(),
+        }
+        w1 = cr._find_cycles_iterative(adj)
+        w2 = cr._find_cycles_iterative(adj)
+        self.assertEqual(w1, w2)
+        self.assertTrue(len(w1) >= 1)
+        for cyc in w1:
+            self.assertTrue(len(cyc) >= 2)
+            for i in range(len(cyc)):
+                self.assertIn(cyc[(i + 1) % len(cyc)], adj[cyc[i]])
+            for acyc in ("IN", "OUT", "X", "Y", "Z"):
+                self.assertNotIn(acyc, cyc)
+
+
+def _reorder_dict_keys(obj: Any) -> Any:
+    """Recursively return a deep copy with dictionary keys in reversed order."""
+    if isinstance(obj, dict):
+        return {k: _reorder_dict_keys(obj[k]) for k in reversed(list(obj.keys()))}
+    if isinstance(obj, list):
+        return [_reorder_dict_keys(item) for item in obj]
+    return obj
+
+
+class TestAuthoritativeSchemaIntegrityC3R2(unittest.TestCase):
+    """AUDIT-05: Authoritative MARCUS-1 schema contract integrity."""
+
+    def _load_auth(self) -> dict[str, dict[str, Any]]:
+        from controller import schema_loading as sl
+
+        return sl.load_schemas(REPO_ROOT)
+
+    def _assert_contract_rejected(
+        self,
+        schemas: dict[str, Any],
+        *,
+        expected_code: str,
+        path_contains: str,
+    ) -> None:
+        cr = _load_cross_refs()
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_repo(Path(td))
+            _write_record(repo, "evidence", "EV-900.json", _mk_evidence("EV-900", associated_refs=["P10"]))
+            _write_record(
+                repo,
+                "phase",
+                "P10.json",
+                _mk_phase("P10", status="completed", evidence_ids=["EV-900"], independent_review_required=False),
+            )
+            idx = cr.build_record_index(repo, schemas=schemas)
+            self.assertFalse(idx.schema_set_complete)
+            self.assertFalse(idx.schema_checked)
+            _assert_has_finding(self, idx.load_errors, severity="ERROR", code=expected_code, path_contains=path_contains)
+            findings = cr.validate_cross_references(idx, repo_root=repo)
+            _assert_has_finding(self, findings, severity="ERROR", code="INCOMPLETE_SCHEMA_SET", path_contains=".brain/schemas")
+            _assert_has_finding(self, findings, severity="ERROR", code="SCHEMA_ELIGIBILITY_UNVERIFIED", path_contains="P10.json", msg_contains="EV-900")
+
+    def test_c3r2_01_empty_evidence_schema_and_missing_exec_command_rejected(self) -> None:
+        cr = _load_cross_refs()
+        schemas = self._load_auth()
+        schemas["evidence"] = {}
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_repo(Path(td))
+            ev = _mk_evidence("EV-900", associated_refs=["P10"])
+            ev.pop("execution_command", None)
+            _write_record(repo, "evidence", "EV-900.json", ev)
+            _write_record(
+                repo,
+                "phase",
+                "P10.json",
+                _mk_phase("P10", status="completed", evidence_ids=["EV-900"], independent_review_required=False),
+            )
+            idx = cr.build_record_index(repo, schemas=schemas)
+            self.assertFalse(idx.schema_set_complete)
+            self.assertFalse(idx.schema_checked)
+            _assert_has_finding(self, idx.load_errors, severity="ERROR", code="SCHEMA_CONTRACT_MISMATCH", path_contains="evidence.schema.json")
+            findings = cr.validate_cross_references(idx, repo_root=repo)
+            _assert_code_counts(self, findings, {"INCOMPLETE_SCHEMA_SET": 1, "SCHEMA_ELIGIBILITY_UNVERIFIED": 1})
+            _assert_has_finding(self, findings, severity="ERROR", code="INCOMPLETE_SCHEMA_SET", path_contains=".brain/schemas")
+            _assert_has_finding(self, findings, severity="ERROR", code="SCHEMA_ELIGIBILITY_UNVERIFIED", path_contains="P10.json", msg_contains="EV-900")
+
+    def test_c3r2_02_permissive_boolean_schemas_rejected(self) -> None:
+        for val in (True, False):
+            with self.subTest(schema_val=val):
+                schemas = self._load_auth()
+                schemas["evidence"] = val  # type: ignore[assignment]
+                self._assert_contract_rejected(schemas, expected_code="INVALID_SCHEMA_TYPE", path_contains="evidence.schema.json")
+
+    def test_c3r2_03_same_id_with_weakened_body_and_removed_required_rejected(self) -> None:
+        schemas = self._load_auth()
+        weak = copy.deepcopy(schemas)
+        weak["evidence"]["required"] = ["id"]
+        self.assertEqual(weak["evidence"]["$id"], schemas["evidence"]["$id"])
+        self._assert_contract_rejected(weak, expected_code="SCHEMA_CONTRACT_MISMATCH", path_contains="evidence.schema.json")
+
+        removed = copy.deepcopy(schemas)
+        removed["evidence"]["required"].remove("execution_command")
+        self._assert_contract_rejected(removed, expected_code="SCHEMA_CONTRACT_MISMATCH", path_contains="evidence.schema.json")
+
+    def test_c3r2_04_nested_constraint_and_additional_properties_and_record_type_rejected(self) -> None:
+        base = self._load_auth()
+
+        nested = copy.deepcopy(base)
+        nested["evidence"]["properties"]["verification_status"]["enum"].append("unverified_custom")
+        self._assert_contract_rejected(nested, expected_code="SCHEMA_CONTRACT_MISMATCH", path_contains="evidence.schema.json")
+
+        addl = copy.deepcopy(base)
+        addl["evidence"]["additionalProperties"] = True
+        self._assert_contract_rejected(addl, expected_code="SCHEMA_CONTRACT_MISMATCH", path_contains="evidence.schema.json")
+
+        rtype = copy.deepcopy(base)
+        rtype["evidence"]["properties"]["record_type"]["const"] = "dataset"
+        self._assert_contract_rejected(rtype, expected_code="SCHEMA_CONTRACT_MISMATCH", path_contains="evidence.schema.json")
+
+    def test_c3r2_05_swapped_schemas_wrong_dialect_and_wrong_id_rejected(self) -> None:
+        base = self._load_auth()
+
+        swapped = copy.deepcopy(base)
+        swapped["evidence"], swapped["dataset"] = swapped["dataset"], swapped["evidence"]
+        self._assert_contract_rejected(swapped, expected_code="SCHEMA_CONTRACT_MISMATCH", path_contains="evidence.schema.json")
+
+        dialect = copy.deepcopy(base)
+        dialect["evidence"]["$schema"] = "https://json-schema.org/draft-07/schema#"
+        self._assert_contract_rejected(dialect, expected_code="SCHEMA_CONTRACT_MISMATCH", path_contains="evidence.schema.json")
+
+        bad_id = copy.deepcopy(base)
+        bad_id["evidence"]["$id"] = "https://example.invalid/marcus/evidence.schema.json"
+        self._assert_contract_rejected(bad_id, expected_code="SCHEMA_CONTRACT_MISMATCH", path_contains="evidence.schema.json")
+
+    def test_c3r2_06_bool_vs_int_substitution_detected_in_schema_body(self) -> None:
+        base = self._load_auth()
+        mut = copy.deepcopy(base)
+        mut["evidence"]["properties"]["verification_status"]["enum"] = [True]
+        # Replace against an authoritative schema containing integer 1 via mock.
+        auth_with_int = copy.deepcopy(base)
+        auth_with_int["evidence"]["properties"]["verification_status"]["enum"] = [1]
+        from unittest import mock
+        from controller import schema_loading as sl
+
+        self.assertFalse(sl.json_strict_equal(mut["evidence"], auth_with_int["evidence"]))
+        with mock.patch("controller.cross_refs.load_schemas", return_value=auth_with_int):
+            self._assert_contract_rejected(mut, expected_code="SCHEMA_CONTRACT_MISMATCH", path_contains="evidence.schema.json")
+
+    def test_c3r2_07_authentic_deepcopy_and_reordered_keys_accepted(self) -> None:
+        cr = _load_cross_refs()
+        base = self._load_auth()
+        deep = copy.deepcopy(base)
+        reordered = _reorder_dict_keys(base)
+        for label, mapping in (("authentic", base), ("deepcopy", deep), ("reordered", reordered)):
+            with self.subTest(variant=label), tempfile.TemporaryDirectory() as td:
+                repo = _make_repo(Path(td))
+                _write_record(repo, "evidence", "EV-900.json", _mk_evidence("EV-900", associated_refs=["P10"]))
+                _write_record(
+                    repo,
+                    "phase",
+                    "P10.json",
+                    _mk_phase("P10", status="completed", evidence_ids=["EV-900"], independent_review_required=False),
+                )
+                idx = cr.build_record_index(repo, schemas=mapping)
+                self.assertTrue(idx.schema_set_complete)
+                self.assertTrue(idx.schema_checked)
+                self.assertEqual(idx.load_errors, [])
+                self.assertEqual(cr.validate_cross_references(idx, repo_root=repo), [])
+
+    def test_c3r2_08_supplied_mutation_does_not_affect_authoritative_or_subsequent_calls(self) -> None:
+        cr = _load_cross_refs()
+        mut = self._load_auth()
+        mut["evidence"]["required"].remove("execution_command")
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_repo(Path(td))
+            _write_record(repo, "phase", "P10.json", _mk_phase("P10"))
+            idx_bad = cr.build_record_index(repo, schemas=mut)
+            self.assertFalse(idx_bad.schema_set_complete)
+            idx_ok = cr.build_record_index(repo)
+            self.assertTrue(idx_ok.schema_set_complete)
+            self.assertTrue(idx_ok.schema_checked)
+            self.assertEqual(idx_ok.load_errors, [])
+
+    def test_c3r2_09_partial_set_missing_authoritative_and_offline_external_ref(self) -> None:
+        from unittest import mock
+        import socket
+
+        cr = _load_cross_refs()
+        base = self._load_auth()
+        seven = {k: v for k, v in base.items() if k != "dataset"}
+        self._assert_contract_rejected(seven, expected_code="MISSING_SCHEMA", path_contains="dataset.schema.json")
+
+        # Temp repo with incomplete .brain/schemas directory makes authoritative source unavailable.
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_repo(Path(td))
+            (repo / ".brain" / "schemas").mkdir(parents=True, exist_ok=True)
+            _write_record(repo, "phase", "P10.json", _mk_phase("P10"))
+            idx_unavail = cr.build_record_index(repo, schemas=copy.deepcopy(base))
+            self.assertFalse(idx_unavail.schema_set_complete)
+            self.assertFalse(idx_unavail.schema_checked)
+            _assert_has_finding(self, idx_unavail.load_errors, severity="ERROR", code="AUTHORITATIVE_SCHEMA_UNAVAILABLE", path_contains=".brain/schemas")
+            _assert_has_finding(self, cr.validate_cross_references(idx_unavail, repo_root=repo), severity="ERROR", code="INCOMPLETE_SCHEMA_SET")
+
+        # Malformed external $ref never triggers network access.
+        ext = copy.deepcopy(base)
+        ext["model"]["properties"]["id"] = {"$ref": "https://example.invalid/remote.json"}
+        with (
+            mock.patch("urllib.request.urlopen", side_effect=AssertionError("Network forbidden")),
+            mock.patch.object(socket, "create_connection", side_effect=AssertionError("Socket forbidden")),
+            mock.patch.object(socket.socket, "connect", side_effect=AssertionError("Socket forbidden")),
+        ):
+            self._assert_contract_rejected(ext, expected_code="EXTERNAL_SCHEMA_REF", path_contains="model.schema.json")
+
+    def test_c3r2_10_live_repository_remains_authoritatively_valid(self) -> None:
+        cr = _load_cross_refs()
+        idx = cr.build_record_index(REPO_ROOT)
+        self.assertTrue(idx.schema_set_complete)
+        self.assertTrue(idx.schema_checked)
+        self.assertEqual(idx.load_errors, [])
+        self.assertEqual(cr.validate_cross_references(idx, repo_root=REPO_ROOT), [])
+
+
+class TestDefensiveSchemaKeysC3R2(unittest.TestCase):
+    """AUDIT-06: Defensive validation of supplied schema mapping keys."""
+
+    def _base(self) -> dict[str, Any]:
+        from controller import schema_loading as sl
+
+        return sl.load_schemas(REPO_ROOT)
+
+    def test_c3r2_11_single_malformed_keys_handled_without_type_error(self) -> None:
+        cr = _load_cross_refs()
+        cases = [
+            ("int_key", 123, "INVALID_SCHEMA_KEY"),
+            ("bool_true_key", True, "INVALID_SCHEMA_KEY"),
+            ("bool_false_key", False, "INVALID_SCHEMA_KEY"),
+            ("none_key", None, "INVALID_SCHEMA_KEY"),
+            ("empty_key", "", "INVALID_SCHEMA_KEY"),
+            ("whitespace_key", "   \t ", "INVALID_SCHEMA_KEY"),
+            ("tuple_key", ("phase",), "INVALID_SCHEMA_KEY"),
+            ("unsupported_str_key", "unknown_type", "UNSUPPORTED_SCHEMA_TYPE"),
+        ]
+        for label, bad_key, expected_code in cases:
+            with self.subTest(case=label), tempfile.TemporaryDirectory() as td:
+                repo = _make_repo(Path(td))
+                mapping: dict[Any, Any] = dict(self._base())
+                mapping[bad_key] = {}
+                before_keys = list(mapping.keys())
+                idx1 = cr.build_record_index(repo, schemas=mapping)
+                idx2 = cr.build_record_index(repo, schemas=mapping)
+                self.assertEqual(list(mapping.keys()), before_keys)
+                self.assertFalse(idx1.schema_set_complete)
+                self.assertFalse(idx1.schema_checked)
+                self.assertEqual(idx1.load_errors, idx2.load_errors)
+                _assert_has_finding(self, idx1.load_errors, severity="ERROR", code=expected_code, path_contains=".brain/schemas")
+                findings = cr.validate_cross_references(idx1, repo_root=repo)
+                _assert_has_finding(self, findings, severity="ERROR", code="INCOMPLETE_SCHEMA_SET", path_contains=".brain/schemas")
+
+    def test_c3r2_12_mixed_heterogeneous_keys_and_no_repr_or_fs_leak(self) -> None:
+        from unittest import mock
+
+        cr = _load_cross_refs()
+        secret_sentinel = "SENSITIVE_KEY_TOKEN_DO_NOT_LEAK"
+        mapping: dict[Any, Any] = dict(self._base())
+        mapping[123] = {}
+        mapping[None] = {}
+        mapping[secret_sentinel] = {}
+        mapping[("bad", "key")] = {}
+        mapping[""] = {}
+
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_repo(Path(td))
+            with mock.patch("controller.cross_refs.resolve_safe", side_effect=AssertionError("Must not probe FS from malformed key")):
+                idx = cr.build_record_index(repo, schemas=mapping)
+            self.assertFalse(idx.schema_set_complete)
+            self.assertFalse(idx.schema_checked)
+            self.assertEqual(len([f for f in idx.load_errors if f["code"] == "INVALID_SCHEMA_KEY"]), 4)
+            self.assertEqual(len([f for f in idx.load_errors if f["code"] == "UNSUPPORTED_SCHEMA_TYPE"]), 1)
+            joined = json.dumps(idx.load_errors)
+            self.assertNotIn(secret_sentinel, joined)
+            self.assertNotIn("123", joined)
 
 
 if __name__ == "__main__":

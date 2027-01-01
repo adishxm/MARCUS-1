@@ -10,6 +10,7 @@ frozen SPEC-001 v1.0.0 (Sec. 05, 10, 12).
 from __future__ import annotations
 
 import json
+import math
 import sys
 from dataclasses import asdict
 from datetime import datetime, timezone
@@ -47,6 +48,18 @@ EXAMPLE_IDS: frozenset[str] = frozenset(
         "CKPT-EXAMPLE-000",
     }
 )
+
+STRUCTURAL_ERROR_CODES: frozenset[str] = frozenset(
+    {
+        "UNKNOWN_RECORD_TYPE",
+        "INVALID_RECORD_TYPE",
+        "UNSUPPORTED_SCHEMA_VERSION",
+        "RECORD_SCHEMA_ERROR",
+        "INVALID_TIMESTAMP",
+    }
+)
+
+IDENTITY_ERROR_CODES: frozenset[str] = frozenset({"FILENAME_ID_MISMATCH"})
 
 
 class SchemaValidationError(ValueError):
@@ -259,19 +272,124 @@ def _make_finding(severity: str, category: str, code: str, path: str, message: s
     return asdict(_vg.Finding(severity, category, code, path, message))
 
 
-def validate_record(
+def json_strict_equal(left: Any, right: Any) -> bool:
+    """Return True iff two JSON-compatible values are structurally identical.
+
+    Distinguishes ``bool`` from ``int`` (so ``True != 1`` and ``False != 0``),
+    distinguishes ``int`` from ``float``, rejects non-finite floats (NaN/Inf),
+    ignores dictionary key order, preserves list order, requires string dict
+    keys, and rejects unsupported Python types without invoking custom ``__eq__``.
+    """
+    if type(left) is not type(right):
+        return False
+    if left is None:
+        return True
+    if isinstance(left, (str, int, bool)):
+        return left == right
+    if isinstance(left, float):
+        return math.isfinite(left) and math.isfinite(right) and left == right
+    if isinstance(left, list):
+        return len(left) == len(right) and all(
+            json_strict_equal(a, b) for a, b in zip(left, right)
+        )
+    if isinstance(left, dict):
+        if len(left) != len(right):
+            return False
+        for k, lv in left.items():
+            if not isinstance(k, str) or k not in right:
+                return False
+            if not json_strict_equal(lv, right[k]):
+                return False
+        return True
+    return False
+
+
+def validate_schema_refs_offline(schema: dict[str, Any], rel_path: str) -> None:
+    """Public offline wrapper verifying all ``$ref``/``$dynamicRef`` stay local."""
+    _verify_schema_refs_offline(schema, schema, rel_path)
+
+
+def validate_schema_metaschema(schema: dict[str, Any], rel_path: str) -> None:
+    """Validate a schema dict against the Draft 2020-12 metaschema."""
+    try:
+        Draft202012Validator.check_schema(schema)
+    except jsonschema.SchemaError as exc:
+        raise SchemaValidationError(
+            f"Draft 2020-12 metaschema check failed for {rel_path}: {exc.message}",
+            code="INVALID_METASCHEMA",
+            path=rel_path,
+            details=[exc.message],
+        ) from exc
+
+
+def _validate_schema_mapping_keys(schemas: Any) -> list[str]:
+    """Validate a schema mapping and all keys before sorting or lookup."""
+    if not isinstance(schemas, dict):
+        raise SchemaValidationError(
+            "Schema mapping must be a dict.",
+            code="INVALID_SCHEMA_TYPE",
+            path=".brain/schemas",
+        )
+    keys: list[str] = []
+    for key in schemas.keys():
+        if not isinstance(key, str):
+            raise SchemaValidationError(
+                f"Schema mapping key must be a string, got {type(key).__name__}.",
+                code="INVALID_SCHEMA_KEY",
+                path=".brain/schemas",
+            )
+        if not key.strip():
+            raise SchemaValidationError(
+                "Schema mapping key must be a non-blank string.",
+                code="INVALID_SCHEMA_KEY",
+                path=".brain/schemas",
+            )
+        keys.append(key)
+    keys.sort()
+    return keys
+
+
+def compile_schema_validators(
+    schemas: dict[str, dict[str, Any]],
+) -> dict[str, Draft202012Validator]:
+    """Validate schemas offline (no network) and compile one validator per type.
+
+    Raises `SchemaValidationError` if `schemas` is not a dict, contains non-string
+    or blank keys, contains a non-dict schema value, contains an external or
+    unresolvable `$ref`/`$dynamicRef`, or fails Draft 2020-12 metaschema checks.
+    """
+    sorted_keys = _validate_schema_mapping_keys(schemas)
+    fmt_checker = FormatChecker()
+    compiled: dict[str, Draft202012Validator] = {}
+    for name in sorted_keys:
+        schema = schemas[name]
+        rel = f".brain/schemas/{name}.schema.json"
+        if not isinstance(schema, dict):
+            raise SchemaValidationError(
+                f"Schema root must be a JSON object: {rel}",
+                code="INVALID_SCHEMA_TYPE",
+                path=rel,
+            )
+        _verify_schema_refs_offline(schema, schema, rel)
+        validate_schema_metaschema(schema, rel)
+        compiled[name] = Draft202012Validator(schema, format_checker=fmt_checker)
+    return compiled
+
+
+def validate_record_with_validator(
     data: Any,
     record_type: str,
-    schemas: dict[str, dict[str, Any]],
+    schema: dict[str, Any],
+    validator: Draft202012Validator,
     *,
     record_path: Path | None = None,
     repo_root: Path | None = None,
     allow_template: bool = False,
 ) -> list[dict[str, str]]:
-    """Validate one parsed record dict against its Draft 2020-12 schema & rules.
+    """Shared single-source validation kernel reusing a precompiled validator.
 
-    Returns a deterministic list of structured finding dicts (`severity`,
-    `category`, `code`, `path`, `message`). Empty list means valid.
+    Evaluates structural schema rules, RFC 3339 calendar timestamps, filename
+    identity, template exclusion, reserved example IDs, and placeholder markers.
     """
     rel = str(record_path).replace("\\", "/") if record_path is not None else f"<{record_type}>"
     if record_path is not None and repo_root is not None:
@@ -281,12 +399,6 @@ def validate_record(
             rel = str(record_path).replace("\\", "/")
 
     findings: list[dict[str, str]] = []
-
-    if not isinstance(record_type, str) or record_type not in schemas:
-        findings.append(
-            _make_finding("ERROR", "schemas", "UNKNOWN_RECORD_TYPE", rel, f"No schema loaded for record_type {record_type!r}.")
-        )
-        return findings
 
     if not allow_template and record_path is not None and repo_root is not None:
         if is_template_path(repo_root, record_path):
@@ -331,8 +443,6 @@ def validate_record(
             )
         )
 
-    schema = schemas[record_type]
-    validator = Draft202012Validator(schema, format_checker=FormatChecker())
     errors = sorted(validator.iter_errors(data), key=lambda err: (list(err.absolute_path), err.message))
     for err in errors:
         loc = "/".join(map(str, err.absolute_path)) or "$"
@@ -395,3 +505,42 @@ def validate_record(
                 )
 
     return findings
+
+
+def validate_record(
+    data: Any,
+    record_type: str,
+    schemas: dict[str, dict[str, Any]],
+    *,
+    record_path: Path | None = None,
+    repo_root: Path | None = None,
+    allow_template: bool = False,
+) -> list[dict[str, str]]:
+    """Validate one parsed record dict against its Draft 2020-12 schema & rules.
+
+    Returns a deterministic list of structured finding dicts (`severity`,
+    `category`, `code`, `path`, `message`). Empty list means valid.
+    """
+    rel = str(record_path).replace("\\", "/") if record_path is not None else f"<{record_type}>"
+    if record_path is not None and repo_root is not None:
+        try:
+            rel = str(record_path.resolve().relative_to(Path(repo_root).resolve())).replace("\\", "/")
+        except ValueError:
+            rel = str(record_path).replace("\\", "/")
+
+    if not isinstance(record_type, str) or record_type not in schemas:
+        return [
+            _make_finding("ERROR", "schemas", "UNKNOWN_RECORD_TYPE", rel, f"No schema loaded for record_type {record_type!r}.")
+        ]
+
+    schema = schemas[record_type]
+    validator = Draft202012Validator(schema, format_checker=FormatChecker())
+    return validate_record_with_validator(
+        data,
+        record_type,
+        schema,
+        validator,
+        record_path=record_path,
+        repo_root=repo_root,
+        allow_template=allow_template,
+    )

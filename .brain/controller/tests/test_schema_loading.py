@@ -480,5 +480,81 @@ class TestDefensiveValidationR1(unittest.TestCase):
         )
 
 
+class TestSharedValidationKernelC3R1(unittest.TestCase):
+    """TASK-002C-3-R1: Reusable compiled-validator kernel & offline checks."""
+
+    def test_26_compile_schema_validators_and_kernel_parity(self) -> None:
+        sl = _load_schema_loading()
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_schema_repo(Path(td))
+            schemas = sl.load_schemas(repo)
+            validators = sl.compile_schema_validators(schemas)
+            self.assertEqual(set(validators.keys()), set(sl.SCHEMA_NAMES))
+
+            # Operational template record must yield identical findings via both paths.
+            rec = _load_template(repo, "evidence")
+            f_pub = sl.validate_record(rec, "evidence", schemas, allow_template=False)
+            f_kern = sl.validate_record_with_validator(
+                rec, "evidence", schemas["evidence"], validators["evidence"], allow_template=False
+            )
+            self.assertEqual(f_pub, f_kern)
+            codes = {f["code"] for f in f_kern if f["severity"] == "ERROR"}
+            self.assertIn("TEMPLATE_EXAMPLE_ID_LEAK", codes)
+            self.assertIn("PLACEHOLDER_LEAK", codes)
+
+            # Template mode still permits placeholder/example template records.
+            f_tpl = sl.validate_record_with_validator(
+                rec, "evidence", schemas["evidence"], validators["evidence"], allow_template=True
+            )
+            self.assertEqual([f for f in f_tpl if f["severity"] == "ERROR"], [])
+
+    def test_27_validate_supplied_schemas_rejects_external_ref_offline(self) -> None:
+        sl = _load_schema_loading()
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_schema_repo(Path(td))
+            schemas = sl.load_schemas(repo)
+            bad = json.loads(json.dumps(schemas))
+            bad["model"]["properties"]["id"] = {"$ref": "https://example.invalid/ext.json"}
+            with (
+                mock.patch("urllib.request.urlopen", side_effect=AssertionError("Network forbidden")),
+                mock.patch.object(socket, "create_connection", side_effect=AssertionError("Socket forbidden")),
+                mock.patch.object(socket.socket, "connect", side_effect=AssertionError("Socket forbidden")),
+            ):
+                with self.assertRaises(sl.SchemaValidationError):
+                    sl.compile_schema_validators(bad)
+
+
+class TestSchemaIntegrityAndKeysC3R2(unittest.TestCase):
+    """TASK-002C-3-R2: AUDIT-05 strict equality & AUDIT-06 defensive key checks."""
+
+    def test_28_json_strict_equal_distinguishes_bool_int_and_key_order(self) -> None:
+        sl = _load_schema_loading()
+        self.assertTrue(sl.json_strict_equal({"a": 1, "b": [True, None, "x"]}, {"b": [True, None, "x"], "a": 1}))
+        self.assertFalse(sl.json_strict_equal({"a": True}, {"a": 1}))
+        self.assertFalse(sl.json_strict_equal({"a": False}, {"a": 0}))
+        self.assertFalse(sl.json_strict_equal({"a": 1}, {"a": 1.0}))
+        self.assertFalse(sl.json_strict_equal({"a": [1, 2]}, {"a": [2, 1]}))
+        self.assertFalse(sl.json_strict_equal({"a": float("nan")}, {"a": float("nan")}))
+        self.assertFalse(sl.json_strict_equal({1: "x"}, {1: "x"}))  # type: ignore[dict-item]
+        self.assertFalse(sl.json_strict_equal({"a": 1}, {"a": 1, "b": 2}))
+
+    def test_29_compile_schema_validators_rejects_malformed_keys_deterministically(self) -> None:
+        sl = _load_schema_loading()
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_schema_repo(Path(td))
+            base = sl.load_schemas(repo)
+            bad_keys = [123, True, False, None, "", "   ", ("ev",)]
+            for bad_key in bad_keys:
+                with self.subTest(bad_key_type=type(bad_key).__name__, is_blank=(bad_key == "" or bad_key == "   ")):
+                    mapping = dict(base)
+                    mapping[bad_key] = {}  # type: ignore[index]
+                    snapshot = dict(mapping)
+                    with self.assertRaises(sl.SchemaValidationError) as ctx:
+                        sl.compile_schema_validators(mapping)
+                    self.assertEqual(ctx.exception.code, "INVALID_SCHEMA_KEY")
+                    self.assertEqual(ctx.exception.path, ".brain/schemas")
+                    self.assertEqual(set(mapping.keys()), set(snapshot.keys()))
+
+
 if __name__ == "__main__":
     unittest.main()
