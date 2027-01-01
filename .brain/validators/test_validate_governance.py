@@ -1582,5 +1582,638 @@ class TestFutureProofFixtureIsolationR6(unittest.TestCase):
             self.assertIn("UNRELATED_EVIDENCE_REF", codes)
 
 
+# ---------------------------------------------------------------------------
+# P08 / TASK-002D-1 — Maintenance TDD RED Tests (D-01 through D-06)
+# ---------------------------------------------------------------------------
+
+
+def _first_incomplete_phase_path(root: Path) -> Path:
+    """Return the first non-completed, non-historical phase file dynamically."""
+    for pf in sorted((root / ".brain/phases").glob("P*.json")):
+        st = _read_json(pf).get("status")
+        if st not in ("completed", "historically_reported_completed"):
+            return pf
+    raise AssertionError("No incomplete phase available in fixture")
+
+
+def _count_error_code(report: dict[str, Any], code: str) -> int:
+    return sum(1 for f in report["findings"] if f["severity"] == "ERROR" and f["code"] == code)
+
+
+def _error_code_counts(report: dict[str, Any]) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for f in report["findings"]:
+        if f["severity"] == "ERROR":
+            counts[f["code"]] = counts.get(f["code"], 0) + 1
+    return counts
+
+
+class TestDuplicateOperationalIdsD01(unittest.TestCase):
+    """D-01 (Option C): Detect duplicate operational IDs and mark ambiguous."""
+
+    def test_d01_01_two_evidence_files_same_internal_id(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_fixture(Path(td))
+            ev_id = _allocate_synthetic_ids(root / ".brain/evidence", "EV", 1)[0]
+            _write_json(root / f".brain/evidence/{ev_id}-A.json", _make_valid_evidence(ev_id, "recorded"))
+            _write_json(root / f".brain/evidence/{ev_id}-B.json", _make_valid_evidence(ev_id, "verified"))
+            report = _run_validator(root)
+            self.assertFalse(report["passed"])
+            self.assertEqual(report["exit_code"], 1)
+            self.assertEqual(_count_error_code(report, "DUPLICATE_RECORD_ID"), 1)
+            self.assertEqual(_count_error_code(report, "FILENAME_ID_MISMATCH"), 2)
+
+    def test_d01_02_three_evidence_files_same_internal_id(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_fixture(Path(td))
+            ev_id = _allocate_synthetic_ids(root / ".brain/evidence", "EV", 1)[0]
+            for suffix, st in (("A", "draft"), ("B", "recorded"), ("C", "verified")):
+                _write_json(root / f".brain/evidence/{ev_id}-{suffix}.json", _make_valid_evidence(ev_id, st))
+            report = _run_validator(root)
+            self.assertFalse(report["passed"])
+            self.assertGreaterEqual(_count_error_code(report, "DUPLICATE_RECORD_ID"), 1)
+            self.assertEqual(_count_error_code(report, "FILENAME_ID_MISMATCH"), 3)
+
+    def test_d01_03_two_reviews_same_internal_id(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_fixture(Path(td))
+            ev_id = _allocate_synthetic_ids(root / ".brain/evidence", "EV", 1)[0]
+            rev_id = _allocate_synthetic_ids(root / ".brain/reviews", "REV", 1)[0]
+            _write_json(root / f".brain/evidence/{ev_id}.json", _make_valid_evidence(ev_id, "verified"))
+            _write_json(root / f".brain/reviews/{rev_id}-A.json", _make_valid_review(rev_id, "fail", [ev_id]))
+            _write_json(root / f".brain/reviews/{rev_id}-B.json", _make_valid_review(rev_id, "pass", [ev_id]))
+            report = _run_validator(root)
+            self.assertFalse(report["passed"])
+            self.assertEqual(_count_error_code(report, "DUPLICATE_RECORD_ID"), 1)
+            self.assertEqual(_count_error_code(report, "FILENAME_ID_MISMATCH"), 2)
+
+    def test_d01_04_duplicate_records_identical_content(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_fixture(Path(td))
+            ev_id = _allocate_synthetic_ids(root / ".brain/evidence", "EV", 1)[0]
+            ev = _make_valid_evidence(ev_id, "verified")
+            _write_json(root / f".brain/evidence/{ev_id}.json", ev)
+            _write_json(root / f".brain/evidence/{ev_id}-DUP.json", ev)
+            report = _run_validator(root)
+            self.assertFalse(report["passed"])
+            self.assertEqual(_count_error_code(report, "DUPLICATE_RECORD_ID"), 1)
+            self.assertEqual(_count_error_code(report, "FILENAME_ID_MISMATCH"), 1)
+
+    def test_d01_05_and_11_conflicting_status_order_independent(self) -> None:
+        results = []
+        for first_st, second_st in (("recorded", "verified"), ("verified", "recorded")):
+            with tempfile.TemporaryDirectory() as td:
+                root = _make_fixture(Path(td))
+                ev_id = _allocate_synthetic_ids(root / ".brain/evidence", "EV", 1)[0]
+                p_path = _first_incomplete_phase_path(root)
+                pid = _read_json(p_path)["id"]
+                _write_json(root / f".brain/evidence/{ev_id}-A.json", _make_valid_evidence(ev_id, first_st, associated_refs=[pid]))
+                _write_json(root / f".brain/evidence/{ev_id}-B.json", _make_valid_evidence(ev_id, second_st, associated_refs=[pid]))
+                p_data = _read_json(p_path)
+                p_data["review_requirements"]["independent_review_required"] = False
+                _write_json(p_path, _complete_phase_dict(p_data, [ev_id]))
+                report = _run_validator(root)
+                counts = _error_code_counts(report)
+                self.assertIn("DUPLICATE_RECORD_ID", counts)
+                self.assertIn("AMBIGUOUS_REFERENCE", counts)
+                self.assertNotIn("MISSING_EVIDENCE_REF", counts)
+                results.append(counts)
+        self.assertEqual(results[0], results[1])
+
+    def test_d01_06_duplicate_reviews_conflicting_verdicts_ambiguous(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_fixture(Path(td))
+            ev_id = _allocate_synthetic_ids(root / ".brain/evidence", "EV", 1)[0]
+            rev_id = _allocate_synthetic_ids(root / ".brain/reviews", "REV", 1)[0]
+            p_path = _first_incomplete_phase_path(root)
+            pid = _read_json(p_path)["id"]
+            _write_json(root / f".brain/evidence/{ev_id}.json", _make_valid_evidence(ev_id, "verified", associated_refs=[pid]))
+            _write_json(root / f".brain/reviews/{rev_id}-A.json", _make_valid_review(rev_id, "fail", [ev_id]))
+            _write_json(root / f".brain/reviews/{rev_id}-B.json", _make_valid_review(rev_id, "pass", [ev_id]))
+            _write_json(p_path, _complete_phase_dict(_read_json(p_path), [ev_id], [rev_id]))
+            report = _run_validator(root)
+            self.assertIn("DUPLICATE_RECORD_ID", _error_codes(report))
+            self.assertIn("AMBIGUOUS_REFERENCE", _error_codes(report))
+            self.assertNotIn("MISSING_REVIEW_REF", _error_codes(report))
+
+    def test_d01_07_completed_phase_referencing_ambiguous_evidence(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_fixture(Path(td))
+            ev_id = _allocate_synthetic_ids(root / ".brain/evidence", "EV", 1)[0]
+            p_path = _first_incomplete_phase_path(root)
+            pid = _read_json(p_path)["id"]
+            _write_json(root / f".brain/evidence/{ev_id}-A.json", _make_valid_evidence(ev_id, "recorded", associated_refs=[pid]))
+            _write_json(root / f".brain/evidence/{ev_id}-B.json", _make_valid_evidence(ev_id, "verified", associated_refs=[pid]))
+            p_data = _read_json(p_path)
+            p_data["review_requirements"]["independent_review_required"] = False
+            _write_json(p_path, _complete_phase_dict(p_data, [ev_id]))
+            report = _run_validator(root)
+            amb = [f for f in report["findings"] if f["code"] == "AMBIGUOUS_REFERENCE" and pid in f["path"]]
+            self.assertEqual(len(amb), 1)
+            self.assertNotIn("MISSING_EVIDENCE_REF", _error_codes(report))
+
+    def test_d01_08_completed_phase_referencing_ambiguous_review(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_fixture(Path(td))
+            ev_id = _allocate_synthetic_ids(root / ".brain/evidence", "EV", 1)[0]
+            rev_id = _allocate_synthetic_ids(root / ".brain/reviews", "REV", 1)[0]
+            p_path = _first_incomplete_phase_path(root)
+            pid = _read_json(p_path)["id"]
+            _write_json(root / f".brain/evidence/{ev_id}.json", _make_valid_evidence(ev_id, "verified", associated_refs=[pid]))
+            _write_json(root / f".brain/reviews/{rev_id}-A.json", _make_valid_review(rev_id, "fail", [ev_id]))
+            _write_json(root / f".brain/reviews/{rev_id}-B.json", _make_valid_review(rev_id, "pass", [ev_id]))
+            _write_json(p_path, _complete_phase_dict(_read_json(p_path), [ev_id], [rev_id]))
+            report = _run_validator(root)
+            amb = [f for f in report["findings"] if f["code"] == "AMBIGUOUS_REFERENCE" and pid in f["path"]]
+            self.assertEqual(len(amb), 1)
+            self.assertNotIn("MISSING_REVIEW_REF", _error_codes(report))
+
+    def test_d01_09_passing_review_referencing_ambiguous_supporting_evidence(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_fixture(Path(td))
+            ev_id = _allocate_synthetic_ids(root / ".brain/evidence", "EV", 1)[0]
+            rev_id = _allocate_synthetic_ids(root / ".brain/reviews", "REV", 1)[0]
+            _write_json(root / f".brain/evidence/{ev_id}-A.json", _make_valid_evidence(ev_id, "recorded"))
+            _write_json(root / f".brain/evidence/{ev_id}-B.json", _make_valid_evidence(ev_id, "verified"))
+            _write_json(root / f".brain/reviews/{rev_id}.json", _make_valid_review(rev_id, "pass", [ev_id]))
+            report = _run_validator(root)
+            amb = [f for f in report["findings"] if f["code"] == "AMBIGUOUS_REFERENCE" and rev_id in f["path"]]
+            self.assertEqual(len(amb), 1)
+            self.assertNotIn("MISSING_REVIEW_EVIDENCE_REF", _error_codes(report))
+
+    def test_d01_10_valid_and_schema_invalid_duplicate(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_fixture(Path(td))
+            ev_id = _allocate_synthetic_ids(root / ".brain/evidence", "EV", 1)[0]
+            bad = _make_valid_evidence(ev_id, "verified")
+            bad.pop("execution_command", None)
+            _write_json(root / f".brain/evidence/{ev_id}-A.json", bad)
+            _write_json(root / f".brain/evidence/{ev_id}-B.json", _make_valid_evidence(ev_id, "verified"))
+            report = _run_validator(root)
+            codes = _error_codes(report)
+            self.assertIn("DUPLICATE_RECORD_ID", codes)
+            self.assertIn("RECORD_SCHEMA_ERROR", codes)
+            self.assertEqual(_count_error_code(report, "FILENAME_ID_MISMATCH"), 2)
+
+    def test_d01_12_reversed_file_creation_order_deterministic(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_fixture(Path(td))
+            ev_id = _allocate_synthetic_ids(root / ".brain/evidence", "EV", 1)[0]
+            # Write B before A; validator must behave deterministically by sorted path.
+            _write_json(root / f".brain/evidence/{ev_id}-B.json", _make_valid_evidence(ev_id, "recorded"))
+            _write_json(root / f".brain/evidence/{ev_id}-A.json", _make_valid_evidence(ev_id, "verified"))
+            r1 = _run_validator(root)
+            r2 = _run_validator(root)
+            self.assertEqual(r1["findings"], r2["findings"])
+            self.assertIn("DUPLICATE_RECORD_ID", _error_codes(r1))
+
+    def test_d01_13_distinct_valid_identifiers_unaffected(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_fixture(Path(td))
+            ev1, ev2 = _allocate_synthetic_ids(root / ".brain/evidence", "EV", 2)
+            rev1 = _allocate_synthetic_ids(root / ".brain/reviews", "REV", 1)[0]
+            _write_json(root / f".brain/evidence/{ev1}.json", _make_valid_evidence(ev1, "verified"))
+            _write_json(root / f".brain/evidence/{ev2}.json", _make_valid_evidence(ev2, "recorded"))
+            _write_json(root / f".brain/reviews/{rev1}.json", _make_valid_review(rev1, "pass", [ev1]))
+            report = _run_validator(root)
+            self.assertTrue(report["passed"], report["findings"])
+
+    def test_d01_14_repeated_task_id_across_phases_legitimate(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_fixture(Path(td))
+            p10 = _read_json(root / ".brain/phases/P10.json")
+            p11 = _read_json(root / ".brain/phases/P11.json")
+            self.assertTrue(
+                {t["task_id"] for t in p10["tasks"]} & {t["task_id"] for t in p11["tasks"]},
+                "Fixture phases should share a phase-local TASK-* id",
+            )
+            report = _run_validator(root)
+            self.assertTrue(report["passed"], report["findings"])
+
+    def test_d01_15_duplicate_phase_id_retains_duplicate_phase_id(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_fixture(Path(td))
+            p10_path = root / ".brain/phases/P10.json"
+            p10 = _read_json(p10_path)
+            p10["id"] = "P11"
+            _write_json(p10_path, p10)
+            self.assertIn("DUPLICATE_PHASE_ID", _error_codes(_run_validator(root)))
+
+    def test_d01_16_single_filename_mismatch_not_reported_as_duplicate(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_fixture(Path(td))
+            ev_id = _allocate_synthetic_ids(root / ".brain/evidence", "EV", 1)[0]
+            _write_json(root / f".brain/evidence/{ev_id}-RENAMED.json", _make_valid_evidence(ev_id, "verified"))
+            report = _run_validator(root)
+            self.assertIn("FILENAME_ID_MISMATCH", _error_codes(report))
+            self.assertNotIn("DUPLICATE_RECORD_ID", _error_codes(report))
+
+    def test_d01_17_multiple_sources_referencing_ambiguous_target(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_fixture(Path(td))
+            ev_id = _allocate_synthetic_ids(root / ".brain/evidence", "EV", 1)[0]
+            rev_id = _allocate_synthetic_ids(root / ".brain/reviews", "REV", 1)[0]
+            p_path = _first_incomplete_phase_path(root)
+            pid = _read_json(p_path)["id"]
+            _write_json(root / f".brain/evidence/{ev_id}-A.json", _make_valid_evidence(ev_id, "recorded", associated_refs=[pid]))
+            _write_json(root / f".brain/evidence/{ev_id}-B.json", _make_valid_evidence(ev_id, "verified", associated_refs=[pid]))
+            _write_json(root / f".brain/reviews/{rev_id}.json", _make_valid_review(rev_id, "pass", [ev_id]))
+            p_data = _read_json(p_path)
+            p_data["review_requirements"]["independent_review_required"] = False
+            _write_json(p_path, _complete_phase_dict(p_data, [ev_id]))
+            report = _run_validator(root)
+            amb_paths = {f["path"] for f in report["findings"] if f["code"] == "AMBIGUOUS_REFERENCE"}
+            self.assertIn(f".brain/phases/{pid}.json", amb_paths)
+            self.assertIn(f".brain/reviews/{rev_id}.json", amb_paths)
+
+    def test_d01_18_duplicate_identifiers_under_skip_git(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_fixture(Path(td))
+            ev_id = _allocate_synthetic_ids(root / ".brain/evidence", "EV", 1)[0]
+            _write_json(root / f".brain/evidence/{ev_id}-A.json", _make_valid_evidence(ev_id, "recorded"))
+            _write_json(root / f".brain/evidence/{ev_id}-B.json", _make_valid_evidence(ev_id, "verified"))
+            report = _run_validator(root, check_git=False)
+            self.assertIn("DUPLICATE_RECORD_ID", _error_codes(report))
+            self.assertIn("GIT_UNAVAILABLE", {f["code"] for f in report["findings"] if f["severity"] == "WARNING"})
+
+
+class TestReviewEvidenceConditionalD02(unittest.TestCase):
+    """D-02 (Option B): Remove inverted/redundant local review-evidence check."""
+
+    def test_d02_01_completed_phase_pass_review_verified_evidence_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_fixture(Path(td))
+            ev_id = _allocate_synthetic_ids(root / ".brain/evidence", "EV", 1)[0]
+            rev_id = _allocate_synthetic_ids(root / ".brain/reviews", "REV", 1)[0]
+            p_path = _first_incomplete_phase_path(root)
+            pid = _read_json(p_path)["id"]
+            _write_json(root / f".brain/evidence/{ev_id}.json", _make_valid_evidence(ev_id, "verified", associated_refs=[pid]))
+            _write_json(root / f".brain/reviews/{rev_id}.json", _make_valid_review(rev_id, "pass", [ev_id]))
+            _write_json(p_path, _complete_phase_dict(_read_json(p_path), [ev_id], [rev_id]))
+            report = _run_validator(root)
+            self.assertTrue(report["passed"], report["findings"])
+
+    def test_d02_02_completed_phase_pass_review_recorded_evidence_single_error(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_fixture(Path(td))
+            ev_ok, ev_rec = _allocate_synthetic_ids(root / ".brain/evidence", "EV", 2)
+            rev_id = _allocate_synthetic_ids(root / ".brain/reviews", "REV", 1)[0]
+            p_path = _first_incomplete_phase_path(root)
+            pid = _read_json(p_path)["id"]
+            _write_json(root / f".brain/evidence/{ev_ok}.json", _make_valid_evidence(ev_ok, "verified", associated_refs=[pid]))
+            _write_json(root / f".brain/evidence/{ev_rec}.json", _make_valid_evidence(ev_rec, "recorded", associated_refs=[pid]))
+            _write_json(root / f".brain/reviews/{rev_id}.json", _make_valid_review(rev_id, "pass", [ev_rec]))
+            _write_json(p_path, _complete_phase_dict(_read_json(p_path), [ev_ok], [rev_id]))
+            report = _run_validator(root)
+            self.assertEqual(_error_code_counts(report), {"UNVERIFIED_REVIEW_EVIDENCE_REF": 1})
+            finding = [f for f in report["findings"] if f["severity"] == "ERROR"][0]
+            self.assertEqual(finding["path"], f".brain/reviews/{rev_id}.json")
+
+    def test_d02_03_completed_phase_pass_review_all_unverified_statuses(self) -> None:
+        for bad_status in ("draft", "recorded", "disputed", "invalidated"):
+            with self.subTest(verification_status=bad_status), tempfile.TemporaryDirectory() as td:
+                root = _make_fixture(Path(td))
+                ev_ok, ev_bad = _allocate_synthetic_ids(root / ".brain/evidence", "EV", 2)
+                rev_id = _allocate_synthetic_ids(root / ".brain/reviews", "REV", 1)[0]
+                p_path = _first_incomplete_phase_path(root)
+                pid = _read_json(p_path)["id"]
+                _write_json(root / f".brain/evidence/{ev_ok}.json", _make_valid_evidence(ev_ok, "verified", associated_refs=[pid]))
+                _write_json(root / f".brain/evidence/{ev_bad}.json", _make_valid_evidence(ev_bad, bad_status, associated_refs=[pid]))
+                _write_json(root / f".brain/reviews/{rev_id}.json", _make_valid_review(rev_id, "pass", [ev_bad]))
+                _write_json(p_path, _complete_phase_dict(_read_json(p_path), [ev_ok], [rev_id]))
+                report = _run_validator(root)
+                self.assertEqual(_error_code_counts(report), {"UNVERIFIED_REVIEW_EVIDENCE_REF": 1})
+
+    def test_d02_04_completed_phase_non_passing_review_verified_evidence(self) -> None:
+        for verdict in ("pending", "pass_with_conditions", "changes_requested", "fail"):
+            with self.subTest(verdict=verdict), tempfile.TemporaryDirectory() as td:
+                root = _make_fixture(Path(td))
+                ev_ok = _allocate_synthetic_ids(root / ".brain/evidence", "EV", 1)[0]
+                rev_id = _allocate_synthetic_ids(root / ".brain/reviews", "REV", 1)[0]
+                p_path = _first_incomplete_phase_path(root)
+                pid = _read_json(p_path)["id"]
+                _write_json(root / f".brain/evidence/{ev_ok}.json", _make_valid_evidence(ev_ok, "verified", associated_refs=[pid]))
+                _write_json(root / f".brain/reviews/{rev_id}.json", _make_valid_review(rev_id, verdict, [ev_ok]))
+                _write_json(p_path, _complete_phase_dict(_read_json(p_path), [ev_ok], [rev_id]))
+                report = _run_validator(root)
+                self.assertEqual(_error_code_counts(report), {"NON_PASSING_REVIEW_REF": 1})
+
+    def test_d02_05_completed_phase_non_passing_review_recorded_no_spurious_error(self) -> None:
+        for verdict in ("pending", "pass_with_conditions", "changes_requested", "fail"):
+            with self.subTest(verdict=verdict), tempfile.TemporaryDirectory() as td:
+                root = _make_fixture(Path(td))
+                ev_ok, ev_rec = _allocate_synthetic_ids(root / ".brain/evidence", "EV", 2)
+                rev_id = _allocate_synthetic_ids(root / ".brain/reviews", "REV", 1)[0]
+                p_path = _first_incomplete_phase_path(root)
+                pid = _read_json(p_path)["id"]
+                _write_json(root / f".brain/evidence/{ev_ok}.json", _make_valid_evidence(ev_ok, "verified", associated_refs=[pid]))
+                _write_json(root / f".brain/evidence/{ev_rec}.json", _make_valid_evidence(ev_rec, "recorded", associated_refs=[pid]))
+                _write_json(root / f".brain/reviews/{rev_id}.json", _make_valid_review(rev_id, verdict, [ev_rec]))
+                _write_json(p_path, _complete_phase_dict(_read_json(p_path), [ev_ok], [rev_id]))
+                report = _run_validator(root)
+                self.assertEqual(
+                    _error_code_counts(report),
+                    {"NON_PASSING_REVIEW_REF": 1},
+                    f"Unexpected spurious diagnostic for verdict={verdict}: {report['findings']}",
+                )
+
+    def test_d02_06_active_phase_pass_review_recorded_evidence_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_fixture(Path(td))
+            ev_rec = _allocate_synthetic_ids(root / ".brain/evidence", "EV", 1)[0]
+            rev_id = _allocate_synthetic_ids(root / ".brain/reviews", "REV", 1)[0]
+            p_path = _first_incomplete_phase_path(root)
+            pid = _read_json(p_path)["id"]
+            _write_json(root / f".brain/evidence/{ev_rec}.json", _make_valid_evidence(ev_rec, "recorded", associated_refs=[pid]))
+            _write_json(root / f".brain/reviews/{rev_id}.json", _make_valid_review(rev_id, "pass", [ev_rec]))
+            _write_json(p_path, _make_active_phase_dict(_read_json(p_path), ev_ids=[ev_rec], rev_ids=[rev_id]))
+            report = _run_validator(root)
+            self.assertEqual(_error_code_counts(report), {"UNVERIFIED_REVIEW_EVIDENCE_REF": 1})
+
+    def test_d02_07_active_phase_non_passing_review_recorded_evidence_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_fixture(Path(td))
+            ev_rec = _allocate_synthetic_ids(root / ".brain/evidence", "EV", 1)[0]
+            rev_id = _allocate_synthetic_ids(root / ".brain/reviews", "REV", 1)[0]
+            p_path = _first_incomplete_phase_path(root)
+            pid = _read_json(p_path)["id"]
+            _write_json(root / f".brain/evidence/{ev_rec}.json", _make_valid_evidence(ev_rec, "recorded", associated_refs=[pid]))
+            _write_json(root / f".brain/reviews/{rev_id}.json", _make_valid_review(rev_id, "changes_requested", [ev_rec]))
+            _write_json(p_path, _make_active_phase_dict(_read_json(p_path), ev_ids=[ev_rec], rev_ids=[rev_id]))
+            report = _run_validator(root)
+            self.assertTrue(report["passed"], report["findings"])
+
+    def test_d02_08_historical_review_recorded_evidence_preserved(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_fixture(Path(td))
+            hist_path = next(
+                pf for pf in sorted((root / ".brain/phases").glob("P*.json"))
+                if _read_json(pf).get("status") == "historically_reported_completed"
+            )
+            hist = _read_json(hist_path)
+            ev_rec = _allocate_synthetic_ids(root / ".brain/evidence", "EV", 1)[0]
+            rev_id = _allocate_synthetic_ids(root / ".brain/reviews", "REV", 1)[0]
+            _write_json(root / f".brain/evidence/{ev_rec}.json", _make_valid_evidence(ev_rec, "recorded", associated_refs=[hist["id"]]))
+            _write_json(root / f".brain/reviews/{rev_id}.json", _make_valid_review(rev_id, "pass_with_conditions", [ev_rec]))
+            hist["evidence_ids"] = [ev_rec]
+            hist["review_ids"] = [rev_id]
+            _write_json(hist_path, hist)
+            report = _run_validator(root)
+            self.assertTrue(report["passed"], report["findings"])
+
+    def test_d02_09_completed_phase_pass_review_unrelated_verified_evidence(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_fixture(Path(td))
+            ev_ok, ev_unrel = _allocate_synthetic_ids(root / ".brain/evidence", "EV", 2)
+            rev_id = _allocate_synthetic_ids(root / ".brain/reviews", "REV", 1)[0]
+            p_path = _first_incomplete_phase_path(root)
+            pid = _read_json(p_path)["id"]
+            other_pid = "P59" if pid != "P59" else "P58"
+            _write_json(root / f".brain/evidence/{ev_ok}.json", _make_valid_evidence(ev_ok, "verified", associated_refs=[pid]))
+            _write_json(root / f".brain/evidence/{ev_unrel}.json", _make_valid_evidence(ev_unrel, "verified", associated_refs=[other_pid]))
+            _write_json(root / f".brain/reviews/{rev_id}.json", _make_valid_review(rev_id, "pass", [ev_unrel]))
+            _write_json(p_path, _complete_phase_dict(_read_json(p_path), [ev_ok], [rev_id]))
+            report = _run_validator(root)
+            self.assertEqual(_error_code_counts(report), {"UNRELATED_REVIEW_EVIDENCE_REF": 1})
+
+    def test_d02_10_passing_review_missing_evidence_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_fixture(Path(td))
+            ev_missing = _allocate_synthetic_ids(root / ".brain/evidence", "EV", 1, start=9801)[0]
+            rev_id = _allocate_synthetic_ids(root / ".brain/reviews", "REV", 1)[0]
+            _write_json(root / f".brain/reviews/{rev_id}.json", _make_valid_review(rev_id, "pass", [ev_missing]))
+            report = _run_validator(root)
+            self.assertEqual(_error_code_counts(report), {"MISSING_REVIEW_EVIDENCE_REF": 1})
+
+    def test_d02_11_multiple_reviews_same_unverified_evidence_each_flagged(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_fixture(Path(td))
+            ev_rec = _allocate_synthetic_ids(root / ".brain/evidence", "EV", 1)[0]
+            rev1, rev2 = _allocate_synthetic_ids(root / ".brain/reviews", "REV", 2)
+            _write_json(root / f".brain/evidence/{ev_rec}.json", _make_valid_evidence(ev_rec, "recorded"))
+            _write_json(root / f".brain/reviews/{rev1}.json", _make_valid_review(rev1, "pass", [ev_rec]))
+            _write_json(root / f".brain/reviews/{rev2}.json", _make_valid_review(rev2, "pass", [ev_rec]))
+            report = _run_validator(root)
+            self.assertEqual(_error_code_counts(report), {"UNVERIFIED_REVIEW_EVIDENCE_REF": 2})
+
+    def test_d02_12_passing_review_mixed_evidence_flags_only_invalid(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_fixture(Path(td))
+            ev_ok, ev_rec = _allocate_synthetic_ids(root / ".brain/evidence", "EV", 2)
+            rev_id = _allocate_synthetic_ids(root / ".brain/reviews", "REV", 1)[0]
+            _write_json(root / f".brain/evidence/{ev_ok}.json", _make_valid_evidence(ev_ok, "verified"))
+            _write_json(root / f".brain/evidence/{ev_rec}.json", _make_valid_evidence(ev_rec, "recorded"))
+            _write_json(root / f".brain/reviews/{rev_id}.json", _make_valid_review(rev_id, "pass", [ev_ok, ev_rec]))
+            report = _run_validator(root)
+            self.assertEqual(_error_code_counts(report), {"UNVERIFIED_REVIEW_EVIDENCE_REF": 1})
+            msg = [f["message"] for f in report["findings"] if f["code"] == "UNVERIFIED_REVIEW_EVIDENCE_REF"][0]
+            self.assertIn(f"'{ev_rec}'", msg)
+            self.assertNotIn(f"'{ev_ok}'", msg)
+
+    def test_d02_13_shared_evidence_phase_and_review_distinct_obligations(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_fixture(Path(td))
+            ev_rec = _allocate_synthetic_ids(root / ".brain/evidence", "EV", 1)[0]
+            rev_id = _allocate_synthetic_ids(root / ".brain/reviews", "REV", 1)[0]
+            p_path = _first_incomplete_phase_path(root)
+            pid = _read_json(p_path)["id"]
+            _write_json(root / f".brain/evidence/{ev_rec}.json", _make_valid_evidence(ev_rec, "recorded", associated_refs=[pid]))
+            _write_json(root / f".brain/reviews/{rev_id}.json", _make_valid_review(rev_id, "pass", [ev_rec]))
+            _write_json(p_path, _complete_phase_dict(_read_json(p_path), [ev_rec], [rev_id]))
+            report = _run_validator(root)
+            self.assertEqual(
+                _error_code_counts(report),
+                {"UNVERIFIED_COMPLETION_EVIDENCE": 1, "UNVERIFIED_REVIEW_EVIDENCE_REF": 1},
+            )
+
+    def test_d02_14_live_p06_and_p07_closure_records_unaffected(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_fixture(Path(td))
+            report = _run_validator(root)
+            self.assertTrue(report["passed"], report["findings"])
+
+
+class TestMalformedDependenciesD03(unittest.TestCase):
+    """D-03: Malformed dependency IDs must yield structured ERRORs, never TypeError."""
+
+    def test_d03_01_malformed_dependency_elements_no_typeerror(self) -> None:
+        bad_values = [
+            ("nested_list", [[]]),
+            ("dict", [{}]),
+            ("none", [None]),
+            ("bool", [True]),
+            ("int", [123]),
+            ("float", [1.5]),
+            ("empty_str", [""]),
+            ("whitespace_str", ["   "]),
+            ("mixed_valid_and_list", ["P06", []]),
+        ]
+        for field in ("dependencies", "optional_dependencies"):
+            for label, bad_val in bad_values:
+                with self.subTest(field=field, case=label), tempfile.TemporaryDirectory() as td:
+                    root = _make_fixture(Path(td))
+                    p_path = _first_incomplete_phase_path(root)
+                    p = _read_json(p_path)
+                    p[field] = bad_val
+                    _write_json(p_path, p)
+                    report = _run_validator(root)
+                    self.assertFalse(report["passed"])
+                    self.assertIn("PHASE_SCHEMA_ERROR", _error_codes(report))
+
+    def test_d03_02_malformed_dependency_collection_root_types(self) -> None:
+        for field in ("dependencies", "optional_dependencies"):
+            for label, bad_root in (("str", "P06"), ("dict", {}), ("null", None)):
+                with self.subTest(field=field, root_type=label), tempfile.TemporaryDirectory() as td:
+                    root = _make_fixture(Path(td))
+                    p_path = _first_incomplete_phase_path(root)
+                    p = _read_json(p_path)
+                    p[field] = bad_root
+                    _write_json(p_path, p)
+                    report = _run_validator(root)
+                    self.assertFalse(report["passed"])
+                    self.assertIn("PHASE_SCHEMA_ERROR", _error_codes(report))
+
+    def test_d03_03_valid_dependencies_positive_control(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_fixture(Path(td))
+            report = _run_validator(root)
+            self.assertTrue(report["passed"], report["findings"])
+
+
+class TestMalformedTaskIdsD04(unittest.TestCase):
+    """D-04: Malformed task identifiers must yield structured ERRORs, never TypeError."""
+
+    def test_d04_01_malformed_task_ids_and_entries_no_typeerror(self) -> None:
+        bad_task_cases: list[tuple[str, Any]] = [
+            ("task_id_list", [{"task_id": [], "title": "bad", "status": "planned"}]),
+            ("task_id_dict", [{"task_id": {}, "title": "bad", "status": "planned"}]),
+            ("task_id_null", [{"task_id": None, "title": "bad", "status": "planned"}]),
+            ("task_id_bool", [{"task_id": True, "title": "bad", "status": "planned"}]),
+            ("task_id_int", [{"task_id": 123, "title": "bad", "status": "planned"}]),
+            ("task_id_empty", [{"task_id": "", "title": "bad", "status": "planned"}]),
+            ("task_id_missing", [{"title": "bad", "status": "planned"}]),
+            ("task_entry_non_object", ["not-an-object"]),
+            ("tasks_root_str", "TASK-001"),
+            ("tasks_root_dict", {}),
+            ("tasks_root_null", None),
+        ]
+        for label, bad_tasks in bad_task_cases:
+            with self.subTest(case=label), tempfile.TemporaryDirectory() as td:
+                root = _make_fixture(Path(td))
+                p_path = _first_incomplete_phase_path(root)
+                p = _read_json(p_path)
+                p["tasks"] = bad_tasks
+                _write_json(p_path, p)
+                report = _run_validator(root)
+                self.assertFalse(report["passed"])
+                self.assertIn("PHASE_SCHEMA_ERROR", _error_codes(report))
+
+    def test_d04_02_mixed_valid_and_list_task_id_no_typeerror(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_fixture(Path(td))
+            p_path = _first_incomplete_phase_path(root)
+            p = _read_json(p_path)
+            p["tasks"].append({"task_id": [], "title": "bad", "status": "planned"})
+            _write_json(p_path, p)
+            report = _run_validator(root)
+            self.assertFalse(report["passed"])
+            self.assertIn("PHASE_SCHEMA_ERROR", _error_codes(report))
+
+
+class TestNonFiniteAndOverflowJsonD05D06(unittest.TestCase):
+    """D-05 & D-06 (BLOCKER): Reject NaN, Infinity, -Infinity, and float overflow."""
+
+    def test_d05_01_load_json_strict_rejects_nonfinite_constants(self) -> None:
+        cases = [
+            ("bare_nan", "NaN"),
+            ("bare_inf", "Infinity"),
+            ("bare_neg_inf", "-Infinity"),
+            ("obj_nan", '{"x": NaN}'),
+            ("arr_inf", "[1, Infinity, 2]"),
+            ("nested_neg_inf", '{"a": {"b": -Infinity}}'),
+        ]
+        with tempfile.TemporaryDirectory() as td:
+            for label, raw in cases:
+                with self.subTest(case=label):
+                    fp = Path(td) / f"{label}.json"
+                    fp.write_text(raw, encoding="utf-8")
+                    with self.assertRaises(ValueError):
+                        vg.load_json_strict(fp)
+
+    def test_d05_02_end_to_end_evidence_nonfinite_rejected(self) -> None:
+        for token in ("NaN", "Infinity", "-Infinity"):
+            with self.subTest(token=token), tempfile.TemporaryDirectory() as td:
+                root = _make_fixture(Path(td))
+                ev_id = _allocate_synthetic_ids(root / ".brain/evidence", "EV", 1)[0]
+                ev = _make_valid_evidence(ev_id, "recorded")
+                ev["environment"]["free_disk_gib"] = "__TOKEN_PLACEHOLDER__"
+                raw = json.dumps(ev, indent=2).replace('"__TOKEN_PLACEHOLDER__"', token)
+                (root / f".brain/evidence/{ev_id}.json").write_text(raw + "\n", encoding="utf-8")
+                report = _run_validator(root)
+                self.assertFalse(report["passed"], f"Validator wrongly accepted {token}")
+                self.assertEqual(report["exit_code"], 1)
+                self.assertIn("MALFORMED_JSON", _error_codes(report))
+
+    def test_d05_03_strings_nan_infinity_and_dup_keys_preserved(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            fp_str = Path(td) / "strings.json"
+            fp_str.write_text('{"a": "NaN", "b": "Infinity", "c": "-Infinity", "d": 1.5}', encoding="utf-8")
+            parsed = vg.load_json_strict(fp_str)
+            self.assertEqual(parsed["a"], "NaN")
+            self.assertEqual(parsed["b"], "Infinity")
+            self.assertEqual(parsed["c"], "-Infinity")
+            self.assertEqual(parsed["d"], 1.5)
+
+            fp_dup = Path(td) / "dup.json"
+            fp_dup.write_text('{"a": 1, "a": 2}', encoding="utf-8")
+            with self.assertRaises(vg.DuplicateKeyError):
+                vg.load_json_strict(fp_dup)
+
+    def test_d06_01_load_json_strict_rejects_float_overflow(self) -> None:
+        cases = [
+            ("pos_1e999", "1e999"),
+            ("neg_1e999", "-1e999"),
+            ("pos_1e309", "1e309"),
+            ("neg_1e309", "-1e309"),
+            ("nested_overflow", '{"a": {"b": 1e999}}'),
+            ("array_overflow", "[0, -1e999, 2]"),
+        ]
+        with tempfile.TemporaryDirectory() as td:
+            for label, raw in cases:
+                with self.subTest(case=label):
+                    fp = Path(td) / f"{label}.json"
+                    fp.write_text(raw, encoding="utf-8")
+                    with self.assertRaises(ValueError):
+                        vg.load_json_strict(fp)
+
+    def test_d06_02_end_to_end_evidence_overflow_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_fixture(Path(td))
+            ev_id = _allocate_synthetic_ids(root / ".brain/evidence", "EV", 1)[0]
+            ev = _make_valid_evidence(ev_id, "recorded")
+            ev["environment"]["free_disk_gib"] = "__OVERFLOW__"
+            raw = json.dumps(ev, indent=2).replace('"__OVERFLOW__"', "1e999")
+            (root / f".brain/evidence/{ev_id}.json").write_text(raw + "\n", encoding="utf-8")
+            report = _run_validator(root)
+            self.assertFalse(report["passed"], "Validator wrongly accepted 1e999 overflow")
+            self.assertEqual(report["exit_code"], 1)
+            self.assertIn("MALFORMED_JSON", _error_codes(report))
+
+    def test_d06_03_positive_numeric_controls_and_string_1e999(self) -> None:
+        raw = (
+            '{"z": 0, "nz": -0, "one": 1, "neg": -1, "zf": 0.0, "nzf": -0.0, '
+            '"e0": 1e0, "e100": 1e100, "ne100": -1e100, '
+            '"maxf": 1.7976931348623157e308, "small": 1e-308, '
+            '"big_int": 99999999999999999999999999999999999999999, "str": "1e999"}'
+        )
+        with tempfile.TemporaryDirectory() as td:
+            fp = Path(td) / "finite.json"
+            fp.write_text(raw, encoding="utf-8")
+            parsed = vg.load_json_strict(fp)
+            self.assertEqual(parsed["big_int"], 99999999999999999999999999999999999999999)
+            self.assertEqual(parsed["maxf"], 1.7976931348623157e308)
+            self.assertEqual(parsed["str"], "1e999")
+
+
 if __name__ == "__main__":
     unittest.main()

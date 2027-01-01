@@ -556,5 +556,41 @@ class TestSchemaIntegrityAndKeysC3R2(unittest.TestCase):
                     self.assertEqual(set(mapping.keys()), set(snapshot.keys()))
 
 
+class TestNumericOverflowParityD06(unittest.TestCase):
+    """TASK-002D-1 (conditional): Controller parity RED tests for D-06 overflow."""
+
+    def test_30_load_json_strict_rejects_overflow_tokens(self) -> None:
+        sl = _load_schema_loading()
+        cases = [
+            ("pos_1e999", "1e999"),
+            ("neg_1e999", "-1e999"),
+            ("pos_1e309", "1e309"),
+            ("neg_1e309", "-1e309"),
+            ("nested_overflow", '{"a": {"b": 1e999}}'),
+            ("array_overflow", "[0, -1e999, 2]"),
+        ]
+        with tempfile.TemporaryDirectory() as td:
+            for label, raw in cases:
+                with self.subTest(case=label):
+                    fp = Path(td) / f"{label}.json"
+                    fp.write_text(raw, encoding="utf-8")
+                    with self.assertRaises(ValueError):
+                        sl.load_json_strict(fp)
+
+    def test_31_load_json_strict_accepts_finite_boundaries_and_big_int(self) -> None:
+        sl = _load_schema_loading()
+        raw = (
+            '{"z": 0, "nz": -0, "maxf": 1.7976931348623157e308, '
+            '"big_int": 99999999999999999999999999999999999999999, "str": "1e999"}'
+        )
+        with tempfile.TemporaryDirectory() as td:
+            fp = Path(td) / "finite.json"
+            fp.write_text(raw, encoding="utf-8")
+            parsed = sl.load_json_strict(fp)
+            self.assertEqual(parsed["maxf"], 1.7976931348623157e308)
+            self.assertEqual(parsed["big_int"], 99999999999999999999999999999999999999999)
+            self.assertEqual(parsed["str"], "1e999")
+
+
 if __name__ == "__main__":
     unittest.main()
