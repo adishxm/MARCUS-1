@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0.0",
+  "record_type": "evidence",
+  "id": "EV-001",
+  "title": "P06 Live Static Governance Validator Run at cbb0ad7",
+  "associated_refs": [
+    "P06",
+    "TASK-007"
+  ],
+  "evidence_type": "command_output",
+  "execution_command": "python .brain/validators/validate_governance.py --verbose; python .brain/validators/validate_governance.py --json",
+  "git_commit": "cbb0ad70f4df50aa44396c20ba1f5013e60d745a",
+  "working_tree_clean": true,
+  "environment": {
+    "os": "Windows-10-10.0.26300-SP0 (Windows 11 Build 26300)",
+    "python_executable": "python (global Python 3.10.11 on PATH; project .venv 3.12.16 lacks jsonschema)",
+    "python_version": "3.10.11",
+    "torch_version": null,
+    "cuda_version": null,
+    "gpu_model": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "driver_version": "610.47",
+    "free_disk_gib": 25.7,
+    "packages": {
+      "jsonschema": "4.26.0"
+    }
+  },
+  "timestamp": "2027-01-01T12:47:01+05:30",
+  "result": {
+    "outcome": "pass",
+    "exit_code": 0,
+    "summary": "Static governance validator passed 7/7 checks with 0 errors and 0 warnings at clean commit cbb0ad7 (--verbose: 1.6951s; --json: 1.7351s). Artifact digests and byte sizes are canonical raw Git blob hashes retrieved via git show cbb0ad7:<path> (LF bytes; platform-independent).",
+    "excerpt": "MARCUS-1 Static Governance Validation: PASS | Validator v1.0.0 | Python 3.10.11 | jsonschema 4.26.0 | date-time format plugin: False | Checks: 7/7 passed | Errors: 0 | Warnings: 0 | Time: 1.6951s | Schemas loaded: 8/8 | Phase records loaded: 60 (tasks: 203) | DAG edges: mandatory=114, optional=9, topo_len=60 | Roadmap traced: 30 features, 7 RQs | Policies verified: 9/9 | Commit refs checked: 11 | Review commit refs checked: 0 | Tracked files checked: 88 | Findings: none"
+  },
+  "artifacts": [
+    {
+      "path": ".brain/validators/validate_governance.py",
+      "sha256": "4267fd4e0e732e5e7b517fe4a5ae1e22fd5de3a12b1c3325bdc4fbb1a6f4b3fc",
+      "size_bytes": 69768,
+      "description": "Static governance validator v1.0.0 at commit cbb0ad7"
+    },
+    {
+      "path": ".brain/CONSTITUTION.md",
+      "sha256": "0e7bdb672af989cfe9c1021dacdcbc726b740d205e9b64dd607fc8c74e13c2ec",
+      "size_bytes": 41429,
+      "description": "Project constitution v1.0.0 at commit cbb0ad7"
+    },
+    {
+      "path": ".brain/PROJECT.md",
+      "sha256": "72bb2ecef4ea058ff7804c711c856f7562cf21357a7222810e262b543b4c07c8",
+      "size_bytes": 31634,
+      "description": "Project charter v1.0.0 at commit cbb0ad7 (prior to R3/R4 edits)"
+    },
+    {
+      "path": ".brain/START-HERE.md",
+      "sha256": "7452b5a2e13206e5fcdee41301356105efb7f19ef0aec4e79609df080f06c988",
+      "size_bytes": 23805,
+      "description": "Onboarding guide v1.0.0 at commit cbb0ad7 (prior to R3/R4 edits)"
+    },
+    {
+      "path": ".brain/ROADMAP.md",
+      "sha256": "c40c89edc8a06fcfaf98a89d9cbd3ad9e573f960fbe0755e1d88fc5d622f3cc4",
+      "size_bytes": 48981,
+      "description": "Master 60-phase roadmap at commit cbb0ad7"
+    },
+    {
+      "path": ".brain/phases/P06.json",
+      "sha256": "4b2e6c41869897b9a8e9c4cb41d785f45facf6181b9d5510207408d81a211f71",
+      "size_bytes": 6271,
+      "description": "P06 phase record at commit cbb0ad7 (prior to R3/R4 edits)"
+    }
+  ],
+  "verification_status": "recorded",
+  "verified_by": null,
+  "verified_at": null,
+  "notes": "Self-executed by implementation agent at clean cbb0ad7; hashes corrected to canonical Git blob bytes in uncommitted TASK-007-R4. Status is 'recorded' (NOT 'verified') pending independent reviewer verification."
+}

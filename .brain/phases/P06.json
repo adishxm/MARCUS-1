@@ -18,7 +18,7 @@
     "P05"
   ],
   "optional_dependencies": [],
-  "status": "active",
+  "status": "in_review",
   "tasks": [
     {
       "task_id": "TASK-001",
@@ -77,7 +77,13 @@
     {
       "task_id": "TASK-007",
       "title": "Perform static governance validation, consistency checks, traceability audit, and independent review (distinct from runtime brain.py in P08)",
-      "status": "active"
+      "status": "in_review",
+      "commit_sha": "cbb0ad7"
+    },
+    {
+      "task_id": "TASK-007-R3",
+      "title": "Prepare formal P06 closure evidence records (EV-001..EV-003) and P06-AUDIT.md pending independent review and owner approval (canonical Git hashes & fixtures repaired in uncommitted TASK-007-R4)",
+      "status": "in_review"
     }
   ],
   "acceptance_criteria": [
@@ -89,10 +95,15 @@
     "Static governance validation and independent review pass with zero unresolved blockers, explicitly distinguished from future automated runtime enforcement in P08 (TASK-007)."
   ],
   "required_evidence": [
-    "Verified Git commit SHAs (5c88169 through 8bc1fae) for completed tasks.",
+    "Verified Git commit SHAs (5c88169 through cbb0ad7) for completed/implemented tasks.",
     "TASK-005D reconciliation audit and DAG check (86ba715).",
     "TASK-006 template compatibility validation outputs (8bc1fae).",
-    "TASK-007 static governance audit transcript and independent review verdict."
+    "TASK-007 static governance audit transcript (EV-001), 93-test regression suite (EV-002), checksum/lineage manifest (EV-003), P06-AUDIT.md, and independent review verdict."
+  ],
+  "evidence_ids": [
+    "EV-001",
+    "EV-002",
+    "EV-003"
   ],
   "learning_objectives": [
     "Learn research engineering governance, JSON Schema Draft 2020-12 contracts, DAG validation (Kahn's algorithm in C/DSA), and context engineering."
@@ -168,5 +179,5 @@
       "met": false
     }
   ],
-  "notes": "Active phase as of TASK-007; TASK-005D committed at 86ba715 and TASK-006 committed at 8bc1fae. TASK-007 (static governance validation) is active pending independent verification. Executable brain.py controller development remains exclusively in P08. Live HEAD must always be inspected via git log."
+  "notes": "Status is 'in_review' as of TASK-007-R3 (implementation committed at cbb0ad7). EV-001..EV-003 are 'recorded' (NOT 'verified') and P06-AUDIT.md is prepared for independent review. P06 MUST NOT be marked completed until independent review (REV-*.json) passes and the owner explicitly closes P06. Executable brain.py controller development remains exclusively in P08. Live HEAD must always be inspected via git log."
 }

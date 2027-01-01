@@ -1,8 +1,8 @@
 # MARCUS-1 Static Governance Validator (`.brain/validators/`)
 
-**Phase / Task:** `P06 / TASK-007` (rev. `TASK-007-R1`, `TASK-007-R2`)  
+**Phase / Task:** `P06 / TASK-007` (rev. `TASK-007-R1`, `TASK-007-R2`, `TASK-007-R4`/`R5` fixtures)  
 **Validator:** [validate_governance.py](validate_governance.py) (`v1.0.0`)  
-**Regression Tests:** [test_validate_governance.py](test_validate_governance.py) (`93` isolated `unittest` tests)  
+**Regression Tests:** [test_validate_governance.py](test_validate_governance.py) (`107` isolated `unittest` tests)  
 **Scope:** Strictly **read-only static validation** — never repairs, modifies, or deletes repository files. Distinct from the future **`P08` `brain.py`** runtime orchestration controller.
 
 ---
@@ -86,7 +86,7 @@ If you know C and DSA in C, every core concept here maps directly:
 - `object_pairs_hook` in `json.loads()` — custom callback receiving raw `(key, value)` pairs before dict deduplication.
 - `subprocess.run(..., capture_output=True, text=True)` — safe read-only Git queries without invoking a shell.
 - `argparse` — standard CLI parser (`--help`, `--json`, `--verbose`, `--repo-root`, `--skip-git`).
-- `tempfile.TemporaryDirectory()` (in tests) — isolates every regression test so real repo files can never be harmed.
+- `tempfile.TemporaryDirectory()` (in tests) — copies governance files **and** existing operational `*.json` records into isolated temp storage so tests never mutate live repo files; synthetic test records use reserved non-colliding IDs (`EV-9001`, `EV-9002`, `REV-9001`, `EXP-9001`), and Git-backed fixtures deterministically remap inherited source-repo commit SHAs onto real commits created inside the temporary repository (preserving distinctness across unique historical SHAs and avoiding hardcoded review counts).
 
 ---
 
@@ -113,7 +113,7 @@ python .brain/validators/validate_governance.py --json
 # CLI help
 python .brain/validators/validate_governance.py --help
 
-# Run full isolated regression suite (93 tests)
+# Run full isolated regression suite (107 tests)
 python -m unittest discover -s .brain/validators -p "test_*.py" -v
 ```
 
