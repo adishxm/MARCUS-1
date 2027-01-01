@@ -5,14 +5,14 @@
   "title": "Repository Layout, License (UD-001) & Packaging Spec",
   "release_tier": "CORE",
   "objectives": [
-    "Select repository code and model-weight license(s) resolving UD-001.",
+    "Document original source-code licensing (Apache-2.0, ADR-001) and preserve model-weight licensing deferral under UD-001 pending P18/UD-002 dataset rights verification.",
     "Freeze Python source/test/config layout (UD-011), replace placeholder README.md, and specify pyproject.toml."
   ],
   "dependencies": [
     "P06"
   ],
   "optional_dependencies": [],
-  "status": "active",
+  "status": "in_review",
   "tasks": [
     {
       "task_id": "TASK-001",
@@ -35,7 +35,8 @@
     {
       "task_id": "TASK-004",
       "title": "Write packaging specification avoiding unapproved dependency additions",
-      "status": "in_review"
+      "status": "completed",
+      "commit_sha": "62868da"
     }
   ],
   "acceptance_criteria": [
@@ -96,7 +97,11 @@
     "independent_review_required": true,
     "owner_approval_required": true,
     "criteria": [
-      "Confirm license compatibility with planned training dataset redistribution."
+      "Original source-code licensing is documented (Apache-2.0 in ADR-001 and root LICENSE).",
+      "Apache-2.0 licensing boundaries are preserved (no automatic relicensing of third-party code, data, weights, publications, or branding).",
+      "Third-party datasets retain their respective source licenses.",
+      "Model-weight licensing remains deferred under UD-001 pending UD-002.",
+      "Dataset-specific licensing and redistribution rights must be verified before acquisition or tokenizer fitting under P18."
     ]
   },
   "completion_conditions": [
@@ -113,5 +118,5 @@
       "met": false
     }
   ],
-  "notes": "P07 active on branch research/repository-foundation. TASK-001 (ADR-001, UD-001 partial) completed at f8652cc. TASK-002 (ADR-002, resolving UD-011) completed at fb007e8. TASK-003 (Apache-2.0 LICENSE at 4cebb06, README/SVGs at 8f5b879, architecture diagram fix at 9514699) completed at 9514699. TASK-004 (TASK-004A minimal pyproject.toml packaging specification) is in_review pending independent verification and commit; src/marcus/ and actual package installability remain deferred. UD-001 remains partially resolved (model weights deferred pending UD-002)."
+  "notes": "P07 in_review on branch research/repository-foundation (not completed; pending independent review and explicit owner closure approval). TASK-001 (ADR-001, UD-001 partial) completed at f8652cc. TASK-002 (ADR-002, resolving UD-011) completed at fb007e8. TASK-003 (Apache-2.0 LICENSE at 4cebb06, README/SVGs at 8f5b879, architecture diagram fix at 9514699) completed at 9514699. TASK-004 (TASK-004A minimal pyproject.toml packaging specification; src/marcus/ and installability deferred) completed at 62868da. TASK-004B licensing gate clarification authorized by owner Aditya Kumar Sharma on 2027-01-01 ('Approve P07 licensing gate clarification'): approval covers the licensing gate clarification only and does NOT authorize P07 closure or P08 execution. UD-001 remains partially resolved (original code/framework Apache-2.0; model weights deferred pending UD-002 dataset rights review under P18; no dataset approved)."
 }

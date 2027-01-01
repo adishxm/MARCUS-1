@@ -9,7 +9,7 @@
 <p><strong>Building a language model from first principles.</strong></p>
 
 <p>
-  <a href="#current-research-status"><img alt="Research status: P07 active" src="https://img.shields.io/badge/status-P07%20active-FF5C35?style=flat-square&labelColor=0A0A0A"></a>
+  <a href="#current-research-status"><img alt="Research status: P07 in review" src="https://img.shields.io/badge/status-P07%20in%20review-FF5C35?style=flat-square&labelColor=0A0A0A"></a>
   <a href="requirements.txt"><img alt="Python 3.12.16" src="https://img.shields.io/badge/python-3.12.16-333333?style=flat-square&labelColor=0A0A0A"></a>
   <a href="requirements.txt"><img alt="PyTorch 2.16.0+cu132" src="https://img.shields.io/badge/pytorch-2.16.0%2Bcu132-333333?style=flat-square&labelColor=0A0A0A"></a>
   <a href="LICENSE"><img alt="Code license: Apache-2.0" src="https://img.shields.io/badge/code%20license-Apache--2.0-333333?style=flat-square&labelColor=0A0A0A"></a>
@@ -44,10 +44,10 @@ The project explores seven capability domains under consumer laptop hardware con
 | Area | State | Verification / Reference |
 | :--- | :--- | :--- |
 | Research governance (`P06`) | **Implemented & closed** | 9 owner-ratified policies, 8 Draft 2020-12 schemas, 8 templates, 60 phase records, static validator (`7/7` pass, `107/107` tests); independent review [`REV-001`](.brain/reviews/REV-001.json) & verified [`EV-004`](.brain/evidence/EV-004.json) |
-| Repository foundation (`P07`) | **Active** | [`ADR-001`](.brain/decisions/ADR-001.json) (licensing), [`ADR-002`](.brain/decisions/ADR-002.json) (architecture), root [`LICENSE`](LICENSE) (`Apache-2.0`), README + SVGs (`TASK-003` completed), [`pyproject.toml`](pyproject.toml) (`TASK-004` in review; implementation & installability deferred) |
+| Repository foundation (`P07`) | **In review** | `TASK-001`–`TASK-004` completed: [`ADR-001`](.brain/decisions/ADR-001.json) (licensing), [`ADR-002`](.brain/decisions/ADR-002.json) (architecture), root [`LICENSE`](LICENSE) (`Apache-2.0`), README + SVGs (`9514699`), [`pyproject.toml`](pyproject.toml) (`62868da`; implementation & installability deferred); licensing gate clarified (`TASK-004B`), awaiting independent `P07` review & owner closure |
 | Environment foundation (`P00`–`P05`) | **Historically reported** | Recorded in phase metadata with `evidence_verified: false`; distinct from independently verified completion |
 | Runtime controller (`P08` `brain.py`) | **Planned** | Not implemented |
-| Datasets & independent tokenizer (`P18`–`P23`) | **Planned** | Not downloaded or trained; dataset licenses open under `UD-002` |
+| Datasets & independent tokenizer (`P18`–`P23`) | **Planned** | Not downloaded or trained; dataset licenses & redistribution rights must be verified before acquisition or tokenizer fitting under `P18` (`UD-002`; no dataset approved) |
 | Transformer & training engine (`P24`–`P35`) | **Planned** | Not implemented; no `src/marcus/` directory exists yet |
 | Model weights, evals & Hugging Face releases | **Not available** | No training runs executed; no public weights published |
 
@@ -154,7 +154,7 @@ MARCUS-1 follows a 60-phase dependency-driven acyclic graph (`P00`–`P59`). Ful
 | :--- | :--- | :--- |
 | `P00`–`P05` | Project, hardware, `.venv`, PyTorch/CUDA, storage & `.brain/` scaffold | Historically reported (`evidence_verified: false`) |
 | `P06` | Research governance, hygiene, schemas, templates & static validator | **Completed** (`2027-01-01`, `REV-001` / `EV-004`) |
-| `P07` | Repository layout (`ADR-002`), licensing (`ADR-001`, `LICENSE`), README & packaging spec | **Active** (`TASK-003` in review; `TASK-004` planned) |
+| `P07` | Repository layout (`ADR-002`), licensing (`ADR-001`, `LICENSE`), README & packaging spec | **In review** (`TASK-001`–`TASK-004` completed; licensing gate clarified, awaiting `P07` review & owner closure) |
 | `P08`–`P11` | Runtime `brain.py`, optional CI, hardware profiler, tracking/lineage | Planned |
 | `P12`–`P17` | Python, NumPy, linear algebra, probability, calculus, PyTorch & CUDA lessons | Planned |
 | `P18`–`P23` | Dataset provenance, splitting/dedup, cleaning, custom tokenizer & shards | Planned |
@@ -276,7 +276,7 @@ Per [`ADR-001.json`](.brain/decisions/ADR-001.json) and root [`LICENSE`](LICENSE
 | Asset | License / Status |
 | :--- | :--- |
 | Original source code, training engine & `.brain/` framework | **Apache License 2.0** ([`LICENSE`](LICENSE), `SPDX: Apache-2.0`) |
-| Model weights, checkpoints & trained tokenizers | **Deferred** pending dataset rights review (`UD-002`) |
+| Model weights, checkpoints & trained tokenizers | **Deferred** under `UD-001` pending `P18 / UD-002` dataset rights review (dataset-specific licensing & redistribution rights must be verified before acquisition or tokenizer fitting; no dataset approved) |
 | Third-party datasets & software dependencies | Governed by their respective source licenses |
 | Research papers & external publications | Separate future licensing decision |
 | MARCUS / MARCUS-1 branding & trademarks | Separate from code licensing (`Apache-2.0`, Section 6) |

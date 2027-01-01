@@ -4,7 +4,7 @@
 **Version:** `1.0.0`  
 **Status:** `ACTIVE — RATIFIED BY PROJECT OWNER`  
 **Ratification Date:** `2027-01-01`  
-**Phase / Task:** `P07` (Repository Layout, Licensing & Packaging — **`active`**) / `TASK-001` (`f8652cc`), `TASK-002` (`fb007e8`), & `TASK-003` (`4cebb06`, `8f5b879`, `9514699`) completed; `TASK-004` **`in_review`** (`pyproject.toml` metadata spec; implementation & installability deferred)<br>
+**Phase / Task:** `P07` (Repository Layout, Licensing & Packaging — **`in_review`**) / `TASK-001` (`f8652cc`), `TASK-002` (`fb007e8`), `TASK-003` (`4cebb06`, `8f5b879`, `9514699`), & `TASK-004` (`62868da`) completed; `TASK-004B` licensing gate clarified (`2027-01-01`, pending `P07` review & owner closure approval)<br>
 **Owner:** Aditya Kumar Sharma  
 **Repository:** `https://github.com/adishxm/MARCUS-1`  
 **Hugging Face Namespace:** `adishxm-ai`  
@@ -243,7 +243,7 @@ MARCUS-1 succeeds in **tiers**, none of which are currently achieved (`[FUTURE]`
 - Storage tight (**historical `2027-01-01` baseline:** `26.47 GiB` free on `C:`, `.venv` `3.26 GiB`; **recheck live via `Get-PSDrive C` before heavy operations**).
 - Dual Python trap: System `PATH` resolves to Python `3.10.11`; project `.venv` is Python `3.12.16` with CUDA `13.2`.
 - ML `.gitignore` hygiene rules were added and verified in commit `e9203a5` (`TASK-002` / `002-R1`); pre-existing global `*.log` rule remains active (store committed evidence transcripts as `.md`/`.txt`/`.json`).
-- Verbatim official `Apache-2.0` root `LICENSE` (`4cebb06`), expanded `README.md` with brand SVGs (`8f5b879`, diagram refined `9514699`), and minimal `pyproject.toml` packaging specification (`TASK-004A`, `in_review`) exist; `src/marcus/` implementation and package installability remain unverified/deferred.
+- Verbatim official `Apache-2.0` root `LICENSE` (`4cebb06`), expanded `README.md` with brand SVGs (`8f5b879`, diagram refined `9514699`), and minimal `pyproject.toml` packaging specification (`62868da`) exist; `src/marcus/` implementation and package installability remain unverified/deferred. `P07` is `in_review` after `TASK-004B` licensing gate clarification (`2027-01-01`).
 - Key tooling packages (`pytest`, `tokenizers`/`sentencepiece`, `safetensors`, `datasets`, `ruff`) were not in the `requirements.txt` baseline — any additions require approval and `requirements.txt` updates.
 - No automated validation/controller CLI exists yet *(verify live)*.
 
@@ -253,8 +253,8 @@ The following decisions are **explicitly open** and must be resolved in future t
 
 | ID | Decision Needed | Options / Tradeoffs | Why Blocked / Needed Before |
 | :--- | :--- | :--- | :--- |
-| **UD-001** | Code & Model Weight License(s) *(Partially Resolved via `ADR-001`)* | **Source-code licensing: `RESOLVED` (`Apache-2.0`)** for original source code, training engine, and original `.brain/` framework (`ADR-001`, owner-approved `2027-01-01`; verbatim official root `LICENSE` added in `P07 / TASK-003A`). **Model-weight licensing: `DEFERRED`** pending dataset rights review (`UD-002`); datasets follow source licenses; publications and MARCUS branding remain separate. | Weights decided before public model release (`Policy #8`). |
-| **UD-002** | Dataset Sources & Exact Licenses | Candidate open English, Hinglish, story, chat, code (Python/C), math, and reasoning corpora — exact revisions and redistribution rights. | Before downloading any data or fitting tokenizer. |
+| **UD-001** | Code & Model Weight License(s) *(Partially Resolved via `ADR-001`)* | **Source-code licensing: `RESOLVED` (`Apache-2.0`)** for original source code, training engine, and original `.brain/` framework (`ADR-001`, owner-approved `2027-01-01`; verbatim official root `LICENSE` added in `P07 / TASK-003A`). **Model-weight licensing: `DEFERRED`** pending `P18 / UD-002` dataset rights review; third-party datasets retain their source licenses; publications and MARCUS branding remain separate. | Weights decided before public model release (`Policy #8`); dataset rights verified under `P18` before acquisition/tokenizer fitting. |
+| **UD-002** | Dataset Sources & Exact Licenses | Candidate open English, Hinglish, story, chat, code (Python/C), math, and reasoning corpora — exact revisions, source licenses, and redistribution rights (including derived weights/tokenized shards). No dataset approved yet. | Before downloading any data or fitting tokenizer (`P18`). |
 | **UD-003** | Exact Tokenizer Algorithm & Vocabulary Size | Byte-level BPE vs Unigram; custom implementation vs `tokenizers` library; vocab size (e.g., 4k–32k) vs embedding VRAM & Hinglish/code fertility. | Before data packing & model sizing. |
 | **UD-004** | Final Architecture Variant for `Base` (initial primary public release candidate, provisional `20M–40M`) / other tiers | `RoPE + RMSNorm + SwiGLU + GQA` vs reproducible GPT-2 baseline; tied vs untied embeddings; context length (e.g., 256 / 512 / 1024). | After hardware benchmark & `Nano` ablation. |
 | **UD-005** | Target Parameter Count & Token Budget for Main Pretraining (~5–6h target, flexible) | Larger Chinchilla-balanced vs smaller overtrained model; requires measured RTX 4050 tokens/sec under documented compute budgets (do not assume unmeasured durations). | After P0x hardware benchmark. |
