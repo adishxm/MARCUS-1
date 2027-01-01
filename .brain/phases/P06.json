@@ -18,7 +18,7 @@
     "P05"
   ],
   "optional_dependencies": [],
-  "status": "in_review",
+  "status": "completed",
   "tasks": [
     {
       "task_id": "TASK-001",
@@ -77,13 +77,19 @@
     {
       "task_id": "TASK-007",
       "title": "Perform static governance validation, consistency checks, traceability audit, and independent review (distinct from runtime brain.py in P08)",
-      "status": "in_review",
-      "commit_sha": "cbb0ad7"
+      "status": "completed",
+      "commit_sha": "bdf381c"
     },
     {
       "task_id": "TASK-007-R3",
-      "title": "Prepare formal P06 closure evidence records (EV-001..EV-003) and P06-AUDIT.md pending independent review and owner approval (canonical Git hashes & fixtures repaired in uncommitted TASK-007-R4)",
-      "status": "in_review"
+      "title": "Prepare formal P06 closure evidence records (EV-001..EV-003) and P06-AUDIT.md; canonical Git hashes & Git fixture isolation committed at bdf381c",
+      "status": "completed",
+      "commit_sha": "bdf381c"
+    },
+    {
+      "task_id": "TASK-007-R6",
+      "title": "Record external independent technical review (ChatGPT Codex, REV-001 / EV-004 at bdf381c) and owner-approved P06 closure (2027-01-01)",
+      "status": "completed"
     }
   ],
   "acceptance_criteria": [
@@ -95,15 +101,14 @@
     "Static governance validation and independent review pass with zero unresolved blockers, explicitly distinguished from future automated runtime enforcement in P08 (TASK-007)."
   ],
   "required_evidence": [
-    "Verified Git commit SHAs (5c88169 through cbb0ad7) for completed/implemented tasks.",
+    "Verified Git commit SHAs (5c88169 through bdf381c) for completed/implemented tasks.",
     "TASK-005D reconciliation audit and DAG check (86ba715).",
     "TASK-006 template compatibility validation outputs (8bc1fae).",
-    "TASK-007 static governance audit transcript (EV-001), 93-test regression suite (EV-002), checksum/lineage manifest (EV-003), P06-AUDIT.md, and independent review verdict."
+    "Primary independent verification record (EV-004, verified by ChatGPT Codex at bdf381c) and independent review verdict (REV-001, pass).",
+    "Historical implementation-agent snapshots preserved as recorded (EV-001..EV-003 at cbb0ad7) and P06-AUDIT.md."
   ],
   "evidence_ids": [
-    "EV-001",
-    "EV-002",
-    "EV-003"
+    "EV-004"
   ],
   "learning_objectives": [
     "Learn research engineering governance, JSON Schema Draft 2020-12 contracts, DAG validation (Kahn's algorithm in C/DSA), and context engineering."
@@ -157,6 +162,9 @@
       "Verify no fabricated evidence, policies accurately attributed, and DAG acyclic."
     ]
   },
+  "review_ids": [
+    "REV-001"
+  ],
   "completion_conditions": [
     {
       "description": "TASK-005D reconciliation committed and verified",
@@ -168,16 +176,17 @@
     },
     {
       "description": "TASK-007 static governance validation and independent review passed (distinct from P08 runtime brain.py)",
-      "met": false
+      "met": true
     },
     {
       "description": "Independent P06 review passed",
-      "met": false
+      "met": true
     },
     {
       "description": "Owner closes P06",
-      "met": false
+      "met": true
     }
   ],
-  "notes": "Status is 'in_review' as of TASK-007-R3 (implementation committed at cbb0ad7). EV-001..EV-003 are 'recorded' (NOT 'verified') and P06-AUDIT.md is prepared for independent review. P06 MUST NOT be marked completed until independent review (REV-*.json) passes and the owner explicitly closes P06. Executable brain.py controller development remains exclusively in P08. Live HEAD must always be inspected via git log."
+  "completed_at": "2027-01-01T13:23:14+05:30",
+  "notes": "CLOSED (completed) with explicit owner approval — Owner: Aditya Kumar Sharma | Date: 2027-01-01 | Decision: Approve P06 closure. Independent technical review: REV-001 (PASS, ChatGPT Codex at bdf381cf660a2cd8d4c98d96b6792b7e9e263265). Verified primary completion evidence: EV-004. Historical supporting implementation-agent records EV-001, EV-002, and EV-003 remain preserved unmodified in .brain/evidence/ as 'recorded' snapshots for cbb0ad7 (excluded from evidence_ids so completion uses verified evidence only). P06 closure does NOT authorize P07 execution, training (Policy #7), public releases (Policy #8), financial expenditure (Policy #9), package installs, or dataset downloads. Executable brain.py controller development remains exclusively in P08. Live HEAD must always be inspected via git log."
 }

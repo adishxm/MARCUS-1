@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.0.0",
+  "record_type": "evidence",
+  "id": "EV-004",
+  "title": "Independent Technical Verification of P06 Static Governance Infrastructure at bdf381c",
+  "associated_refs": [
+    "P06",
+    "TASK-007"
+  ],
+  "evidence_type": "review_artifact",
+  "execution_command": "python -B -m unittest discover -s .brain/validators -p \"test_*.py\"; python -B .brain/validators/validate_governance.py --verbose",
+  "git_commit": "bdf381cf660a2cd8d4c98d96b6792b7e9e263265",
+  "working_tree_clean": true,
+  "environment": {
+    "os": "not supplied by external reviewer",
+    "python_executable": "python (external independent review environment; exact executable path not supplied)",
+    "python_version": "not supplied by external reviewer (ran python -B with unittest and jsonschema Draft 2020-12)",
+    "torch_version": null,
+    "cuda_version": null,
+    "gpu_model": null,
+    "driver_version": null,
+    "free_disk_gib": null,
+    "packages": {}
+  },
+  "timestamp": "2027-01-01T13:10:45.0487674+05:30",
+  "result": {
+    "outcome": "pass",
+    "exit_code": 0,
+    "summary": "Independent external reviewer (ChatGPT Codex) verified committed revision bdf381cf660a2cd8d4c98d96b6792b7e9e263265: 107/107 isolated unittest tests passed in 237.840s (2027-01-01T13:10:45.0487674+05:30 to 2027-01-01T13:14:44.0889541+05:30, exit 0), live static validator passed 7/7 checks (0 errors, 0 warnings, 2.1282s), local HEAD matched upstream tracking revision, 20/20 canonical historical Git artifact hashes/sizes matched cbb0ad7, EV-001..EV-003 agreed with canonical manifest, 60-phase DAG acyclic, P00-P05 historical status distinguished from verified completion, ignore-rule regression checks passed, and working tree remained clean. Not owner closure approval.",
+    "excerpt": "Ran 107 tests in 237.840s | OK | exit_code=0 | validate_governance.py --verbose: 7/7 checks passed, 0 errors, 0 warnings, 2.1282s | 20/20 canonical cbb0ad7 Git blob hashes matched | DAG acyclic | P00-P05 historical distinction intact | ignore-rule checks passed | working tree clean"
+  },
+  "artifacts": [
+    {
+      "path": ".brain/validators/validate_governance.py",
+      "sha256": "4267fd4e0e732e5e7b517fe4a5ae1e22fd5de3a12b1c3325bdc4fbb1a6f4b3fc",
+      "size_bytes": 69768,
+      "description": "Static governance validator v1.0.0 at bdf381c"
+    },
+    {
+      "path": ".brain/validators/test_validate_governance.py",
+      "sha256": "cfdaaaa9673b2fd8b75189bfdd34c6d69aad1c86aecc81559055e9dbd3d690fe",
+      "size_bytes": 71134,
+      "description": "107-test isolated regression suite at bdf381c"
+    },
+    {
+      "path": ".brain/validators/README.md",
+      "sha256": "bca4e4b872547e1545e5898990ca1a1edc5476c1cc51b815aec908c12462f23e",
+      "size_bytes": 13778,
+      "description": "Validator documentation at bdf381c"
+    },
+    {
+      "path": ".brain/evidence/EV-001.json",
+      "sha256": "1241f361b65c49a646a3a4926aa5f018890cd356a8206145b0018a28f74eeffe",
+      "size_bytes": 3589,
+      "description": "Historical validator evidence record (cbb0ad7) verified as matching manifest"
+    },
+    {
+      "path": ".brain/evidence/EV-002.json",
+      "sha256": "b965e660ea97b1d0d9d49a7cd6da4a324895a0883600ad207f2773bfb7d78930",
+      "size_bytes": 2742,
+      "description": "Historical 93-test evidence record (cbb0ad7) verified as matching manifest"
+    },
+    {
+      "path": ".brain/evidence/EV-003.json",
+      "sha256": "07e62539e1d65a79fa00d6ae2537c4078b2504e33de612c9fe73ea81fd4a83fb",
+      "size_bytes": 4843,
+      "description": "Historical manifest/lineage evidence record (cbb0ad7) verified as matching manifest"
+    },
+    {
+      "path": ".brain/evidence/P06-ARTIFACT-MANIFEST.md",
+      "sha256": "3d236138c38d39ba0a037ea7cbe85d46104d130a40a4484fdfcbe9b9e219f63d",
+      "size_bytes": 8050,
+      "description": "Canonical Git blob SHA-256 manifest (cbb0ad7)"
+    },
+    {
+      "path": ".brain/reviews/P06-AUDIT.md",
+      "sha256": "0de26b09cd8c7ffbb494b1282601e0ac3facba0fd4d0c8b379dc188a453009bb",
+      "size_bytes": 10502,
+      "description": "Pre-closure audit report snapshot at bdf381c"
+    },
+    {
+      "path": ".brain/phases/P06.json",
+      "sha256": "8f4926b6e9afec6b05d24a249d53ae115abbe83219fa3e3f6ca8d9bf878e4d59",
+      "size_bytes": 6881,
+      "description": "P06 phase record snapshot at bdf381c"
+    }
+  ],
+  "verification_status": "verified",
+  "verified_by": "ChatGPT Codex (external independent technical reviewer)",
+  "verified_at": "2027-01-01T13:14:44.0889541+05:30",
+  "notes": "Recorded from owner-supplied external independent technical review evidence (ChatGPT Codex) for commit bdf381cf660a2cd8d4c98d96b6792b7e9e263265. Antigravity did NOT independently review its own implementation. Canonical artifact digests computed via raw binary git show bdf381c:<path>. EV-001..EV-003 remain historical 'recorded' snapshots for cbb0ad7. Does NOT constitute owner approval to close P06 or authorization for training/publication."
+}

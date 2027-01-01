@@ -4,7 +4,7 @@
 **Version:** `1.0.0`  
 **Status:** `ACTIVE — RATIFIED BY PROJECT OWNER`  
 **Ratification Date:** `2027-01-01`  
-**Phase / Task:** `P06` (Research Governance Foundation — **`in_review`**) / `TASK-001`–`TASK-006` completed (`5c88169`–`8bc1fae`); `TASK-007` implemented (`1accf07`, `cbb0ad7`) & `TASK-007-R3` prepared (`in_review`, pending independent review and owner approval)  
+**Phase / Task:** `P06` (Research Governance Foundation — **`COMPLETED`**, owner-approved `2027-01-01`) / `TASK-001`–`TASK-007-R6` completed (`REV-001`, `PASS` at `bdf381c`; `EV-004` verified)  
 **Repository:** `https://github.com/adishxm/MARCUS-1`  
 **Branch:** `research/brain-foundation` (tracks `origin/research/brain-foundation` — verify live)  
 **Date Established:** 2027-01-01  
@@ -37,9 +37,9 @@ To keep context small and prevent stale facts from masquerading as live truth, k
 | Category | Meaning | Examples | Durability |
 | :--- | :--- | :--- | :--- |
 | **Persistent project knowledge** | Stable charter, ratified policies, core objectives, methodology, and environment traps. | `CONSTITUTION.md`, `PROJECT.md`, `AGENTS.md`, `START-HERE.md` | Changes only via explicit task/amendment. |
-| **Historical evidence** | Dated point-in-time records, verified milestone commits, and past measurements. | Commits `cc42408`–`cbb0ad7`; `2027-01-01` hardware/disk measurements; `EV-001`–`EV-003` (`recorded`) | Immutable snapshot; never presented as live telemetry. |
+| **Historical evidence** | Dated point-in-time records, verified milestone commits, and past measurements. | Commits `cc42408`–`bdf381c`; `2027-01-01` hardware/disk measurements; `EV-001`–`EV-003` (`recorded`), `EV-004` (`verified`), `REV-001` (`pass`) | Immutable snapshot; never presented as live telemetry. |
 | **Live repository state** | Volatile runtime/repo facts that change across sessions. | Current `HEAD`, `git status`, free disk (`C:`), free VRAM, populated vs empty `.brain/*/` dirs | **Never** treat docs as authoritative — inspect live. |
-| **Pending tasks** | Drafted or planned work not yet committed/closed. | `TASK-007` / `TASK-007-R3` (`in_review` — pending independent `P06` review and owner close-out) | Cleared once committed/verified. |
+| **Pending tasks** | Drafted or planned work not yet committed/closed. | Commit of `P06` formal closure changes; `P07`–`P59` remain `planned` (not yet authorized) | Cleared once committed/verified. |
 | **Proposed future capabilities** | Unbuilt code, tools, datasets, architectures, schemas, and open decisions. | `src/`, tests, controller CLI, tokenizer, models, `UD-001`–`UD-014` | `[PROPOSED]` / `[FUTURE]` until verified on disk. |
 
 ---
@@ -215,10 +215,12 @@ If a session crashes, times out, hits a power loss, or stops mid-task, the resum
 - `8bc1fae` (`2027-01-01`) — **`P06 / TASK-006` Research Record Templates (`COMPLETED`):** Added 8 schema-aligned templates and contributor guide in `.brain/templates/`.
 - `1accf07` (`2027-01-01`) — **`P06 / TASK-007`–`007-R1` Static Governance Validator (`IMPLEMENTED`):** Added read-only validator (`.brain/validators/validate_governance.py`), 83 regression tests, evidence association, and verified-evidence enforcement.
 - `cbb0ad7` (`2027-01-01`) — **`P06 / TASK-007-R2` Review Revision Integrity (`IMPLEMENTED`):** Enforced real Git commit verification for `reviewed_revision.git_commit` (`MISSING_REVIEW_GIT_COMMIT`) and expanded regression suite to 93 tests.
-- **Branch tracking (verified at `TASK-007-R3`):** `research/brain-foundation` tracks `origin/research/brain-foundation`.
+- `bdf381c` (`2027-01-01`) — **`P06 / TASK-007-R3`–`R5` Evidence, Canonical Hashes & Git Fixture Isolation (`REVIEWED PASS`):** Reconciled `EV-001`–`EV-003` (`recorded`), `P06-ARTIFACT-MANIFEST.md`, `P06-AUDIT.md`, canonical Git blob hashes, and deterministic Git fixture isolation (`107` tests). Independently verified by **ChatGPT Codex** (`REV-001`, `EV-004`).
+- **Branch tracking (verified at `TASK-007-R6`):** `research/brain-foundation` tracks `origin/research/brain-foundation`.
 
-### 9.2 Pending Tasks in Phase `P06` (`in_review`)
-- **`P06 / TASK-007` & `TASK-007-R3` — Static Governance Validation & Formal Closure Preparation:** Evidence records (`EV-001`–`EV-003`, `verification_status: "recorded"`), checksum manifest (`.brain/evidence/P06-ARTIFACT-MANIFEST.md`), and audit report (`.brain/reviews/P06-AUDIT.md`) prepared for `cbb0ad7` (**distinct from executable runtime `brain.py` enforcement, which remains exclusively in `P08`**) — **`in_review` (pending independent verification & explicit owner approval)**.
+### 9.2 Phase `P06` Closure Status (`completed`, `2027-01-01`)
+- **`P06` — Research Governance, Hygiene, Schemas & Roadmap:** **Formally closed (`completed`)** on `2027-01-01` with explicit owner approval (**Aditya Kumar Sharma**, decision: `Approve P06 closure`), independent technical review **`REV-001` (`pass`, ChatGPT Codex at `bdf381c`)**, and verified primary completion evidence **`EV-004`**. Historical implementation-agent snapshots `EV-001`–`EV-003` remain preserved unmodified (`recorded`, `cbb0ad7`).
+- `P00`–`P05` remain **`historically_reported_completed`** (`evidence_verified: false`); `P07`–`P59` remain **`planned`**. `P06` closure does **not** authorize `P07`, training, expenditure, or publication.
 
 ### 9.3 Proposed Future Capabilities & Open Work `[FUTURE]`
 - Executable controller & runtime enforcement (`brain.py`) — strictly **`P08`**, not yet implemented.
@@ -229,5 +231,5 @@ If a session crashes, times out, hits a power loss, or stops mid-task, the resum
 - PyTorch Transformer implementation, test suite, training/evaluation pipelines, weights, checkpoints, benchmarks, and Hugging Face releases.
 
 ### 9.4 Immediate Next Step
-1. Conduct independent review of **`P06`** using `.brain/reviews/P06-AUDIT.md` (re-running validator and 93-test suite independently, verifying `EV-001`–`EV-003`, issuing `REV-*.json`), then obtain explicit owner approval to close `P06`. Keep `brain.py` runtime enforcement in **`P08`**.
+1. Commit the formal **`P06`** closure records when authorized by the owner. **`P07`** (repository layout, license `UD-001`, packaging spec) is the next dependency-ready phase (`planned`, requires separate owner authorization to start). Keep `brain.py` runtime enforcement in **`P08`**.
 2. **Do not** install packages, download datasets, train models, perform destructive cleanup, spend money, or publish anything without explicit task/gate authorization.

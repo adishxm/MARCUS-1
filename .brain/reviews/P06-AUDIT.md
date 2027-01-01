@@ -1,13 +1,13 @@
 # MARCUS-1 Phase `P06` Pre-Closure Audit Report
 
 **Phase:** `P06` — Research Governance, Hygiene, Schemas & Roadmap (`CORE`)  
-**Prepared Under:** `TASK-007-R3` (repaired in uncommitted `TASK-007-R4`)  
-**Audited Baseline Commit:** `cbb0ad7` (`cbb0ad70f4df50aa44396c20ba1f5013e60d745a`) on `research/brain-foundation` *(current R3/R4 edits are uncommitted and do **not** belong to `cbb0ad7`)*  
+**Prepared Under:** `TASK-007-R3` / `R4` (committed at `bdf381c`) · Independent review recorded under `TASK-007-R6`  
+**Audited Revision:** `bdf381c` (`bdf381cf660a2cd8d4c98d96b6792b7e9e263265`) on `research/brain-foundation` *(historical baseline: `cbb0ad7`)*  
 **Audit Date:** `2027-01-01`  
-**Phase Status:** **`in_review` — PENDING INDEPENDENT REVIEW & EXPLICIT OWNER APPROVAL**  
-**Prepared By:** Implementation / Evidence-Preparation Agent *(NOT the independent reviewer)*
+**Phase Status:** **`completed` — INDEPENDENT TECHNICAL REVIEW `PASS` (`REV-001`); OWNER-APPROVED `P06` CLOSURE (`2027-01-01`)**  
+**Prepared By:** Implementation / Evidence-Preparation Agent (Antigravity) · **Independent Technical Reviewer:** ChatGPT Codex (`separate_agent`) · **Closure Approved By:** Aditya Kumar Sharma (project owner, `2027-01-01`)
 
-> **Independent Approval Notice:** This document prepares genuine, reproducible evidence for formal `P06` review. It is **not** an independent review verdict (`REV-*.json`), does **not** certify `P06` completed, and does **not** authorize `P07`, `P08`, training, package installs, dataset downloads, expenditure, or publication. All evidence records (`EV-001`–`EV-003`) are marked `verification_status: "recorded"` pending independent verification.
+> **Closure & Authority Notice:** External independent technical reviewer **ChatGPT Codex** issued verdict **`pass`** in [REV-001.json](REV-001.json) supported by verified primary completion evidence [EV-004.json](../evidence/EV-004.json) at commit `bdf381cf660a2cd8d4c98d96b6792b7e9e263265`. Project owner **Aditya Kumar Sharma** explicitly approved **`P06` closure** on **`2027-01-01`** (`completed_at: "2027-01-01T13:23:14+05:30"`). Antigravity did **not** independently review its own implementation. Closing `P06` does **not** authorize `P07`, `P08`, training (`Policy #7`), public releases (`Policy #8`), financial expenditure (`Policy #9`), package installs, or dataset downloads. Historical records `EV-001`–`EV-003` remain preserved unmodified as `verification_status: "recorded"` for `cbb0ad7`.
 
 ---
 
@@ -53,8 +53,8 @@ All seven major review-driven corrections discovered and resolved during `P06`:
 | Complete 93-test isolated regression suite (pre-`R3` snapshot) | Implementation agent (`cbb0ad7`) | `EV-002` (`recorded`, exit `0`, `144.169s`) | **No** — must be re-verified independently |
 | Independent post-`R3` audit (prior to `R4` fixture repair) | Independent reviewer | `7/7` validator PASS; **`80/93` tests PASS (`13` failures, `157.601s`)** | **Historical defect record preserved** — fixed in `TASK-007-R4` |
 | Commit lineage, canonical Git blob SHA-256 manifest, `P00`–`P05` check | Implementation agent (`cbb0ad7` blobs; repaired in `R4`) | `EV-003` (`recorded`, exit `0`, `20/20` paths) | **No** — must be re-verified independently |
-| Formal independent review (`REV-*.json`) | Separate reviewer / owner | **Not yet created** | Required before `P06` completion |
-| Owner close-out approval | Project owner | **Not yet granted** | Required before `P06` completion |
+| Formal independent review (`REV-001.json`) | **ChatGPT Codex** (external independent reviewer) at `bdf381c` | **`EV-004` (`verified`, `107/107` OK in `237.840s`, `7/7` validator PASS in `2.1282s`) + `REV-001` (`pass`)** | **Yes** — satisfies independent technical review gate |
+| Owner close-out approval | Project owner (Aditya Kumar Sharma) | **Approved `2027-01-01` — `Approve P06 closure`** | **Yes** — closes `P06` only |
 
 ---
 
@@ -80,10 +80,12 @@ Verified directly from `.brain/phases/P00.json`–`P05.json`:
 ## 6. Remaining Unresolved Decisions & `P06` Closure Conditions
 
 - **Unresolved Decisions Preserved:** `UD-001`–`UD-014` remain open as tracked in `.brain/PROJECT.md` Sec. 12.2 (`UD-010` pending `P06` review + `P08` runtime controller; `UD-013` fine-grained disposable cleanup automation still `[PROPOSED]`).
-- **Remaining `P06` Closure Conditions (all `met: false` in `P06.json`):**
-  1. `TASK-007` static governance validation and independent review passed (distinct from `P08` runtime `brain.py`).
-  2. Independent `P06` review passed (formal `REV-*.json` recorded in `.brain/reviews/` with real commit SHA and `verdict: "pass"`).
-  3. Owner explicitly approves and closes `P06` (and authorizes updating `EV-001`–`EV-003` from `recorded` to `verified` only after independent verification).
+- **`P06` Closure Conditions in `P06.json` (all 5 met):**
+  1. `TASK-005D` reconciliation committed and verified — **`met: true`** (`86ba715`).
+  2. `TASK-006` reusable research record templates created and validated — **`met: true`** (`8bc1fae`).
+  3. `TASK-007` static governance validation and independent review passed (distinct from `P08` runtime `brain.py`) — **`met: true`** (`REV-001` / `EV-004`, ChatGPT Codex at `bdf381c`).
+  4. Independent `P06` review passed — **`met: true`** (`REV-001`, `verdict: "pass"`).
+  5. Owner closes `P06` — **`met: true`** (Aditya Kumar Sharma, `2027-01-01`, `Approve P06 closure`).
 
 ---
 

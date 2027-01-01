@@ -4,7 +4,7 @@
 **Version:** `1.0.0`  
 **Status:** `ACTIVE — RATIFIED BY PROJECT OWNER`  
 **Ratification Date:** `2027-01-01`  
-**Phase / Task:** `P06` (Research Governance Foundation — **`in_review`**) / `TASK-001`–`TASK-006` completed (`5c88169`–`8bc1fae`); `TASK-007` implemented (`1accf07`, `cbb0ad7`) & `TASK-007-R3` prepared (`in_review`, pending independent review and owner approval)  
+**Phase / Task:** `P06` (Research Governance Foundation — **`COMPLETED`**, owner-approved `2027-01-01`) / `TASK-001`–`TASK-007-R6` completed (`REV-001`, `PASS` at `bdf381c`; `EV-004` verified)  
 **Owner:** Aditya Kumar Sharma  
 **Repository:** `https://github.com/adishxm/MARCUS-1`  
 **Hugging Face Namespace:** `adishxm-ai`  
@@ -208,7 +208,7 @@ MARCUS-1 succeeds in **tiers**, none of which are currently achieved (`[FUTURE]`
 
 | Tier | Criterion | Verification Method | Current Status |
 | :--- | :--- | :--- | :--- |
-| **T0 — Governance** | Founding governance docs, 9 ratified policies, `AGENTS.md`, 8 JSON schemas, `ROADMAP.md`, 60 phase records, reusable templates (`TASK-006`), and static governance validation (`TASK-007`). | Commits `5c88169`–`cbb0ad7` verified; `EV-001`–`EV-003` (`recorded`) and `P06-AUDIT.md` prepared; pending independent review & owner approval; runtime `brain.py` stays in `P08`. | **`in_review`** (`P06` pending independent review & owner close-out) |
+| **T0 — Governance** | Founding governance docs, 9 ratified policies, `AGENTS.md`, 8 JSON schemas, `ROADMAP.md`, 60 phase records, reusable templates (`TASK-006`), and static governance validation (`TASK-007`). | Commits `5c88169`–`bdf381c` verified; independent review `REV-001` (`pass`, ChatGPT Codex) + verified `EV-004` recorded; owner approved `P06` closure on `2027-01-01` (historical `EV-001`–`EV-003` preserved); runtime `brain.py` stays in `P08`. | **`Completed`** (`P06` closed `2027-01-01`) |
 | **T1 — Environment & Data Readiness** | ML `.gitignore` hygiene (`TASK-002` / `e9203a5` **completed**), clean Python/PyTorch/CUDA benchmark report, licensed dataset manifests, contamination checks passed. | Reproducible logs + `.brain/evidence/` + owner review. | **Partial** (`.gitignore` done in `e9203a5`; remaining `[FUTURE]`) |
 | **T2 — Independent Tokenizer** | Custom tokenizer trained strictly on train splits, round-trip lossless/near-lossless checks, fertility measured across all target domains. | Automated unit tests + fertility report. | `[FUTURE]` Not started |
 | **T3 — Correct Model Implementation** | Clean PyTorch Transformer passing shape, causality, gradient, determinism, random-init, and CPU/GPU parity tests + owner code walkthrough lesson. | Test suite + independent review + `.brain/lessons/`. | `[FUTURE]` Not started |
@@ -262,7 +262,7 @@ The following decisions are **explicitly open** and must be resolved in future t
 | **UD-007** | Multi-Domain Mixture Ratios & Curriculum | Fixed mixture vs staged curriculum (e.g., general English/Hinglish → code/math/reasoning annealing). | Before main pretraining run. |
 | **UD-008** | Base Pretraining vs Post-Training (SFT) Scope | Whether conversation/instruction formatting belongs in base pretraining or a separate SFT stage for `MARCUS-1`. | Before designing evals & formatting datasets. |
 | **UD-009** | Weight Serialization Format for Release | `safetensors` (safer, requires adding dependency) vs PyTorch `.pt` `state_dict`. | Before release pipeline design. |
-| **UD-010** | `.brain/` Record Templates & Naming Conventions *(Schemas, Templates & Validator Created)* | **Completed:** 8 Draft 2020-12 schemas (`d1f9767`, `7f13c54`) and 8 reusable templates + guide (`8bc1fae`). **In review:** static governance validator (`1accf07`, `cbb0ad7`) with `EV-001`–`EV-003` (`recorded`) and `P06-AUDIT.md` pending independent review & owner close-out; runtime enforcement stays in `P08`. | `P06` review & `P08`. |
+| **UD-010** | `.brain/` Record Templates & Naming Conventions *(Schemas, Templates & Static Validator Completed)* | **Completed (`P06` closed `2027-01-01`):** 8 Draft 2020-12 schemas (`d1f9767`, `7f13c54`), 8 reusable templates + guide (`8bc1fae`), and static governance validator (`1accf07`, `cbb0ad7`, `bdf381c`, `REV-001` / `EV-004`). **Still open:** `P08` runtime controller (`brain.py`). | `P08` runtime controller. |
 | **UD-011** | Repository Directory Layout for Code & Tests | e.g., `src/marcus/`, `configs/`, `scripts/`, `tests/` vs flat layout — keep simple for owner learning. | Before writing first Python source files. |
 | **UD-012** | Cloud Compute Fallback Policy | Strictly local laptop GPU only, or optional owner-approved cloud GPU later for `Plus`, `Research`, `XL`, or `1B` long-term objectives? | Before scaling beyond RTX 4050 limits. |
 | **UD-013** | Fine-Grained Disposable Artifact Cleanup Rules *(Core Policy Items Ratified)* | **RATIFIED (`2027-01-01`):** `8 GiB` free-space reserve on `C:`, `15-minute` GPU / `1 GiB` write autonomous limits outside approved batches, best+latest checkpoint retention, and permanent preservation of failed experiment reports. **Still open (`[PROPOSED]`):** exact cleanup triggers/automation for redundant checkpoints, temp tensors, download caches, intermediate datasets, and debug artifacts. | Before automated cleanup or heavy dataset/training cycles. |

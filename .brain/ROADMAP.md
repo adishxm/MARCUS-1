@@ -2,7 +2,7 @@
 
 **Document ID:** `ROADMAP-001`  
 **Phase / Task:** `P06` (Research Governance Foundation) / `TASK-005A`  
-**Status:** `ACTIVE PLANNING DOCUMENT` (`P00`–`P05` historically reported completed pending evidence verification; `P06` in progress; `P07`–`P59` planned/future)  
+**Status:** `ACTIVE PLANNING DOCUMENT` (`P00`–`P05` historically reported completed pending evidence verification; `P06` completed `2027-01-01` via `REV-001` / `EV-004` & owner approval; `P07`–`P59` planned/future)  
 **Branch Reference:** `research/brain-foundation` (verify live via `git status -sb; git log --oneline -n 10`)  
 **Alignment:** `.brain/CONSTITUTION.md` (`v1.0.0`, 9 ratified policies), `.brain/PROJECT.md`, `.brain/START-HERE.md`, `.brain/schemas/*.schema.json`  
 
@@ -51,7 +51,7 @@ flowchart LR
   end
 
   subgraph B2["P06-P11 Governance & Infra"]
-    P06["P06 Governance (ACTIVE)"] --> P07[P07 Layout+License] --> P08["P08 brain.py"]
+    P06["P06 Governance (COMPLETED)"] --> P07[P07 Layout+License] --> P08["P08 brain.py"]
     P08 --> P09["P09 CI (OPT)"]
     P03 --> P10["P10 Profiling+Temp+Energy"]
     P04 --> P10
@@ -183,7 +183,7 @@ flowchart LR
 
 | ID | Title | Tier | Status | Deps (`M:` / `O:`) | Purpose & Deliverables | Learning Objectives | Acceptance Criteria & Evidence | Rev / Res / Owner | Failure & Recovery |
 | :--- | :--- | :---: | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `P06` | Governance, Hygiene, Schemas & Roadmap | CORE | **In Progress** | `M: P00, P01, P02, P03, P04, P05` | Deliver `CONSTITUTION.md`, `PROJECT.md`, `START-HERE.md` (`5c88169`), `.gitignore` (`e9203a5`), `AGENTS.md` (`13d88d7`), 8 JSON schemas (`d1f9767`), `ROADMAP.md` (`09d3c79`), `phase.schema.json` v1.1.0 (`7f13c54`), 60 phase records (`352f3c5`), reconcile (`TASK-005D`, active), plus planned `TASK-006` (reusable record templates for all 8 schemas) & `TASK-007` (static governance validation & independent review — distinct from runtime `brain.py` in `P08`). | Research methodology, governance, JSON Schema contracts. | All 9 policies ratified; `93/93` ignore tests; Draft 2020-12 check; DAG validated; `TASK-006` templates validated; `TASK-007` static audit & review pass; evidence: commit SHAs + audit reports. | `Y+O` / `CPU` / Owner ratifies policies | Review findings → revise via `-R#` patches without rewriting history. |
+| `P06` | Governance, Hygiene, Schemas & Roadmap | CORE | **Completed** (`2027-01-01`) | `M: P00, P01, P02, P03, P04, P05` | Deliver `CONSTITUTION.md`, `PROJECT.md`, `START-HERE.md` (`5c88169`), `.gitignore` (`e9203a5`), `AGENTS.md` (`13d88d7`), 8 JSON schemas (`d1f9767`), `ROADMAP.md` (`09d3c79`), `phase.schema.json` v1.1.0 (`7f13c54`), 60 phase records (`352f3c5`), reconcile (`TASK-005D`, `86ba715`), `TASK-006` templates (`8bc1fae`), and `TASK-007` static governance validation + independent review (`1accf07`, `cbb0ad7`, `bdf381c`; `REV-001` / `EV-004` — distinct from runtime `brain.py` in `P08`). | Research methodology, governance, JSON Schema contracts. | All 9 policies ratified; `93/93` ignore tests; Draft 2020-12 check; DAG validated; `TASK-006` templates validated; `TASK-007` static audit & review `PASS` (`REV-001` / `EV-004`); owner approved closure `2027-01-01`. | `Y+O` / `CPU` / Owner ratified & closed `P06` | Review findings → revise via `-R#` patches without rewriting history. |
 | `P07` | Repo Layout, License (`UD-001`) & Packaging Spec | CORE | Planned | `M: P06` | Choose `LICENSE` (`UD-001`), decide `src/`/`tests/`/`configs/` layout (`UD-011`), update `README.md`, draft `pyproject.toml` spec. | Python packaging, SPDX licensing, repo modularity. | Accepted ADRs for `UD-001` & `UD-011`; `LICENSE` file; clean import spec; evidence: ADRs + owner sign-off. | `Y+O` / `CPU` / Owner picks license | License conflict with datasets → amend via new ADR before `P18`. |
 | `P08` | Brain Controller & Validator (`brain.py`) | CORE | Planned | `M: P06, P07` | Implement CLI/validator validating all 8 schemas, cross-file IDs, SHA-256 digests, `Policy #1`–`#9` gates, approval-ref authenticity, and cycle checks. | Writing clean CLI tools, schema validation, defensive invariants. | Passes unit tests for valid/invalid records, approval bypass, cycle detection, and budget sums; evidence: test log + `REV-*`. | `Y` / `CPU` / Owner reviews 10-part lesson | Schema mismatch → add migration note; never delete historical records. |
 | `P09` | Automated Test Harness & GitHub CI (`F17`) | OPT | Planned | `M: P07, P08` | Configure test runner & CPU-only GitHub Actions CI checking syntax, schemas, ignore rules, and unit tests. | CI pipelines, deterministic headless testing, secret-safe workflows. | CI workflow green on branch PR; zero secrets or GPU deps; evidence: CI run output. | `N` / `CPU` / Owner inspects workflow | Flaky/slow CI → pin versions, isolate CPU fast suite. |
