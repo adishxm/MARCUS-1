@@ -23,12 +23,13 @@
     {
       "task_id": "TASK-002",
       "title": "Draft and decide ADR for src/tests/configs directory layout (UD-011)",
-      "status": "in_review"
+      "status": "completed",
+      "commit_sha": "fb007e8"
     },
     {
       "task_id": "TASK-003",
       "title": "Add root LICENSE file and expand README.md with verified project facts",
-      "status": "planned"
+      "status": "active"
     },
     {
       "task_id": "TASK-004",
@@ -105,5 +106,5 @@
       "met": false
     }
   ],
-  "notes": "P07 active on branch research/repository-foundation. TASK-001 (ADR-001, UD-001 partial) completed at f8652cc. TASK-002 (ADR-002, resolving UD-011 with hybrid modular research architecture under src/marcus/) is in_review pending independent verification and commit. TASK-003 (root LICENSE and expanded README.md) and TASK-004 (packaging spec) remain planned."
+  "notes": "P07 active on branch research/repository-foundation. TASK-001 (ADR-001, UD-001 partial) completed at f8652cc. TASK-002 (ADR-002, resolving UD-011) completed at fb007e8. TASK-003 is active: verbatim official Apache-2.0 root LICENSE added (TASK-003A); README.md expansion remains pending (TASK-003B). TASK-004 (packaging spec) remains planned."
 }
